@@ -3,34 +3,67 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>Snake Duo LIVE</title>
+  <title>Neon Snake Duo</title>
   <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Arial Black', sans-serif; }
-    body { background: #050505; color: #fff; display: flex; flex-direction: column; align-items: center; justify-content: center; height: 100vh; overflow: hidden; }
-    .header { display: flex; width: 95%; max-width: 420px; justify-content: space-around; margin-bottom: 10px; text-align: center; }
-    .boy-title { color: #00d2ff; text-shadow: 0 0 12px #00d2ff; font-size: 18px; }
-    .girl-title { color: #ff2a85; text-shadow: 0 0 12px #ff2a85; font-size: 18px; }
-    .score { font-size: 46px; line-height: 1.1; }
-    .arenas { display: flex; gap: 10px; width: 95%; max-width: 420px; height: 62vh; }
-    canvas { width: 50%; height: 100%; border-radius: 12px; background: #0a0a0a; }
-    #boyCanvas { border: 3px solid #00d2ff; box-shadow: 0 0 18px rgba(0, 210, 255, 0.6); }
-    #girlCanvas { border: 3px solid #ff2a85; box-shadow: 0 0 18px rgba(255, 42, 133, 0.6); }
-    .controls { margin-top: 14px; display: flex; gap: 10px; }
-    button { padding: 10px 16px; border: none; border-radius: 8px; font-weight: bold; cursor: pointer; font-size: 13px; }
-    .btn-boy { background: #00d2ff; color: #000; box-shadow: 0 0 10px #00d2ff; }
-    .btn-girl { background: #ff2a85; color: #fff; box-shadow: 0 0 10px #ff2a85; }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Arial Black', Impact, sans-serif; }
+    body { background: #000000; color: #fff; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; height: 100vh; overflow: hidden; padding-top: 10px; }
+    
+    /* Connect bar (mawawala kapag connected na) */
+    .connect-bar { display: flex; gap: 5px; width: 94%; max-width: 420px; margin-bottom: 6px; z-index: 10; }
+    input { flex: 1; padding: 6px 10px; border-radius: 6px; border: 1px solid #333; background: #111; color: #fff; font-family: sans-serif; font-size: 12px; }
+    .btn-conn { background: #00ff88; color: #000; padding: 6px 12px; border: none; border-radius: 6px; font-weight: bold; font-size: 12px; }
+
+    /* Top-Right Gift Legend gaya ng nasa picture */
+    .top-panel { width: 94%; max-width: 420px; display: flex; justify-content: flex-end; margin-bottom: 8px; }
+    .gift-list { display: flex; flex-direction: column; gap: 4px; width: 175px; }
+    .gift-item { background: rgba(255, 255, 255, 0.08); border-radius: 6px; padding: 4px 8px; display: flex; align-items: center; gap: 8px; font-size: 10px; letter-spacing: 0.5px; }
+    .gift-icon { font-size: 14px; }
+    .gift-text { color: #e5e5e5; font-family: sans-serif; font-weight: 800; }
+
+    /* Header Scores gaya ng nasa picture */
+    .header { display: flex; width: 94%; max-width: 420px; justify-content: space-around; margin-bottom: 6px; text-align: center; }
+    .boy-sub { color: #00a8ff; text-shadow: 0 0 8px #00a8ff; font-size: 13px; letter-spacing: 1px; }
+    .boy-main { color: #00a8ff; text-shadow: 0 0 18px #00a8ff; font-size: 48px; line-height: 1; margin-top: 2px; }
+    .girl-sub { color: #ff1e8a; text-shadow: 0 0 8px #ff1e8a; font-size: 13px; letter-spacing: 1px; }
+    .girl-main { color: #ff1e8a; text-shadow: 0 0 18px #ff1e8a; font-size: 48px; line-height: 1; margin-top: 2px; }
+
+    /* Neon Arenas */
+    .arenas { display: flex; gap: 8px; width: 94%; max-width: 420px; height: 56vh; }
+    canvas { width: 50%; height: 100%; border-radius: 12px; background: #030305; }
+    #boyCanvas { border: 2.5px solid #00a8ff; box-shadow: 0 0 16px rgba(0, 168, 255, 0.65), inset 0 0 12px rgba(0, 168, 255, 0.25); }
+    #girlCanvas { border: 2.5px solid #ff1e8a; box-shadow: 0 0 16px rgba(255, 30, 138, 0.65), inset 0 0 12px rgba(255, 30, 138, 0.25); }
+
+    /* Test Controls sa pinakababa */
+    .controls { margin-top: 10px; display: flex; gap: 8px; opacity: 0.85; }
+    button.t-btn { padding: 6px 10px; border: none; border-radius: 6px; font-weight: bold; font-size: 10px; font-family: sans-serif; }
   </style>
 </head>
 <body>
 
+  <div class="connect-bar" id="connectBox">
+    <input type="text" id="usernameInput" placeholder="TikTok @username (Mag-LIVE muna)">
+    <button class="btn-conn" onclick="connectLive()">Connect</button>
+  </div>
+
+  <!-- Gift Legend gaya ng nasa picture -->
+  <div class="top-panel">
+    <div class="gift-list">
+      <div class="gift-item"><span class="gift-icon">🌹</span><span class="gift-text">2 FOOD GIRL</span></div>
+      <div class="gift-item"><span class="gift-icon">🤙</span><span class="gift-text">2 FOOD BOY</span></div>
+      <div class="gift-item"><span class="gift-icon">💐</span><span class="gift-text">20 FOOD GIRL</span></div>
+      <div class="gift-item"><span class="gift-icon">🍕</span><span class="gift-text">20 FOOD BOY</span></div>
+    </div>
+  </div>
+
+  <!-- Scoreboard gaya ng nasa picture -->
   <div class="header">
     <div>
-      <div class="boy-title">BOY</div>
-      <div class="score boy-title" id="boyScore">0</div>
+      <div class="boy-sub">BOY: <span id="boyWins">0</span></div>
+      <div class="boy-main" id="boyScore">0</div>
     </div>
     <div>
-      <div class="girl-title">GIRL</div>
-      <div class="score girl-title" id="girlScore">0</div>
+      <div class="girl-sub">GIRL: <span id="girlWins">0</span></div>
+      <div class="girl-main" id="girlScore">0</div>
     </div>
   </div>
 
@@ -40,35 +73,90 @@
   </div>
 
   <div class="controls">
-    <button class="btn-boy" onclick="spawnFood('boy', 2)">+2 Boy</button>
-    <button class="btn-girl" onclick="spawnFood('girl', 2)">+2 Girl</button>
-    <button style="background:#333; color:#fff;" onclick="resetGame()">Reset</button>
+    <button class="t-btn" style="background:#00a8ff; color:#000;" onclick="spawnFood('boy', 2)">+2 Boy</button>
+    <button class="t-btn" style="background:#ff1e8a; color:#fff;" onclick="spawnFood('girl', 2)">+2 Girl</button>
+    <button class="t-btn" style="background:#222; color:#fff;" onclick="resetRound()">New Round</button>
   </div>
 
   <script>
+    let ws = null;
+    function connectLive() {
+      const user = document.getElementById('usernameInput').value.replace('@', '').trim();
+      if (!user) return;
+      if (ws) ws.close();
+      ws = new WebSocket(`wss://https://eulerstream.com{user}`);
+
+      ws.onopen = () => {
+        document.getElementById('connectBox').style.display = 'none';
+      };
+
+      ws.onmessage = (event) => {
+        try {
+          const packet = JSON.parse(event.data);
+          const messages = packet.messages || [packet];
+          messages.forEach(msg => {
+            if (msg.type === 'WebcastChatMessage' || msg.comment) {
+              const text = (msg.comment || msg.data?.comment || '').toLowerCase();
+              if (text.includes('boy')) spawnFood('boy', 1);
+              if (text.includes('girl')) spawnFood('girl', 1);
+            }
+            if (msg.type === 'WebcastGiftMessage' || msg.giftId) {
+              const gName = (msg.giftName || msg.data?.giftName || '').toLowerCase();
+              const count = msg.repeatCount || msg.data?.repeatCount || 1;
+              const diamonds = msg.diamondCount || msg.data?.diamondCount || 1;
+              const amount = diamonds >= 10 ? 20 * count : 2 * count;
+
+              if (gName.includes('rose') || gName.includes('bouquet') || gName.includes('heart')) {
+                spawnFood('girl', amount);
+              } else if (gName.includes('gg') || gName.includes('finger') || gName.includes('pizza') || gName.includes('ice')) {
+                spawnFood('boy', amount);
+              } else {
+                spawnFood(Math.random() > 0.5 ? 'boy' : 'girl', amount);
+              }
+            }
+          });
+        } catch (e) {}
+      };
+    }
+
     const grid = 15;
-    function createGame(canvasId, color, scoreId) {
+    let boyWins = 0;
+    let girlWins = 0;
+
+    function createGame(canvasId, color, glowColor, scoreId) {
       const canvas = document.getElementById(canvasId);
-      const ctx = canvas.getContext('2d');
+      // Simulang mahaba na agad para mukhang folded tube gaya ng nasa picture
+      let startSnake = [];
+      for (let i = 10; i >= 1; i--) startSnake.push({x: i, y: 14});
+      for (let i = 1; i <= 10; i++) startSnake.push({x: i, y: 15});
+      for (let i = 10; i >= 2; i--) startSnake.push({x: i, y: 16});
+
       return {
-        snake: [{x: 6, y: 10}, {x: 5, y: 10}, {x: 4, y: 10}, {x: 3, y: 10}],
+        snake: startSnake,
         dx: 1, dy: 0,
-        foods: [{x: 9, y: 6}, {x: 4, y: 18}],
+        foods: [{x: 3, y: 4}, {x: 8, y: 20}, {x: 5, y: 22}],
         score: 0,
         color: color,
+        glowColor: glowColor,
         scoreEl: document.getElementById(scoreId),
-        ctx: ctx, canvas: canvas,
+        ctx: canvas.getContext('2d'),
+        canvas: canvas,
         cols: canvas.width / grid,
         rows: canvas.height / grid
       };
     }
 
-    let boyGame = createGame('boyCanvas', '#00d2ff', 'boyScore');
-    let girlGame = createGame('girlCanvas', '#ff2a85', 'girlScore');
+    let boyGame = createGame('boyCanvas', '#00b4ff', '#0088ff', 'boyScore');
+    let girlGame = createGame('girlCanvas', '#ff2a9d', '#ff007f', 'girlScore');
 
-    function resetGame() {
-      boyGame = createGame('boyCanvas', '#00d2ff', 'boyScore');
-      girlGame = createGame('girlCanvas', '#ff2a85', 'girlScore');
+    function resetRound() {
+      if (boyGame.score > girlGame.score) boyWins++;
+      else if (girlGame.score > boyGame.score) girlWins++;
+      document.getElementById('boyWins').innerText = boyWins;
+      document.getElementById('girlWins').innerText = girlWins;
+
+      boyGame = createGame('boyCanvas', '#00b4ff', '#0088ff', 'boyScore');
+      girlGame = createGame('girlCanvas', '#ff2a9d', '#ff007f', 'girlScore');
       boyGame.scoreEl.innerText = '0';
       girlGame.scoreEl.innerText = '0';
     }
@@ -77,8 +165,8 @@
       const g = team === 'boy' ? boyGame : girlGame;
       for (let i = 0; i < count; i++) {
         g.foods.push({
-          x: Math.floor(Math.random() * g.cols),
-          y: Math.floor(Math.random() * g.rows)
+          x: Math.floor(Math.random() * (g.cols - 2)) + 1,
+          y: Math.floor(Math.random() * (g.rows - 2)) + 1
         });
       }
     }
@@ -94,8 +182,8 @@
       }
 
       let newHead = {
-        x: (head.x + g.dx + g.cols) % g.cols,
-        y: (head.y + g.dy + g.rows) % g.rows
+        x: Math.max(0, Math.min(g.cols - 1, head.x + g.dx)),
+        y: Math.max(0, Math.min(g.rows - 1, head.y + g.dy))
       };
       g.snake.unshift(newHead);
 
@@ -104,34 +192,38 @@
         g.foods.splice(ateIndex, 1);
         g.score++;
         g.scoreEl.innerText = g.score;
-        if (g.foods.length === 0) spawnFood(g === boyGame ? 'boy' : 'girl', 1);
+        if (g.foods.length === 0) spawnFood(g === boyGame ? 'boy' : 'girl', 2);
       } else {
         g.snake.pop();
       }
 
-      g.ctx.fillStyle = '#0a0a0a';
-      g.ctx.fillRect(0, 0, g.canvas.width, g.canvas.height);
+      const ctx = g.ctx;
+      ctx.fillStyle = '#030305';
+      ctx.fillRect(0, 0, g.canvas.width, g.canvas.height);
 
-      g.ctx.shadowBlur = 12;
-      g.ctx.shadowColor = g.color;
-      g.ctx.fillStyle = g.color;
-
+      // Draw Glowing Neon Dots (Food) gaya ng nasa picture
       g.foods.forEach(f => {
-        g.ctx.beginPath();
-        g.ctx.arc(f.x * grid + grid/2, f.y * grid + grid/2, grid/2.5, 0, Math.PI * 2);
-        g.ctx.fill();
+        const cx = f.x * grid + grid / 2;
+        const cy = f.y * grid + grid / 2;
+        ctx.shadowBlur = 12;
+        ctx.shadowColor = g.glowColor;
+        ctx.fillStyle = g.color;
+        ctx.beginPath();
+        ctx.arc(cx, cy, grid / 3, 0, Math.PI * 2);
+        ctx.fill();
       });
 
+      // Draw Continuous Smooth Neon Tube Snake gaya ng nasa picture
+      ctx.save();
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+      ctx.lineWidth = grid - 2;
+      ctx.strokeStyle = g.color;
+      ctx.shadowBlur = 16;
+      ctx.shadowColor = g.glowColor;
+
+      ctx.beginPath();
       g.snake.forEach((part, idx) => {
-        g.ctx.fillStyle = idx === 0 ? '#ffffff' : g.color;
-        g.ctx.fillRect(part.x * grid + 1, part.y * grid + 1, grid - 2, grid - 2);
-      });
-    }
-
-    setInterval(() => {
-      updateGame(boyGame);
-      updateGame(girlGame);
-    }, 110);
-  </script>
-</body>
-</html>
+        const cx = part.x * grid + grid / 2;
+        const cy = part.y * grid + grid / 2;
+        if (idx === 0) ctx.moveTo(cx, cy);
