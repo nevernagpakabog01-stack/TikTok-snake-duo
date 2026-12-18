@@ -4,34 +4,24 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <title>Snake Duo LIVE</title>
-  <script src="/socket.io/socket.io.js"></script>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Arial Black', sans-serif; }
     body { background: #050505; color: #fff; display: flex; flex-direction: column; align-items: center; justify-content: center; height: 100vh; overflow: hidden; }
-    .connect-bar { display: flex; gap: 6px; margin-bottom: 12px; width: 95%; max-width: 420px; }
-    input { flex: 1; padding: 8px; border-radius: 8px; border: 1px solid #333; background: #111; color: #fff; font-family: sans-serif; }
-    .btn-conn { background: #00ff88; color: #000; padding: 8px 12px; border: none; border-radius: 8px; font-weight: bold; }
-    #status { font-size: 11px; color: #aaa; margin-bottom: 8px; font-family: sans-serif; }
-    .header { display: flex; width: 95%; max-width: 420px; justify-content: space-around; margin-bottom: 8px; text-align: center; }
-    .boy-title { color: #00d2ff; text-shadow: 0 0 10px #00d2ff; font-size: 16px; }
-    .girl-title { color: #ff2a85; text-shadow: 0 0 10px #ff2a85; font-size: 16px; }
-    .score { font-size: 42px; line-height: 1.1; }
-    .arenas { display: flex; gap: 10px; width: 95%; max-width: 420px; height: 55vh; }
+    .header { display: flex; width: 95%; max-width: 420px; justify-content: space-around; margin-bottom: 10px; text-align: center; }
+    .boy-title { color: #00d2ff; text-shadow: 0 0 12px #00d2ff; font-size: 18px; }
+    .girl-title { color: #ff2a85; text-shadow: 0 0 12px #ff2a85; font-size: 18px; }
+    .score { font-size: 46px; line-height: 1.1; }
+    .arenas { display: flex; gap: 10px; width: 95%; max-width: 420px; height: 62vh; }
     canvas { width: 50%; height: 100%; border-radius: 12px; background: #0a0a0a; }
-    #boyCanvas { border: 3px solid #00d2ff; box-shadow: 0 0 15px rgba(0, 210, 255, 0.5); }
-    #girlCanvas { border: 3px solid #ff2a85; box-shadow: 0 0 15px rgba(255, 42, 133, 0.5); }
-    .controls { margin-top: 12px; display: flex; gap: 10px; }
-    .btn-boy { background: #00d2ff; color: #000; padding: 8px 14px; border: none; border-radius: 8px; font-weight: bold; font-size: 12px; }
-    .btn-girl { background: #ff2a85; color: #fff; padding: 8px 14px; border: none; border-radius: 8px; font-weight: bold; font-size: 12px; }
+    #boyCanvas { border: 3px solid #00d2ff; box-shadow: 0 0 18px rgba(0, 210, 255, 0.6); }
+    #girlCanvas { border: 3px solid #ff2a85; box-shadow: 0 0 18px rgba(255, 42, 133, 0.6); }
+    .controls { margin-top: 14px; display: flex; gap: 10px; }
+    button { padding: 10px 16px; border: none; border-radius: 8px; font-weight: bold; cursor: pointer; font-size: 13px; }
+    .btn-boy { background: #00d2ff; color: #000; box-shadow: 0 0 10px #00d2ff; }
+    .btn-girl { background: #ff2a85; color: #fff; box-shadow: 0 0 10px #ff2a85; }
   </style>
 </head>
 <body>
-
-  <div class="connect-bar" id="connectBox">
-    <input type="text" id="usernameInput" placeholder="TikTok @username mo">
-    <button class="btn-conn" onclick="connectLive()">Connect</button>
-  </div>
-  <div id="status">Type "boy" or "girl" in chat!</div>
 
   <div class="header">
     <div>
@@ -52,36 +42,18 @@
   <div class="controls">
     <button class="btn-boy" onclick="spawnFood('boy', 2)">+2 Boy</button>
     <button class="btn-girl" onclick="spawnFood('girl', 2)">+2 Girl</button>
+    <button style="background:#333; color:#fff;" onclick="resetGame()">Reset</button>
   </div>
 
   <script>
-    const socket = io();
-    function connectLive() {
-      const user = document.getElementById('usernameInput').value;
-      if (!user) return;
-      document.getElementById('status').innerText = 'Connecting...';
-      socket.emit('connectTikTok', user);
-    }
-
-    socket.on('status', (msg) => {
-      document.getElementById('status').innerText = msg;
-      if (msg.startsWith('Connected')) {
-        document.getElementById('connectBox').style.display = 'none';
-      }
-    });
-
-    socket.on('addFood', (data) => {
-      spawnFood(data.team, data.count);
-    });
-
     const grid = 15;
     function createGame(canvasId, color, scoreId) {
       const canvas = document.getElementById(canvasId);
       const ctx = canvas.getContext('2d');
       return {
-        snake: [{x: 5, y: 10}, {x: 4, y: 10}, {x: 3, y: 10}],
+        snake: [{x: 6, y: 10}, {x: 5, y: 10}, {x: 4, y: 10}, {x: 3, y: 10}],
         dx: 1, dy: 0,
-        foods: [{x: 8, y: 5}, {x: 3, y: 18}],
+        foods: [{x: 9, y: 6}, {x: 4, y: 18}],
         score: 0,
         color: color,
         scoreEl: document.getElementById(scoreId),
@@ -91,8 +63,15 @@
       };
     }
 
-    const boyGame = createGame('boyCanvas', '#00d2ff', 'boyScore');
-    const girlGame = createGame('girlCanvas', '#ff2a85', 'girlScore');
+    let boyGame = createGame('boyCanvas', '#00d2ff', 'boyScore');
+    let girlGame = createGame('girlCanvas', '#ff2a85', 'girlScore');
+
+    function resetGame() {
+      boyGame = createGame('boyCanvas', '#00d2ff', 'boyScore');
+      girlGame = createGame('girlCanvas', '#ff2a85', 'girlScore');
+      boyGame.scoreEl.innerText = '0';
+      girlGame.scoreEl.innerText = '0';
+    }
 
     function spawnFood(team, count) {
       const g = team === 'boy' ? boyGame : girlGame;
@@ -132,7 +111,8 @@
 
       g.ctx.fillStyle = '#0a0a0a';
       g.ctx.fillRect(0, 0, g.canvas.width, g.canvas.height);
-      g.ctx.shadowBlur = 10;
+
+      g.ctx.shadowBlur = 12;
       g.ctx.shadowColor = g.color;
       g.ctx.fillStyle = g.color;
 
@@ -142,7 +122,8 @@
         g.ctx.fill();
       });
 
-      g.snake.forEach(part => {
+      g.snake.forEach((part, idx) => {
+        g.ctx.fillStyle = idx === 0 ? '#ffffff' : g.color;
         g.ctx.fillRect(part.x * grid + 1, part.y * grid + 1, grid - 2, grid - 2);
       });
     }
@@ -150,7 +131,7 @@
     setInterval(() => {
       updateGame(boyGame);
       updateGame(girlGame);
-    }, 120);
+    }, 110);
   </script>
 </body>
 </html>
