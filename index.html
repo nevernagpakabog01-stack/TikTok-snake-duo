@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Snake Duo LIVE</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Arial Black', sans-serif; }
+    body { background: #050505; color: #fff; display: flex; flex-direction: column; align-items: center; justify-content: center; height: 100vh; overflow: hidden; }
+    .header { display: flex; width: 95%; max-width: 420px; justify-content: space-around; margin-bottom: 10px; text-align: center; }
+    .boy-title { color: #00d2ff; text-shadow: 0 0 10px #00d2ff; font-size: 16px; }
+    .girl-title { color: #ff2a85; text-shadow: 0 0 10px #ff2a85; font-size: 16px; }
+    .score { font-size: 42px; line-height: 1.1; }
+    .arenas { display: flex; gap: 10px; width: 95%; max-width: 420px; height: 55vh; }
+    canvas { width: 50%; height: 100%; border-radius: 12px; background: #0a0a0a; }
+    #boyCanvas { border: 3px solid #00d2ff; box-shadow: 0 0 15px rgba(0, 210, 255, 0.5); }
+    #girlCanvas { border: 3px solid #ff2a85; box-shadow: 0 0 15px rgba(255, 42, 133, 0.5); }
+    .controls { margin-top: 15px; display: flex; gap: 10px; }
+    button { padding: 8px 14px; border: none; border-radius: 8px; font-weight: bold; cursor: pointer; font-size: 12px; }
+    .btn-boy { background: #00d2ff; color: #000; }
+    .btn-girl { background: #ff2a85; color: #fff; }
+  </style>
+</head>
+<body>
+
+  <div class="header">
+    <div>
+      <div class="boy-title">BOY</div>
+      <div class="score boy-title" id="boyScore">0</div>
+    </div>
+    <div>
+      <div class="girl-title">GIRL</div>
+      <div class="score girl-title" id="girlScore">0</div>
+    </div>
+  </div>
+
+  <div class="arenas">
+    <canvas id="boyCanvas" width="180" height="360"></canvas>
+    <canvas id="girlCanvas" width="180" height="360"></canvas>
+  </div>
+
+  <!-- Test buttons (pwede itago kapag naka-connect na sa LIVE) -->
+  <div class="controls">
+    <button class="btn-boy" onclick="spawnFood('boy', 2)">+2 Food Boy</button>
+    <button class="btn-girl" onclick="spawnFood('girl', 2)">+2 Food Girl</button>
+  </div>
+
+  <script>
+    const grid = 15;
+    function createGame(canvasId, color, scoreId) {
+      const canvas = document.getElementById(canvasId);
+      const ctx = canvas.getContext('2d');
+      const cols = canvas.width / grid;
+      const rows = canvas.height / grid;
+
+      let state = {
+        snake: [{x: 5, y: 10}, {x: 4, y: 10}, {x: 3, y: 10}],
+        dx: 1, dy: 0,
+        foods: [{x: 8, y: 5}, {x: 3, y: 18}],
+        score: 0,
+        color: color,
+        scoreEl: document.getElementById(scoreId),
+        ctx: ctx, canvas: canvas, cols: cols, rows: rows
+      };
+      return state;
+    }
+
+    const boyGame = createGame('boyCanvas', '#00d2ff', 'boyScore');
+    const girlGame = createGame('girlCanvas', '#ff2a85', 'girlScore');
+
+    function spawnFood(team, count) {
+      const g = team === 'boy' ? boyGame : girlGame;
+      for (let i = 0; i < count; i++) {
+        g.foods.push({
+          x: Math.floor(Math.random() * g.cols),
+          y: Math.floor(Math.random() * g.rows)
+        });
+      }
+    }
+
+    function updateGame(g) {
+      let head = g.snake[0];
+      // Auto-steer papunta sa pinakamalapit na food
+      if (g.foods.length > 0) {
+        let target = g.foods[0];
+        if (head.x < target.x) { g.dx = 1; g.dy = 0; }
+        else if (head.x > target.x) { g.dx = -1; g.dy = 0; }
+        else if (head.y < target.y) { g.dx = 0; g.dy = 1; }
+        else if (head.y > target.y) { g.dx = 0; g.dy = -1; }
+      }
+
+      let newHead = {
+        x: (head.x + g.dx + g.cols) % g.cols,
+        y: (head.y + g.dy + g.rows) % g.rows
+      };
+      g.snake.unshift(newHead);
+
+      let ateIndex = g.foods.findIndex(f => f.x === newHead.x && f.y === newHead.y);
+      if (ateIndex !== -1) {
+        g.foods.splice(ateIndex, 1);
+        g.score++;
+        g.scoreEl.innerText = g.score;
+        if (g.foods.length === 0) spawnFood(g === boyGame ? 'boy' : 'girl', 1);
+      } else {
+        g.snake.pop();
+      }
+
+      // Draw
+      g.ctx.fillStyle = '#0a0a0a';
+      g.ctx.fillRect(0, 0, g.canvas.width, g.canvas.height);
+
+      g.ctx.shadowBlur = 10;
+      g.ctx.shadowColor = g.color;
+      g.ctx.fillStyle = g.color;
+
+      // Draw Foods
+      g.foods.forEach(f => {
+        g.ctx.beginPath();
+        g.ctx.arc(f.x * grid + grid/2, f.y * grid + grid/2, grid/2.5, 0, Math.PI * 2);
+        g.ctx.fill();
+      });
+
+      // Draw Snake
+      g.snake.forEach(part => {
+        g.ctx.fillRect(part.x * grid + 1, part.y * grid + 1, grid - 2, grid - 2);
+      });
+    }
+
+    setInterval(() => {
+      updateGame(boyGame);
+      updateGame(girlGame);
+    }, 120);
+  </script>
+</body>
+</html>
