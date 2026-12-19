@@ -59,15 +59,18 @@
       box-shadow: 0 0 20px rgba(0, 255, 136, 0.7);
     }
 
+    /* Maluwag na black space sa itaas (padding-top: 190px) para sa floating windows! */
     .game-stage {
       position: relative;
       min-height: 100vh;
       width: 100%;
+      max-width: 420px;
+      margin: 0 auto;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: flex-start;
-      padding-top: 175px;
+      padding-top: 190px;
       padding-bottom: 50px;
       background: #000000;
     }
@@ -80,7 +83,7 @@
     .q-tag { font-family: sans-serif; font-size: 10px; color: #888; margin-top: 2px; height: 12px; }
 
     .arenas-wrap { position: relative; display: flex; gap: 6px; width: 92%; max-width: 400px; }
-    canvas { width: 50%; height: 50vh; background: #030306; border-radius: 10px; }
+    canvas { width: 50%; height: 48vh; background: #030306; border-radius: 10px; }
     #boyCanvas { border: 2px solid #1e90ff; box-shadow: 0 0 22px rgba(30, 144, 255, 0.65), inset 0 0 16px rgba(30, 144, 255, 0.25); }
     #girlCanvas { border: 2px solid #ff2a85; box-shadow: 0 0 22px rgba(255, 42, 133, 0.65), inset 0 0 16px rgba(255, 42, 133, 0.25); }
 
@@ -488,7 +491,6 @@
     let boyWins = 0;
     let girlWins = 0;
     let isRoundEnding = false;
-    let winningTeam = null;
 
     let persistentQueue = {
       boy: 0,
@@ -552,7 +554,6 @@
       girlGame.scoreEl.innerText = '0';
       document.getElementById('winOverlay').style.display = 'none';
       isRoundEnding = false;
-      winningTeam = null;
 
       flushFoodQueue(boyGame);
       flushFoodQueue(girlGame);
@@ -561,7 +562,6 @@
     function triggerAutoWin(winnerTeam) {
       if (isRoundEnding) return;
       isRoundEnding = true;
-      winningTeam = winnerTeam;
       playWinSound();
 
       const winGame = winnerTeam === 'boy' ? boyGame : girlGame;
@@ -654,17 +654,12 @@
         g.wasGrowing = false;
       }
 
-      // Siguraduhing hindi lumampas sa buong loopPath
-      if (g.snake.length > loopPath.length) {
-        g.snake.length = loopPath.length;
-      }
-
       if (persistentQueue[g.teamKey] > 0) {
         flushFoodQueue(g);
       }
 
-      // Puno na ang 100% ng box -> Dikit na dikit ang buntot sa bunganga!
-      if (g.snake.length >= loopPath.length) {
+      // Huminto nang may ~0.5 cm na malinis na gap sa pagitan ng buntot at bunganga!
+      if (g.snake.length >= loopPath.length - 1) {
         triggerAutoWin(teamName);
       }
     }
@@ -767,10 +762,7 @@
         });
       }
 
-      // Pag nanalo, ikonekta nang direkta ang buntot sa bunganga ng ulo (closed loop)!
-      if (isRoundEnding && winningTeam === g.teamKey) {
-        pts.push({ x: smoothHead.x, y: smoothHead.y });
-      } else if (!g.wasGrowing && !isRoundEnding && g.prevSnake.length > 0) {
+      if (!g.wasGrowing && !isRoundEnding && g.prevSnake.length > 0) {
         const oldTail = g.prevSnake[g.prevSnake.length - 1];
         const currTail = g.snake[g.snake.length - 1];
         if (oldTail && currTail && (oldTail.x !== currTail.x || oldTail.y !== currTail.y)) {
