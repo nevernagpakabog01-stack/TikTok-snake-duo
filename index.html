@@ -29,7 +29,7 @@
     .connect-bar { display: flex; gap: 6px; width: 100%; }
     input { flex: 1; padding: 8px 10px; border-radius: 6px; border: 1px solid #333; background: #14141c; color: #fff; font-family: sans-serif; font-size: 12px; }
     .btn-conn { background: #00ff88; color: #000; padding: 8px 14px; border: none; border-radius: 6px; font-weight: bold; font-size: 12px; }
-    #status { font-size: 11px; color: #aaa; font-family: sans-serif; text-align: center; word-break: break-word; }
+    #status, #giftLog { font-size: 11px; color: #aaa; font-family: sans-serif; text-align: center; word-break: break-word; }
 
     #connToast {
       display: none;
@@ -100,6 +100,7 @@
       <button class="btn-conn" onclick="connectLive()">Connect</button>
     </div>
     <div id="status">Ilagay ang API Key at TikTok @username</div>
+    <div id="giftLog">Waiting for gifts...</div>
   </div>
 
   <div class="game-stage" id="gameStage">
@@ -168,25 +169,45 @@
       ws.onmessage = (event) => {
         try {
           const packet = JSON.parse(event.data);
-          const messages = packet.messages || [packet];
-          messages.forEach(msg => {
-            if (msg.type === 'WebcastGiftMessage' || msg.giftId) {
-              if (msg.giftType === 1 && !msg.repeatEnd) return;
+          const messages = packet.messages || (Array.isArray(packet) ? packet : [packet]);
 
-              const gName = (msg.giftName || msg.data?.giftName || '').toLowerCase();
-              const count = msg.repeatCount || msg.data?.repeatCount || 1;
-              const diamonds = msg.diamondCount || msg.data?.diamondCount || 1;
+          messages.forEach(item => {
+            const msg = item.data || item;
+            const rawType = (item.type || item.rawType || msg.type || '').toLowerCase();
 
-              // Strictly 4 gifts lang (ibabalewala ang ibang gifts):
-              if (gName === 'rosa' || (gName.includes('rose') && diamonds === 10)) {
-                spawnFood('girl', 20 * count);
-              } else if (gName === 'rose' && diamonds === 1) {
-                spawnFood('girl', 2 * count);
-              } else if (gName === 'tiktok' && diamonds === 1) {
-                spawnFood('boy', 2 * count);
-              } else if ((gName.includes('friendship') || gName.includes('necklace')) && diamonds === 10) {
-                spawnFood('boy', 20 * count);
-              }
+            // Basahin ang gift mula sa lahat ng posibleng Euler Stream structures
+            const details = msg.giftDetails || msg.extendedGiftInfo || {};
+            const rawName = details.giftName || msg.giftName || details.name || '';
+            const diamonds = Number(details.diamondCount || msg.diamondCount || 0);
+            const count = Number(msg.repeatCount || msg.comboCount || 1);
+            const giftType = Number(details.giftType || msg.giftType || 0);
+            const repeatEnd = Boolean(msg.repeatEnd);
+
+            const isGift = rawType.includes('gift') || rawName !== '' || msg.giftId !== undefined;
+            if (!isGift) return;
+
+            // Sa streak gifts (giftType === 1), hintayin ang repeatEnd === true para hindi mag-doble
+            if (giftType === 1 && !repeatEnd) return;
+
+            const gName = rawName.toLowerCase().trim();
+            document.getElementById('giftLog').innerText = `Last Gift: "${rawName}" (${diamonds} coins x${count})`;
+
+            // Strictly 4 gifts lang (ibabalewala ang ibang gifts):
+            // 1. Rosa (10 coins) -> 20 FOOD GIRL
+            if (gName === 'rosa' || (gName.includes('rose') && diamonds === 10)) {
+              spawnFood('girl', 20 * count);
+            }
+            // 2. Rose (1 coin) -> 2 FOOD GIRL
+            else if (gName === 'rose' && (diamonds === 1 || diamonds === 0)) {
+              spawnFood('girl', 2 * count);
+            }
+            // 3. TikTok (1 coin) -> 2 FOOD BOY
+            else if (gName === 'tiktok' && (diamonds === 1 || diamonds === 0)) {
+              spawnFood('boy', 2 * count);
+            }
+            // 4. Friendship Necklace (10 coins) -> 20 FOOD BOY
+            else if ((gName.includes('friendship') || gName.includes('necklace')) && (diamonds === 10 || diamonds === 0)) {
+              spawnFood('boy', 20 * count);
             }
           });
         } catch (e) {}
