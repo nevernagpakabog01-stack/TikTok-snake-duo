@@ -3,11 +3,6 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <meta name="mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <meta name="theme-color" content="#000000">
-  <link rel="manifest" href='data:application/manifest+json,{"name":"Neon Snake Duo","short_name":"Snake Duo","start_url":".","display":"fullscreen","orientation":"portrait","background_color":"#000000","theme_color":"#000000"}'>
   <title>Neon Snake Duo</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Arial Black', Impact, sans-serif; }
@@ -128,19 +123,6 @@
   </div>
 
   <script>
-    function enterFullscreen() {
-      const elem = document.documentElement;
-      if (!document.fullscreenElement && !document.webkitFullscreenElement) {
-        if (elem.requestFullscreen) {
-          elem.requestFullscreen().catch(() => {});
-        } else if (elem.webkitRequestFullscreen) {
-          elem.webkitRequestFullscreen();
-        }
-      }
-    }
-
-    document.getElementById('gameStage').addEventListener('click', enterFullscreen);
-
     window.onload = () => {
       const savedKey = localStorage.getItem('eulerApiKey');
       const savedUser = localStorage.getItem('tiktokUser');
@@ -150,9 +132,9 @@
 
     let ws = null;
     const seenMsgIds = new Set();
+    const comboTracker = new Map(); // Binibilang ang eksaktong 50x combo jumps nang walang nawawala!
 
     function connectLive() {
-      enterFullscreen();
       const apiKey = document.getElementById('apiKeyInput').value.trim();
       const user = document.getElementById('usernameInput').value.replace('@', '').trim();
       const statusEl = document.getElementById('status');
@@ -199,6 +181,9 @@
             const details = msg.giftDetails || msg.extendedGiftInfo || {};
             const rawName = details.giftName || msg.giftName || details.name || '';
             const diamonds = Number(details.diamondCount || msg.diamondCount || 0);
+            const repeatCount = Math.max(1, Number(msg.repeatCount || msg.comboCount || 1));
+            const groupId = msg.groupId || msg.comboId || '';
+            const senderId = msg.user?.userId || msg.userId || '';
             const msgId = msg.common?.msgId || msg.msgId || item.id;
 
             const isGift = rawType.includes('gift') || rawName !== '' || msg.giftId !== undefined;
@@ -207,27 +192,38 @@
             if (msgId) {
               if (seenMsgIds.has(msgId)) return;
               seenMsgIds.add(msgId);
-              if (seenMsgIds.size > 500) seenMsgIds.clear();
+              if (seenMsgIds.size > 600) seenMsgIds.clear();
+            }
+
+            // Kalkulahin kung ilang bagong combo ang nadagdag (hal. 1 -> 15 -> 50 = 50 total sends!)
+            let addedCount = repeatCount;
+            if (groupId) {
+              const comboKey = `${senderId}_${groupId}_${rawName}`;
+              const prevCount = comboTracker.get(comboKey) || 0;
+              if (repeatCount <= prevCount) return; // Luma o duplicate packet
+              addedCount = repeatCount - prevCount;
+              comboTracker.set(comboKey, repeatCount);
+              if (comboTracker.size > 300) comboTracker.clear();
             }
 
             const gName = rawName.toLowerCase().trim();
-            document.getElementById('giftLog').innerText = `Last Gift: "${rawName}" (${diamonds} coins)`;
+            document.getElementById('giftLog').innerText = `Last Gift: "${rawName}" x${repeatCount} (+${addedCount} sends)`;
 
-            // 1. Rosa (10 coins) -> 20 FOOD GIRL
+            // 1. Rosa (10 coins) -> 20 FOOD GIRL per send
             if (gName === 'rosa' || (gName.includes('rose') && diamonds === 10)) {
-              spawnFood('girl', 20);
+              queueFood('girl', 20 * addedCount);
             }
-            // 2. Rose (1 coin) -> 2 FOOD GIRL
+            // 2. Rose (1 coin) -> 2 FOOD GIRL per send
             else if (gName === 'rose' && (diamonds === 1 || diamonds === 0)) {
-              spawnFood('girl', 2);
+              queueFood('girl', 2 * addedCount);
             }
-            // 3. Live Fest 26 (1 coin) -> 2 FOOD BOY
+            // 3. Live Fest 26 (1 coin) -> 2 FOOD BOY per send
             else if (gName.includes('live fest') && (diamonds === 1 || diamonds === 0)) {
-              spawnFood('boy', 2);
+              queueFood('boy', 2 * addedCount);
             }
-            // 4. Friendship Necklace (10 coins) -> 20 FOOD BOY
+            // 4. Friendship Necklace (10 coins) -> 20 FOOD BOY per send
             else if ((gName.includes('friendship') || gName.includes('necklace')) && (diamonds === 10 || diamonds === 0)) {
-              spawnFood('boy', 20);
+              queueFood('boy', 20 * addedCount);
             }
           });
         } catch (e) {}
@@ -282,6 +278,7 @@
         snake: initialSnake,
         growPending: 0,
         foods: [],
+        foodQueue: 0, // Dito nakapila ang sobrang pagkain para hindi mawala kahit 50x o 100x gift!
         score: 0,
         color: color,
         coreColor: coreColor,
@@ -325,9 +322,16 @@
       setTimeout(startNewRound, 2200);
     }
 
-    function spawnFood(team, count) {
+    // Ipinapila ang pagkain at nilalabas agad lahat ng kasya sa bakanteng tiles
+    function queueFood(team, count) {
       if (isRoundEnding) return;
       const g = team === 'boy' ? boyGame : girlGame;
+      g.foodQueue += count;
+      flushFoodQueue(g);
+    }
+
+    function flushFoodQueue(g) {
+      if (g.foodQueue <= 0 || isRoundEnding) return;
 
       let emptyTiles = [];
       for (let x = 0; x < cols; x++) {
@@ -338,15 +342,18 @@
         }
       }
 
+      if (emptyTiles.length === 0) return;
+
       for (let i = emptyTiles.length - 1; i > 0; i--) {
         const j = Math.floor(Math.random() * (i + 1));
         [emptyTiles[i], emptyTiles[j]] = [emptyTiles[j], emptyTiles[i]];
       }
 
-      const limit = Math.min(count, emptyTiles.length);
-      for (let i = 0; i < limit; i++) {
+      const spawnNow = Math.min(g.foodQueue, emptyTiles.length);
+      for (let i = 0; i < spawnNow; i++) {
         g.foods.push({x: emptyTiles[i].x, y: emptyTiles[i].y});
       }
+      g.foodQueue -= spawnNow;
     }
 
     function updateGame(g, teamName) {
@@ -361,6 +368,9 @@
           g.score++;
           g.growPending += 2;
           g.scoreEl.innerText = g.score;
+
+          // Kung may nakapilang sobrang pagkain mula sa 50x combo, ilabas agad sa bagong bakanteng tile!
+          if (g.foodQueue > 0) flushFoodQueue(g);
         }
 
         if (g.growPending > 0) {
