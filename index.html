@@ -145,17 +145,31 @@
   </div>
 
   <script>
-    // ================= DIRECT WEB AUDIO ENGINE (BR PHONK + EAT SFX + EPIC WIN SOUND) =================
+    // ================= DIRECT WEB AUDIO ENGINE (BR PHONK + REAL APPLE CRUNCH SFX + WIN SOUND) =================
     let audioCtx = null;
+    let crunchBuffer = null;
     let musicMode = 'phonk';
     let sfxEnabled = true;
     let bgmStarted = false;
     let step = 0;
 
+    function createCrunchNoiseBuffer(ctx) {
+      const length = Math.floor(ctx.sampleRate * 0.14);
+      const buffer = ctx.createBuffer(1, length, ctx.sampleRate);
+      const data = buffer.getChannelData(0);
+      for (let i = 0; i < length; i++) {
+        // Crispy textured bite noise (parang kumakagat ng apple!)
+        const env = Math.pow(1 - i / length, 1.8);
+        data[i] = (Math.random() * 2 - 1) * env;
+      }
+      return buffer;
+    }
+
     function unlockAudio() {
       if (!audioCtx) {
         const AC = window.AudioContext || window.webkitAudioContext;
         audioCtx = new AC();
+        crunchBuffer = createCrunchNoiseBuffer(audioCtx);
       }
       if (audioCtx.state === 'suspended') {
         audioCtx.resume();
@@ -190,30 +204,57 @@
       unlockAudio();
       sfxEnabled = !sfxEnabled;
       document.getElementById('sfxBtn').innerText = sfxEnabled ? '🔊 SFX' : '🔇 SFX';
-      if (sfxEnabled) playWinSound();
+      if (sfxEnabled) playEatSound('girl');
     }
 
+    // Realistic "Chomp / Crunchy Apple Bite" Eat Sound (parang kumakain talaga!)
     function playEatSound(team) {
       if (!sfxEnabled) return;
       unlockAudio();
       if (!audioCtx || audioCtx.state !== 'running') return;
+      if (!crunchBuffer) crunchBuffer = createCrunchNoiseBuffer(audioCtx);
 
       const now = audioCtx.currentTime;
-      const osc = audioCtx.createOscillator();
-      const gain = audioCtx.createGain();
 
-      osc.type = 'sine';
-      const base = team === 'boy' ? 560 : 680;
-      osc.frequency.setValueAtTime(base, now);
-      osc.frequency.exponentialRampToValueAtTime(base * 1.9, now + 0.08);
+      // Dalawang mabilis na kagat ("Kagat - Nguya")
+      [0, 0.065].forEach((offset, idx) => {
+        const start = now + offset;
 
-      gain.gain.setValueAtTime(0.45, now);
-      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.09);
+        // 1. Crispy apple crunch texture
+        const noise = audioCtx.createBufferSource();
+        noise.buffer = crunchBuffer;
 
-      osc.connect(gain);
-      gain.connect(audioCtx.destination);
-      osc.start(now);
-      osc.stop(now + 0.095);
+        const filter = audioCtx.createBiquadFilter();
+        filter.type = 'bandpass';
+        filter.frequency.setValueAtTime(idx === 0 ? 1550 : 1950, start);
+        filter.Q.setValueAtTime(1.4, start);
+
+        const nGain = audioCtx.createGain();
+        nGain.gain.setValueAtTime(idx === 0 ? 0.65 : 0.45, start);
+        nGain.gain.exponentialRampToValueAtTime(0.001, start + 0.075);
+
+        noise.connect(filter);
+        filter.connect(nGain);
+        nGain.connect(audioCtx.destination);
+        noise.start(start);
+        noise.stop(start + 0.08);
+
+        // 2. Soft "gulp / chomp" jaw thump
+        const jaw = audioCtx.createOscillator();
+        const jGain = audioCtx.createGain();
+        jaw.type = 'sine';
+        const baseFreq = team === 'boy' ? 230 : 270;
+        jaw.frequency.setValueAtTime(baseFreq, start);
+        jaw.frequency.exponentialRampToValueAtTime(baseFreq * 1.45, start + 0.05);
+
+        jGain.gain.setValueAtTime(0.28, start);
+        jGain.gain.exponentialRampToValueAtTime(0.001, start + 0.06);
+
+        jaw.connect(jGain);
+        jGain.connect(audioCtx.destination);
+        jaw.start(start);
+        jaw.stop(start + 0.065);
+      });
     }
 
     function playWinSound() {
@@ -683,24 +724,24 @@
       ctx.globalAlpha = 0.28;
       ctx.fillStyle = appleColor;
       ctx.beginPath();
-      ctx.arc(0, 0.8, 7.6, 0, Math.PI * 2);
+      ctx.arc(0, 0.8, 7.8, 0, Math.PI * 2);
       ctx.fill();
       ctx.restore();
 
       // Apple Body
-      ctx.shadowBlur = 13;
+      ctx.shadowBlur = 14;
       ctx.shadowColor = glowColor;
       ctx.fillStyle = appleColor;
 
       ctx.beginPath();
-      ctx.arc(-1.9, 0.8, 3.8, 0, Math.PI * 2);
-      ctx.arc(1.9, 0.8, 3.8, 0, Math.PI * 2);
+      ctx.arc(-2.0, 0.8, 4.0, 0, Math.PI * 2);
+      ctx.arc(2.0, 0.8, 4.0, 0, Math.PI * 2);
       ctx.fill();
 
       // Bottom dip ng apple
       ctx.beginPath();
-      ctx.moveTo(-5.1, 1.5);
-      ctx.quadraticCurveTo(0, 5.8, 5.1, 1.5);
+      ctx.moveTo(-5.3, 1.5);
+      ctx.quadraticCurveTo(0, 6.0, 5.3, 1.5);
       ctx.fill();
 
       ctx.shadowBlur = 0;
@@ -710,20 +751,20 @@
       ctx.lineWidth = 1.4;
       ctx.lineCap = 'round';
       ctx.beginPath();
-      ctx.moveTo(0, -2.3);
-      ctx.quadraticCurveTo(0.4, -4.8, 1.5, -5.5);
+      ctx.moveTo(0, -2.4);
+      ctx.quadraticCurveTo(0.4, -5.0, 1.6, -5.7);
       ctx.stroke();
 
       // Green Leaf (Dahon)
       ctx.fillStyle = '#00ff88';
       ctx.beginPath();
-      ctx.ellipse(2.4, -3.8, 2.4, 1.2, -0.45, 0, Math.PI * 2);
+      ctx.ellipse(2.5, -3.9, 2.5, 1.25, -0.45, 0, Math.PI * 2);
       ctx.fill();
 
-      // Cute Shine Highlight sa kaliwang pisngi ng apple
-      ctx.fillStyle = 'rgba(255, 255, 255, 0.8)';
+      // Cute Shine Highlight
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.82)';
       ctx.beginPath();
-      ctx.ellipse(-2.8, -0.3, 0.9, 1.6, -0.35, 0, Math.PI * 2);
+      ctx.ellipse(-2.9, -0.3, 0.95, 1.65, -0.35, 0, Math.PI * 2);
       ctx.fill();
 
       ctx.restore();
@@ -753,7 +794,7 @@
         ctx.fill();
       });
 
-      // 2. Mas Malaking Apple Food (~1.3x size) + Breathing Spawn Animation
+      // 2. Mas Malaking Apple Food (~1.62x size) + Breathing Spawn Animation
       g.foods.forEach((f, idx) => {
         const cx = f.x * grid + grid / 2;
         const cy = f.y * grid + grid / 2;
@@ -761,7 +802,7 @@
 
         const popIn = Math.min(1, age / 240);
         const breathWave = Math.sin((now / 260) + idx * 0.7);
-        const scale = popIn * (1.28 + breathWave * 0.2);
+        const scale = popIn * (1.62 + breathWave * 0.22);
 
         drawBreathingApple(ctx, cx, cy, scale, g.color, g.glowColor);
       });
@@ -813,7 +854,7 @@
       ctx.stroke();
       ctx.restore();
 
-      // 5. Inayos na Mukha ng Ahas (Mas malinis na mga mata + cute sparkle + forked tongue!)
+      // 5. Clean Mukha ng Ahas (Walang outline sa mata + cute sparkle + forked tongue!)
       const neck = g.snake[1] || headCurr;
       const dirX = Math.sign(headCurr.x - neck.x);
       const dirY = Math.sign(headCurr.y - neck.y);
@@ -837,7 +878,6 @@
         ctx.stroke();
       }
 
-      // Bahagyang nakaharap ang mata sa direksyon ng paggalaw para natural tingnan
       const faceX = smoothHead.x + dirX * 1.1;
       const faceY = smoothHead.y + dirY * 1.1 - 0.3;
 
@@ -845,19 +885,12 @@
       const rightEyeX = faceX + 2.6;
       const eyeY = faceY;
 
-      // White Sclera + Crisp Dark Rim
+      // Pure White Eyes (WALANG outline/stroke!)
       ctx.fillStyle = '#ffffff';
-      ctx.strokeStyle = '#080810';
-      ctx.lineWidth = 0.85;
       ctx.beginPath();
       ctx.arc(leftEyeX, eyeY, 2.55, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.stroke();
-
-      ctx.beginPath();
       ctx.arc(rightEyeX, eyeY, 2.55, 0, Math.PI * 2);
       ctx.fill();
-      ctx.stroke();
 
       // Dark Pupils na nakatingin sa dinadaanan
       const pupOffsetX = dirX * 0.95;
