@@ -494,7 +494,7 @@
     }
 
     const loopPath = buildHorizontalLoop();
-    const targetWinLength = loopPath.length - 1;
+    const targetWinLength = loopPath.length - 1; // 311 tiles = abot na ng ulo ang likod ng buntot
     let boyWins = 0;
     let girlWins = 0;
     let isRoundEnding = false;
@@ -536,7 +536,6 @@
         pathIndex: 14,
         snake: initialSnake,
         prevSnake: initialSnake.map(p => ({...p})),
-        growPending: 0,
         wasGrowing: false,
         foods: [],
         particles: createAmbientParticles(canvas.width, canvas.height),
@@ -610,8 +609,8 @@
       const qCount = persistentQueue[g.teamKey];
       if (qCount <= 0 || isRoundEnding) return;
 
-      const projectedLength = g.snake.length + g.growPending;
-      const totalFoodsNeededToWin = Math.max(0, Math.ceil((targetWinLength - projectedLength) / 2));
+      // Bawat 1 pagkain = +1 tile haba (1:1 instant growth, walang delayed tail growth!)
+      const totalFoodsNeededToWin = Math.max(0, targetWinLength - g.snake.length);
       const slotsStillNeeded = Math.max(0, totalFoodsNeededToWin - g.foods.length);
 
       if (slotsStillNeeded <= 0) return;
@@ -657,17 +656,14 @@
 
       let ateIndex = g.foods.findIndex(f => f.x === newHead.x && f.y === newHead.y);
       if (ateIndex !== -1) {
+        // Kumain ng pagkain -> hahaba agad ng 1 tile sa mismong frame na ito (walang delayed buffer!)
         g.foods.splice(ateIndex, 1);
         g.score++;
-        g.growPending += 2;
         g.scoreEl.innerText = g.score;
-        playEatSound(teamName);
-      }
-
-      if (g.growPending > 0 && g.snake.length <= targetWinLength) {
-        g.growPending--;
         g.wasGrowing = true;
+        playEatSound(teamName);
       } else {
+        // Walang kinain -> hindi hahaba ang buntot!
         g.snake.pop();
         g.wasGrowing = false;
       }
@@ -676,6 +672,7 @@
         flushFoodQueue(g);
       }
 
+      // Panalo na kapag napuno na ang buong arena at naabot na ng bunganga ang likod ng buntot!
       if (g.snake.length >= targetWinLength) {
         triggerAutoWin(teamName);
       }
