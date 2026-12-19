@@ -4,8 +4,6 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <title>Neon Snake Duo</title>
-  <link rel="manifest" href="./manifest.json?v=3">
-  <script>if ('serviceWorker' in navigator) { navigator.serviceWorker.register('./sw.js'); }</script>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Arial Black', Impact, sans-serif; }
     html, body {
@@ -184,6 +182,7 @@
             const rawName = details.giftName || msg.giftName || details.name || '';
             const diamonds = Number(details.diamondCount || msg.diamondCount || 0);
             const repeatCount = Math.max(1, Number(msg.repeatCount || msg.comboCount || 1));
+            const repeatEnd = Boolean(msg.repeatEnd);
             const groupId = msg.groupId || msg.comboId || '';
             const senderId = msg.user?.userId || msg.userId || '';
             const msgId = msg.common?.msgId || msg.msgId || item.id;
@@ -194,17 +193,25 @@
             if (msgId) {
               if (seenMsgIds.has(msgId)) return;
               seenMsgIds.add(msgId);
-              if (seenMsgIds.size > 600) seenMsgIds.clear();
+              if (seenMsgIds.size > 800) seenMsgIds.clear();
             }
 
             let addedCount = repeatCount;
             if (groupId) {
               const comboKey = `${senderId}_${groupId}_${rawName}`;
               const prevCount = comboTracker.get(comboKey) || 0;
-              if (repeatCount <= prevCount) return;
-              addedCount = repeatCount - prevCount;
-              comboTracker.set(comboKey, repeatCount);
-              if (comboTracker.size > 300) comboTracker.clear();
+              if (repeatCount > prevCount) {
+                addedCount = repeatCount - prevCount;
+                comboTracker.set(comboKey, repeatCount);
+              } else if (repeatEnd) {
+                // Kapag natapos na ang combo at nag-send ulit ang viewer, i-reset ang tracker
+                comboTracker.delete(comboKey);
+                return;
+              } else {
+                return;
+              }
+              if (repeatEnd) comboTracker.delete(comboKey);
+              if (comboTracker.size > 400) comboTracker.clear();
             }
 
             const gName = rawName.toLowerCase().trim();
@@ -267,7 +274,7 @@
     let girlWins = 0;
     let isRoundEnding = false;
 
-    function createGame(canvasId, color, coreColor, glowColor, scoreId) {
+    function createGame(canvasId, color, coreColor, glowColor, scoreId, carryOverQueue = 0) {
       const canvas = document.getElementById(canvasId);
       let initialSnake = [];
       for (let i = 14; i >= 1; i--) {
@@ -279,7 +286,7 @@
         snake: initialSnake,
         growPending: 0,
         foods: [],
-        foodQueue: 0,
+        foodQueue: carryOverQueue, // Dala pa rin ang natirang pagkain mula sa naunang round!
         score: 0,
         color: color,
         coreColor: coreColor,
@@ -290,16 +297,23 @@
       };
     }
 
-    let boyGame = createGame('boyCanvas', '#1e90ff', '#7cc4ff', '#0077ff', 'boyScore');
-    let girlGame = createGame('girlCanvas', '#ff2a85', '#ff85b8', '#ff0066', 'girlScore');
+    let boyGame = createGame('boyCanvas', '#1e90ff', '#7cc4ff', '#0077ff', 'boyScore', 0);
+    let girlGame = createGame('girlCanvas', '#ff2a85', '#ff85b8', '#ff0066', 'girlScore', 0);
 
     function startNewRound() {
-      boyGame = createGame('boyCanvas', '#1e90ff', '#7cc4ff', '#0077ff', 'boyScore');
-      girlGame = createGame('girlCanvas', '#ff2a85', '#ff85b8', '#ff0066', 'girlScore');
+      // I-carry over ang sobrang foodQueue sa bagong round para walang sayang na Rose!
+      const boyLeftover = boyGame.foodQueue;
+      const girlLeftover = girlGame.foodQueue;
+
+      boyGame = createGame('boyCanvas', '#1e90ff', '#7cc4ff', '#0077ff', 'boyScore', boyLeftover);
+      girlGame = createGame('girlCanvas', '#ff2a85', '#ff85b8', '#ff0066', 'girlScore', girlLeftover);
       boyGame.scoreEl.innerText = '0';
       girlGame.scoreEl.innerText = '0';
       document.getElementById('winOverlay').style.display = 'none';
       isRoundEnding = false;
+
+      flushFoodQueue(boyGame);
+      flushFoodQueue(girlGame);
     }
 
     function triggerAutoWin(winnerTeam) {
@@ -324,10 +338,9 @@
     }
 
     function queueFood(team, count) {
-      if (isRoundEnding) return;
       const g = team === 'boy' ? boyGame : girlGame;
       g.foodQueue += count;
-      flushFoodQueue(g);
+      if (!isRoundEnding) flushFoodQueue(g);
     }
 
     function flushFoodQueue(g) {
@@ -368,8 +381,6 @@
           g.score++;
           g.growPending += 2;
           g.scoreEl.innerText = g.score;
-
-          if (g.foodQueue > 0) flushFoodQueue(g);
         }
 
         if (g.growPending > 0) {
@@ -377,6 +388,9 @@
         } else {
           g.snake.pop();
         }
+
+        // Tuloy-tuloy na ilabas ang nakapilang pagkain sa bawat galaw hangga't may bakanteng pwesto!
+        if (g.foodQueue > 0) flushFoodQueue(g);
 
         if (g.snake.length >= loopPath.length - 1) {
           triggerAutoWin(teamName);
