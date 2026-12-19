@@ -61,19 +61,23 @@
       background: #000000;
     }
 
-    /* Discrete Music Toggle sa sulok para pwede i-switch kahit naka-scroll pababa */
-    #cornerMusicBtn {
+    /* Discrete Music & SFX Controls sa sulok */
+    .corner-controls {
       position: absolute;
       top: 10px;
       left: 10px;
-      background: rgba(255, 255, 255, 0.08);
-      color: rgba(255, 255, 255, 0.65);
-      border: 1px solid rgba(255, 255, 255, 0.15);
+      display: flex;
+      gap: 5px;
+      z-index: 30;
+    }
+    .c-btn {
+      background: rgba(255, 255, 255, 0.1);
+      color: rgba(255, 255, 255, 0.75);
+      border: 1px solid rgba(255, 255, 255, 0.2);
       border-radius: 6px;
       padding: 5px 9px;
       font-size: 11px;
       font-family: sans-serif;
-      z-index: 30;
     }
 
     .header { display: flex; width: 92%; max-width: 400px; justify-content: space-around; margin-bottom: 10px; text-align: center; }
@@ -108,6 +112,18 @@
 </head>
 <body>
 
+  <!-- Totoong MP3 Loop Players (Phonk at Calm) -->
+  <audio id="phonkAudio" loop preload="auto" crossorigin="anonymous">
+    <source src="./phonk.mp3" type="audio/mpeg">
+    <source src="https://pixabay.com" type="audio/mpeg">
+    <source src="https://pixabay.com" type="audio/mpeg">
+  </audio>
+
+  <audio id="calmAudio" loop preload="auto" crossorigin="anonymous">
+    <source src="./calm.mp3" type="audio/mpeg">
+    <source src="https://pixabay.com" type="audio/mpeg">
+  </audio>
+
   <div id="connToast">🟢 CONNECTED TO TIKTOK LIVE!</div>
 
   <div class="setup-area" id="setupArea">
@@ -124,7 +140,10 @@
   </div>
 
   <div class="game-stage" id="gameStage">
-    <button id="cornerMusicBtn" onclick="cycleMusicMode()">🎵 Phonk</button>
+    <div class="corner-controls">
+      <button class="c-btn" id="cornerMusicBtn" onclick="cycleMusicMode()">🎵 Phonk</button>
+      <button class="c-btn" id="sfxBtn" onclick="toggleSfx()">🔊 SFX</button>
+    </div>
 
     <div class="header">
       <div>
@@ -147,13 +166,18 @@
   </div>
 
   <script>
-    // ================= BUILT-IN SOUND ENGINE (EAT SFX + PHONK / CALM LOOP) =================
+    // ================= REAL MP3 BGM LOOP + CRISP EAT SOUND EFFECTS =================
     let audioCtx = null;
     let musicMode = 'phonk'; // 'phonk' | 'calm' | 'off'
-    let bgmTimer = null;
-    let stepCount = 0;
+    let sfxEnabled = true;
+    let audioUnlocked = false;
 
-    function initAudio() {
+    const phonkEl = document.getElementById('phonkAudio');
+    const calmEl = document.getElementById('calmAudio');
+    phonkEl.volume = 0.35;
+    calmEl.volume = 0.35;
+
+    function unlockAndPlayAudio() {
       if (!audioCtx) {
         const AudioContext = window.AudioContext || window.webkitAudioContext;
         audioCtx = new AudioContext();
@@ -161,16 +185,30 @@
       if (audioCtx.state === 'suspended') {
         audioCtx.resume();
       }
-      if (!bgmTimer) {
-        startBgmLoop();
+      audioUnlocked = true;
+      applyMusicState();
+    }
+
+    // I-unlock agad ang audio sa anumang touch o click sa screen
+    document.addEventListener('touchstart', unlockAndPlayAudio, { passive: true });
+    document.addEventListener('click', unlockAndPlayAudio);
+
+    function applyMusicState() {
+      if (!audioUnlocked) return;
+      if (musicMode === 'phonk') {
+        calmEl.pause();
+        phonkEl.play().catch(() => {});
+      } else if (musicMode === 'calm') {
+        phonkEl.pause();
+        calmEl.play().catch(() => {});
+      } else {
+        phonkEl.pause();
+        calmEl.pause();
       }
     }
 
-    // I-unlock ang audio sa unang tap sa screen
-    document.addEventListener('pointerdown', initAudio, { once: true });
-
     function cycleMusicMode() {
-      initAudio();
+      unlockAndPlayAudio();
       if (musicMode === 'phonk') musicMode = 'calm';
       else if (musicMode === 'calm') musicMode = 'off';
       else musicMode = 'phonk';
@@ -178,32 +216,45 @@
       const label = musicMode === 'phonk' ? '🎵 Phonk' : (musicMode === 'calm' ? '🎵 Calm' : '🔇 Off');
       document.getElementById('topMusicBtn').innerText = label;
       document.getElementById('cornerMusicBtn').innerText = label;
+      applyMusicState();
     }
 
-    // Cool Neon Pop Sound pag kumakain ang ahas
+    function toggleSfx() {
+      unlockAndPlayAudio();
+      sfxEnabled = !sfxEnabled;
+      document.getElementById('sfxBtn').innerText = sfxEnabled ? '🔊 SFX' : '🔇 SFX';
+      if (sfxEnabled) playEatSound('girl'); // Sample pop sound pag binuksan
+    }
+
+    // Malakas at malinaw na Arcade "Pop/Bubble" Eat Sound (hiwalay sa musicMode!)
     function playEatSound(team) {
-      if (!audioCtx || musicMode === 'off') return;
+      if (!sfxEnabled) return;
+      if (!audioCtx) {
+        const AudioContext = window.AudioContext || window.webkitAudioContext;
+        audioCtx = new AudioContext();
+      }
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+
       const now = audioCtx.currentTime;
       const osc = audioCtx.createOscillator();
       const gain = audioCtx.createGain();
 
-      osc.type = 'sine';
-      const baseFreq = team === 'boy' ? 520 : 620;
-      osc.frequency.setValueAtTime(baseFreq, now);
-      osc.frequency.exponentialRampToValueAtTime(baseFreq * 1.65, now + 0.09);
+      osc.type = 'triangle';
+      const startFreq = team === 'boy' ? 480 : 580;
+      osc.frequency.setValueAtTime(startFreq, now);
+      osc.frequency.exponentialRampToValueAtTime(startFreq * 1.9, now + 0.085);
 
-      gain.gain.setValueAtTime(0.18, now);
-      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.1);
+      gain.gain.setValueAtTime(0.35, now); // Mas malakas para rinig sa LIVE!
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.095);
 
       osc.connect(gain);
       gain.connect(audioCtx.destination);
       osc.start(now);
-      osc.stop(now + 0.11);
+      osc.stop(now + 0.1);
     }
 
-    // Victory Sound pag may nanalo
     function playWinSound() {
-      if (!audioCtx || musicMode === 'off') return;
+      if (!sfxEnabled || !audioCtx) return;
       const notes = [523.25, 659.25, 783.99, 1046.50];
       notes.forEach((freq, idx) => {
         const now = audioCtx.currentTime + idx * 0.09;
@@ -211,72 +262,13 @@
         const gain = audioCtx.createGain();
         osc.type = 'triangle';
         osc.frequency.setValueAtTime(freq, now);
-        gain.gain.setValueAtTime(0.16, now);
+        gain.gain.setValueAtTime(0.3, now);
         gain.gain.exponentialRampToValueAtTime(0.001, now + 0.25);
         osc.connect(gain);
         gain.connect(audioCtx.destination);
         osc.start(now);
         osc.stop(now + 0.26);
       });
-    }
-
-    // Continuous Background Music Loop (Phonk / Calm)
-    function startBgmLoop() {
-      const phonkCowbell = [587.33, 0, 587.33, 698.46, 587.33, 0, 523.25, 440.00];
-      const calmChords = [261.63, 329.63, 392.00, 493.88, 392.00, 329.63, 293.66, 349.23];
-
-      bgmTimer = setInterval(() => {
-        if (!audioCtx || audioCtx.state !== 'running' || musicMode === 'off') return;
-        const now = audioCtx.currentTime;
-        const idx = stepCount % 8;
-
-        if (musicMode === 'phonk') {
-          // 1. Heavy 808 Bass sa bawat beat
-          if (idx % 2 === 0) {
-            const bass = audioCtx.createOscillator();
-            const bGain = audioCtx.createGain();
-            bass.type = 'sine';
-            bass.frequency.setValueAtTime(95, now);
-            bass.frequency.exponentialRampToValueAtTime(38, now + 0.22);
-            bGain.gain.setValueAtTime(0.16, now);
-            bGain.gain.exponentialRampToValueAtTime(0.001, now + 0.24);
-            bass.connect(bGain);
-            bGain.connect(audioCtx.destination);
-            bass.start(now);
-            bass.stop(now + 0.25);
-          }
-          // 2. Classic Phonk Cowbell Melody
-          const note = phonkCowbell[idx];
-          if (note > 0) {
-            const cow = audioCtx.createOscillator();
-            const cGain = audioCtx.createGain();
-            cow.type = 'triangle';
-            cow.frequency.setValueAtTime(note, now);
-            cGain.gain.setValueAtTime(0.07, now);
-            cGain.gain.exponentialRampToValueAtTime(0.001, now + 0.16);
-            cow.connect(cGain);
-            cGain.connect(audioCtx.destination);
-            cow.start(now);
-            cow.stop(now + 0.17);
-          }
-        } else if (musicMode === 'calm') {
-          // Chill Lo-Fi Synth Pad Loop
-          const note = calmChords[idx];
-          const pad = audioCtx.createOscillator();
-          const pGain = audioCtx.createGain();
-          pad.type = 'sine';
-          pad.frequency.setValueAtTime(note, now);
-          pGain.gain.setValueAtTime(0.001, now);
-          pGain.gain.linearRampToValueAtTime(0.055, now + 0.12);
-          pGain.gain.exponentialRampToValueAtTime(0.001, now + 0.45);
-          pad.connect(pGain);
-          pGain.connect(audioCtx.destination);
-          pad.start(now);
-          pad.stop(now + 0.46);
-        }
-
-        stepCount++;
-      }, 230); // ~130 BPM loop
     }
 
     // ================= TIKTOK LIVE & GAME LOGIC =================
@@ -292,7 +284,7 @@
     const comboTracker = new Map();
 
     function connectLive() {
-      initAudio();
+      unlockAndPlayAudio();
       const apiKey = document.getElementById('apiKeyInput').value.trim();
       const user = document.getElementById('usernameInput').value.replace('@', '').trim();
       const statusEl = document.getElementById('status');
