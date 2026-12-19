@@ -29,14 +29,14 @@
     .connect-bar { display: flex; gap: 6px; width: 100%; }
     input { flex: 1; padding: 8px 10px; border-radius: 6px; border: 1px solid #333; background: #14141c; color: #fff; font-family: sans-serif; font-size: 12px; }
     .btn-conn { background: #00ff88; color: #000; padding: 8px 14px; border: none; border-radius: 6px; font-weight: bold; font-size: 12px; }
-    .audio-row { display: flex; justify-content: center; gap: 5px; margin-top: 2px; flex-wrap: wrap; }
+    .audio-row { display: flex; justify-content: center; gap: 6px; margin-top: 2px; flex-wrap: wrap; }
     .c-btn {
       background: #1a1a24;
       color: #fff;
       border: 1px solid #333;
       border-radius: 6px;
-      padding: 5px 9px;
-      font-size: 10px;
+      padding: 5px 10px;
+      font-size: 11px;
       font-family: sans-serif;
       font-weight: bold;
     }
@@ -176,18 +176,17 @@
       <button class="btn-conn" onclick="connectLive()">Connect</button>
     </div>
     <div class="audio-row">
-      <button class="c-btn voice-active" id="hostVoiceBtn" onclick="toggleHostVoice()">🎙️ Voice ON</button>
-      <button class="c-btn" id="voiceSwitchBtn" onclick="cycleAvailableVoice()">🔄 Change Voice</button>
+      <button class="c-btn voice-active" id="hostVoiceBtn" onclick="toggleHostVoice()">🎙️ Host Voice ON</button>
       <button class="c-btn" id="cornerMusicBtn" onclick="cycleMusicMode()">🇧🇷 BR Phonk</button>
       <button class="c-btn" id="sfxBtn" onclick="toggleSfx()">🔊 SFX</button>
     </div>
     <div id="status">Ilagay ang API Key at TikTok @username</div>
-    <div id="giftLog">Likes, Chat (boy/girl) & Gifts Active!</div>
+    <div id="giftLog">Waiting for gifts...</div>
   </div>
 
   <div class="game-stage" id="gameStage">
-    <!-- LIVE HOST AVATAR SA KALIWANG ITAAS -->
-    <div class="host-avatar-box" onclick="speakTestLine()">
+    <!-- LIVE HOST AVATAR SA KALIWANG ITAAS (SUMASABAY ANG BIBIG SA .m4a VOICE MO) -->
+    <div class="host-avatar-box" onclick="playCustomVoice('welcome', true)">
       <canvas id="avatarCanvas" width="118" height="156"></canvas>
       <div class="avatar-tag" id="avatarTag">🎙️ LIVE HOST</div>
     </div>
@@ -218,81 +217,52 @@
   </div>
 
   <script>
-    // ================= CRYSTAL CLEAR TAGLISH HOST VOICE + VOICE SWITCHER =================
+    // ================= CUSTOM .m4a / .mp3 VOICE PLAYER (5 CLIPS) =================
     let hostVoiceEnabled = true;
     let isHostSpeaking = false;
     let lastSpokenAt = 0;
-    let availableVoices = [];
-    let selectedVoiceIndex = -1;
+    let currentVoiceAudio = null;
     let avatarMood = 'idle';
     let avatarMoodTimer = 0;
 
-    function loadSystemVoices() {
-      if (!('speechSynthesis' in window)) return;
-      const list = window.speechSynthesis.getVoices();
-      if (list && list.length > 0) {
-        availableVoices = list;
-        if (selectedVoiceIndex === -1) {
-          // Hanapin muna ang Filipino / Tagalog voice o pinakamalinaw na Google voice sa phone
-          const filIdx = list.findIndex(v => /fil|tl|tagalog|philippines/i.test(v.lang) || /filipino/i.test(v.name));
-          const usIdx = list.findIndex(v => /google us english|samantha|aria|jenny|natural/i.test(v.name));
-          selectedVoiceIndex = filIdx !== -1 ? filIdx : (usIdx !== -1 ? usIdx : 0);
-        }
-      }
-    }
-
-    if ('speechSynthesis' in window) {
-      loadSystemVoices();
-      window.speechSynthesis.onvoiceschanged = loadSystemVoices;
-    }
-
-    function cycleAvailableVoice() {
-      unlockAudio();
-      loadSystemVoices();
-      if (availableVoices.length === 0) {
-        speakHostLine("Hello guys! Team Boy versus Team Girl!", true);
-        return;
-      }
-      selectedVoiceIndex = (selectedVoiceIndex + 1) % availableVoices.length;
-      const v = availableVoices[selectedVoiceIndex];
-      document.getElementById('voiceSwitchBtn').innerText = `🔄 Voice ${selectedVoiceIndex + 1}/${availableVoices.length}`;
-      speakHostLine("Hello guys! Team Boy versus Team Girl!", true);
-    }
-
-    function speakHostLine(text, priority = false) {
-      if (!hostVoiceEnabled || !('speechSynthesis' in window)) return;
-      loadSystemVoices();
+    function playCustomVoice(clipName, priority = false) {
+      if (!hostVoiceEnabled) return;
       const now = performance.now();
 
-      if (!priority && (isHostSpeaking || now - lastSpokenAt < 5500)) return;
+      if (!priority && (isHostSpeaking || now - lastSpokenAt < 4000)) return;
 
-      if (priority) {
-        window.speechSynthesis.cancel();
+      if (currentVoiceAudio) {
+        currentVoiceAudio.pause();
+        currentVoiceAudio.currentTime = 0;
       }
 
-      const utter = new SpeechSynthesisUtterance(text);
-      if (availableVoices[selectedVoiceIndex]) {
-        utter.voice = availableVoices[selectedVoiceIndex];
-        utter.lang = availableVoices[selectedVoiceIndex].lang;
-      }
-      // Normal na bilis (0.95) at natural na tono (1.0) para super linaw!
-      utter.rate = 0.95;
-      utter.pitch = 1.0;
-      utter.volume = 1.0;
+      const tryPlay = (ext, fallbackExt) => {
+        const audio = new Audio(`${clipName}.${ext}`);
+        audio.volume = 1.0;
 
-      utter.onstart = () => {
-        isHostSpeaking = true;
-        lastSpokenAt = performance.now();
-      };
-      utter.onend = () => {
-        isHostSpeaking = false;
-        lastSpokenAt = performance.now();
-      };
-      utter.onerror = () => {
-        isHostSpeaking = false;
+        audio.onplay = () => {
+          isHostSpeaking = true;
+          lastSpokenAt = performance.now();
+        };
+        audio.onended = () => {
+          isHostSpeaking = false;
+          lastSpokenAt = performance.now();
+        };
+        audio.onerror = () => {
+          isHostSpeaking = false;
+          if (fallbackExt) {
+            tryPlay(fallbackExt, null);
+          }
+        };
+
+        currentVoiceAudio = audio;
+        audio.play().catch(() => {
+          isHostSpeaking = false;
+        });
       };
 
-      window.speechSynthesis.speak(utter);
+      // Direktang hahanapin muna ang .m4a files mo!
+      tryPlay('m4a', 'mp3');
     }
 
     function toggleHostVoice() {
@@ -301,23 +271,20 @@
       const btn = document.getElementById('hostVoiceBtn');
       const tag = document.getElementById('avatarTag');
       if (hostVoiceEnabled) {
-        btn.innerText = '🎙️ Voice ON';
+        btn.innerText = '🎙️ Host Voice ON';
         btn.classList.add('voice-active');
         tag.innerText = '🎙️ LIVE HOST';
-        speakHostLine("Hello guys! Double tap para sa Team Boy o Team Girl!", true);
+        playCustomVoice('welcome', true);
       } else {
-        if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+        if (currentVoiceAudio) {
+          currentVoiceAudio.pause();
+          currentVoiceAudio.currentTime = 0;
+        }
         isHostSpeaking = false;
-        btn.innerText = '🔇 Voice OFF';
+        btn.innerText = '🔇 Host Voice OFF';
         btn.classList.remove('voice-active');
         tag.innerText = '🔇 MUTED';
       }
-    }
-
-    function speakTestLine() {
-      unlockAudio();
-      triggerAvatarReaction('win');
-      speakHostLine("Welcome guys! Double tap para sa Team Boy o Team Girl!", true);
     }
 
     function triggerAvatarReaction(mood) {
@@ -325,19 +292,11 @@
       avatarMoodTimer = performance.now() + 2000;
     }
 
-    const hypeLines = [
-      "Welcome guys! Double tap para sa Team Boy o Team Girl!",
-      "Sino mananalo? Comment boy o girl sa chat!",
-      "Malapit na! Rose para kay Girl, TikTok para kay Boy!",
-      "Keep tapping guys! Kaya natin ito!"
-    ];
-    let hypeIdx = 0;
     setInterval(() => {
       if (hostVoiceEnabled && !isRoundEnding && !isHostSpeaking) {
-        speakHostLine(hypeLines[hypeIdx % hypeLines.length], false);
-        hypeIdx++;
+        playCustomVoice('welcome', false);
       }
-    }, 18000);
+    }, 20000);
 
     function renderHostAvatar(now) {
       const canvas = document.getElementById('avatarCanvas');
@@ -493,7 +452,7 @@
       ctx.restore();
     }
 
-    // ================= DIRECT WEB AUDIO ENGINE (AUTO-DUCKS WHEN HOST SPEAKS) =================
+    // ================= DIRECT WEB AUDIO ENGINE =================
     let audioCtx = null;
     let musicMode = 'phonk';
     let sfxEnabled = true;
@@ -692,7 +651,7 @@
       }, 115);
     }
 
-    // ================= TIKTOK LIVE (GIFTS + FREE LIKES + CHAT COMMANDS) =================
+    // ================= TIKTOK LIVE (STRICTLY 4 GIFTS ONLY) =================
     window.onload = () => {
       const savedKey = localStorage.getItem('eulerApiKey');
       const savedUser = localStorage.getItem('tiktokUser');
@@ -703,7 +662,6 @@
     let ws = null;
     const seenMsgIds = new Set();
     const comboTracker = new Map();
-    let likeBucket = 0;
 
     function connectLive() {
       unlockAudio();
@@ -736,7 +694,7 @@
         toast.style.display = 'block';
         setTimeout(() => { toast.style.display = 'none'; }, 3000);
 
-        speakHostLine("Connected! Team Boy versus Team Girl!", true);
+        playCustomVoice('welcome', true);
 
         setTimeout(() => {
           document.getElementById('gameStage').scrollIntoView({ behavior: 'smooth' });
@@ -752,34 +710,7 @@
             const msg = item.data || item;
             const rawType = (item.type || item.rawType || msg.type || '').toLowerCase();
 
-            // 1. FREE LIKES
-            if (rawType.includes('like') || msg.likeCount) {
-              const likes = Number(msg.likeCount || 1);
-              likeBucket += likes;
-              if (likeBucket >= 15) {
-                const earned = Math.floor(likeBucket / 15);
-                likeBucket = likeBucket % 15;
-                const target = Math.random() < 0.5 ? 'boy' : 'girl';
-                queueFood(target, earned);
-                triggerAvatarReaction(target);
-              }
-              return;
-            }
-
-            // 2. FREE CHAT COMMANDS ("boy" / "girl")
-            if (rawType.includes('chat') || msg.comment) {
-              const comment = String(msg.comment || '').toLowerCase().trim();
-              if (comment === 'boy' || comment.includes('team boy')) {
-                queueFood('boy', 1);
-                triggerAvatarReaction('boy');
-              } else if (comment === 'girl' || comment.includes('team girl')) {
-                queueFood('girl', 1);
-                triggerAvatarReaction('girl');
-              }
-              return;
-            }
-
-            // 3. STRICTLY YUNG APAT (4) NA GIFTS:
+            // STRICTLY YUNG APAT (4) NA GIFTS LANG:
             const details = msg.giftDetails || msg.extendedGiftInfo || {};
             const rawName = details.giftName || msg.giftName || details.name || '';
             const diamonds = Number(details.diamondCount || msg.diamondCount || 0);
@@ -788,7 +719,6 @@
             const repeatEnd = Boolean(msg.repeatEnd);
             const groupId = String(msg.groupId || msg.comboId || '');
             const senderId = String(msg.user?.userId || msg.userId || msg.user?.uniqueId || '');
-            const senderName = msg.user?.nickname || msg.user?.uniqueId || 'friend';
             const msgId = String(msg.common?.msgId || msg.msgId || item.id || '');
 
             const isGift = rawType.includes('gift') || rawName !== '' || giftId > 0;
@@ -820,27 +750,27 @@
               if (comboTracker.size > 500) comboTracker.clear();
             }
 
-            document.getElementById('giftLog').innerText = `Last Gift: "${rawName}" x${repeatCount}`;
+            document.getElementById('giftLog').innerText = `Last Gift: "${rawName}" (ID:${giftId}, ${diamonds}c) x${repeatCount}`;
 
             if (gName === 'rosa' || gName.includes('rosa') || (gName === 'rose' && diamonds === 10)) {
               queueFood('girl', 20 * addedCount);
               triggerAvatarReaction('girl');
-              speakHostLine(`Salamat ${senderName} sa Rosa! Go Team Girl!`, false);
+              playCustomVoice('girl_gift', false);
             }
             else if ((gName === 'rose' || giftId === 5655) && (diamonds === 1 || diamonds === 0)) {
               queueFood('girl', 2 * addedCount);
               triggerAvatarReaction('girl');
-              speakHostLine(`Salamat ${senderName} sa rose! Go Girl!`, false);
+              playCustomVoice('girl_gift', false);
             }
             else if ((gName === 'tiktok' || giftId === 5269) && (diamonds === 1 || diamonds === 0)) {
               queueFood('boy', 2 * addedCount);
               triggerAvatarReaction('boy');
-              speakHostLine(`Salamat ${senderName} sa TikTok! Go Boy!`, false);
+              playCustomVoice('boy_gift', false);
             }
             else if ((gName.includes('friendship') || gName.includes('necklace')) && (diamonds === 10 || diamonds === 0)) {
               queueFood('boy', 20 * addedCount);
               triggerAvatarReaction('boy');
-              speakHostLine(`Salamat ${senderName} sa Friendship Necklace! Go Team Boy!`, false);
+              playCustomVoice('boy_gift', false);
             }
           });
         } catch (e) {}
@@ -972,13 +902,13 @@
         document.getElementById('boyWins').innerText = boyWins;
         overlay.innerHTML = '<span style="color:#1e90ff;">BOY WINS! 🎉</span>';
         overlay.style.borderColor = '#1e90ff';
-        speakHostLine("Congrats! Panalo ang Team Boy!", true);
+        playCustomVoice('boy_win', true);
       } else {
         girlWins++;
         document.getElementById('girlWins').innerText = girlWins;
         overlay.innerHTML = '<span style="color:#ff2a85;">GIRL WINS! 🎉</span>';
         overlay.style.borderColor = '#ff2a85';
-        speakHostLine("Congrats! Panalo ang Team Girl!", true);
+        playCustomVoice('girl_win', true);
       }
       overlay.style.display = 'block';
 
