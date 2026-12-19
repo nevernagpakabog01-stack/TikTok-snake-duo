@@ -494,11 +494,10 @@
     }
 
     const loopPath = buildHorizontalLoop();
-    const targetWinLength = loopPath.length - 1; // 311 unique tiles = abot hanggang buntot!
+    const targetWinLength = loopPath.length - 1;
     let boyWins = 0;
     let girlWins = 0;
     let isRoundEnding = false;
-    let winningTeam = null;
 
     let persistentQueue = {
       boy: 0,
@@ -562,7 +561,6 @@
       girlGame.scoreEl.innerText = '0';
       document.getElementById('winOverlay').style.display = 'none';
       isRoundEnding = false;
-      winningTeam = null;
 
       flushFoodQueue(boyGame);
       flushFoodQueue(girlGame);
@@ -571,7 +569,6 @@
     function triggerAutoWin(winnerTeam) {
       if (isRoundEnding) return;
       isRoundEnding = true;
-      winningTeam = winnerTeam;
       playWinSound();
 
       if (boyGame.foods.length > 0) {
@@ -667,7 +664,6 @@
         playEatSound(teamName);
       }
 
-      // Totoong tile-by-tile growth (walang duplicate overlapping coordinates!)
       if (g.growPending > 0 && g.snake.length <= targetWinLength) {
         g.growPending--;
         g.wasGrowing = true;
@@ -680,7 +676,6 @@
         flushFoodQueue(g);
       }
 
-      // Mananalo LANG kapag napuno na talaga ang buong box at abot na ng ulo ang likod ng buntot!
       if (g.snake.length >= targetWinLength) {
         triggerAutoWin(teamName);
       }
@@ -784,11 +779,7 @@
         });
       }
 
-      if (isRoundEnding && winningTeam === g.teamKey && pts.length > 1) {
-        const tailPt = pts[pts.length - 1];
-        tailPt.x += (smoothHead.x - tailPt.x) * 0.38;
-        tailPt.y += (smoothHead.y - tailPt.y) * 0.38;
-      } else if (!g.wasGrowing && !isRoundEnding && g.prevSnake.length > 0) {
+      if (!g.wasGrowing && !isRoundEnding && g.prevSnake.length > 0) {
         const oldTail = g.prevSnake[g.prevSnake.length - 1];
         const currTail = g.snake[g.snake.length - 1];
         if (oldTail && currTail && (oldTail.x !== currTail.x || oldTail.y !== currTail.y)) {
