@@ -29,21 +29,16 @@
     .connect-bar { display: flex; gap: 6px; width: 100%; }
     input { flex: 1; padding: 8px 10px; border-radius: 6px; border: 1px solid #333; background: #14141c; color: #fff; font-family: sans-serif; font-size: 12px; }
     .btn-conn { background: #00ff88; color: #000; padding: 8px 14px; border: none; border-radius: 6px; font-weight: bold; font-size: 12px; }
-    .audio-row { display: flex; justify-content: center; gap: 6px; margin-top: 2px; flex-wrap: wrap; }
+    .audio-row { display: flex; justify-content: center; gap: 8px; margin-top: 2px; }
     .c-btn {
       background: #1a1a24;
       color: #fff;
       border: 1px solid #333;
       border-radius: 6px;
-      padding: 5px 10px;
+      padding: 5px 12px;
       font-size: 11px;
       font-family: sans-serif;
       font-weight: bold;
-    }
-    .c-btn.voice-active {
-      background: #00ff88;
-      border-color: #00ff88;
-      color: #000;
     }
     #status, #giftLog { font-size: 11px; color: #aaa; font-family: sans-serif; text-align: center; word-break: break-word; }
 
@@ -79,48 +74,12 @@
       background: #000000;
     }
 
-    /* LIVE HOST AVATAR SA KALIWANG ITAAS */
-    .host-avatar-box {
-      position: absolute;
-      top: 12px;
-      left: 14px;
-      width: 118px;
-      height: 156px;
-      border-radius: 14px;
-      overflow: hidden;
-      background: radial-gradient(circle at 50% 30%, #1a142e, #07070c);
-      border: 2px solid #00ff88;
-      box-shadow: 0 0 18px rgba(0, 255, 136, 0.45);
-      z-index: 25;
-      cursor: pointer;
-    }
-    #avatarCanvas {
-      width: 100%;
-      height: 100%;
-      display: block;
-    }
-    .avatar-tag {
-      position: absolute;
-      bottom: 6px;
-      left: 50%;
-      transform: translateX(-50%);
-      background: rgba(0, 0, 0, 0.8);
-      color: #00ff88;
-      font-family: 'Arial', sans-serif;
-      font-size: 9px;
-      font-weight: bold;
-      padding: 2px 7px;
-      border-radius: 8px;
-      white-space: nowrap;
-      pointer-events: none;
-    }
-
-    /* GIFT IMAGE SA KANANG ITAAS */
+    /* GIFT IMAGE MO SA KANANG ITAAS */
     .floating-gift-card {
       position: absolute;
       top: 12px;
       right: 12px;
-      width: 125px;
+      width: 140px;
       border-radius: 12px;
       overflow: hidden;
       z-index: 25;
@@ -176,7 +135,6 @@
       <button class="btn-conn" onclick="connectLive()">Connect</button>
     </div>
     <div class="audio-row">
-      <button class="c-btn voice-active" id="hostVoiceBtn" onclick="toggleHostVoice()">🎙️ Host Voice ON</button>
       <button class="c-btn" id="cornerMusicBtn" onclick="cycleMusicMode()">🇧🇷 BR Phonk</button>
       <button class="c-btn" id="sfxBtn" onclick="toggleSfx()">🔊 SFX</button>
     </div>
@@ -185,13 +143,7 @@
   </div>
 
   <div class="game-stage" id="gameStage">
-    <!-- LIVE HOST AVATAR SA KALIWANG ITAAS (SUMASABAY ANG BIBIG SA .m4a VOICE MO) -->
-    <div class="host-avatar-box" onclick="playCustomVoice('welcome', true)">
-      <canvas id="avatarCanvas" width="118" height="156"></canvas>
-      <div class="avatar-tag" id="avatarTag">🎙️ LIVE HOST</div>
-    </div>
-
-    <!-- GIFT IMAGE SA KANANG ITAAS -->
+    <!-- GIFT IMAGE MO SA KANANG ITAAS -->
     <div class="floating-gift-card">
       <img src="image_b38882e0.jpg" alt="Gift Guide">
     </div>
@@ -217,241 +169,6 @@
   </div>
 
   <script>
-    // ================= CUSTOM .m4a / .mp3 VOICE PLAYER (5 CLIPS) =================
-    let hostVoiceEnabled = true;
-    let isHostSpeaking = false;
-    let lastSpokenAt = 0;
-    let currentVoiceAudio = null;
-    let avatarMood = 'idle';
-    let avatarMoodTimer = 0;
-
-    function playCustomVoice(clipName, priority = false) {
-      if (!hostVoiceEnabled) return;
-      const now = performance.now();
-
-      if (!priority && (isHostSpeaking || now - lastSpokenAt < 4000)) return;
-
-      if (currentVoiceAudio) {
-        currentVoiceAudio.pause();
-        currentVoiceAudio.currentTime = 0;
-      }
-
-      const tryPlay = (ext, fallbackExt) => {
-        const audio = new Audio(`${clipName}.${ext}`);
-        audio.volume = 1.0;
-
-        audio.onplay = () => {
-          isHostSpeaking = true;
-          lastSpokenAt = performance.now();
-        };
-        audio.onended = () => {
-          isHostSpeaking = false;
-          lastSpokenAt = performance.now();
-        };
-        audio.onerror = () => {
-          isHostSpeaking = false;
-          if (fallbackExt) {
-            tryPlay(fallbackExt, null);
-          }
-        };
-
-        currentVoiceAudio = audio;
-        audio.play().catch(() => {
-          isHostSpeaking = false;
-        });
-      };
-
-      // Direktang hahanapin muna ang .m4a files mo!
-      tryPlay('m4a', 'mp3');
-    }
-
-    function toggleHostVoice() {
-      unlockAudio();
-      hostVoiceEnabled = !hostVoiceEnabled;
-      const btn = document.getElementById('hostVoiceBtn');
-      const tag = document.getElementById('avatarTag');
-      if (hostVoiceEnabled) {
-        btn.innerText = '🎙️ Host Voice ON';
-        btn.classList.add('voice-active');
-        tag.innerText = '🎙️ LIVE HOST';
-        playCustomVoice('welcome', true);
-      } else {
-        if (currentVoiceAudio) {
-          currentVoiceAudio.pause();
-          currentVoiceAudio.currentTime = 0;
-        }
-        isHostSpeaking = false;
-        btn.innerText = '🔇 Host Voice OFF';
-        btn.classList.remove('voice-active');
-        tag.innerText = '🔇 MUTED';
-      }
-    }
-
-    function triggerAvatarReaction(mood) {
-      avatarMood = mood;
-      avatarMoodTimer = performance.now() + 2000;
-    }
-
-    setInterval(() => {
-      if (hostVoiceEnabled && !isRoundEnding && !isHostSpeaking) {
-        playCustomVoice('welcome', false);
-      }
-    }, 20000);
-
-    function renderHostAvatar(now) {
-      const canvas = document.getElementById('avatarCanvas');
-      if (!canvas) return;
-      const ctx = canvas.getContext('2d');
-      const w = canvas.width;
-      const h = canvas.height;
-
-      ctx.clearRect(0, 0, w, h);
-
-      if (avatarMood !== 'idle' && now > avatarMoodTimer) {
-        avatarMood = 'idle';
-      }
-
-      let voiceOpen = 0;
-      if (isHostSpeaking) {
-        voiceOpen = 0.25 + 0.75 * Math.abs(Math.sin(now / 95));
-      } else {
-        voiceOpen = Math.max(0, Math.sin(now / 320) * 0.10);
-      }
-
-      const bobY = Math.sin(now / 420) * 2.2;
-      const tilt = Math.sin(now / 850) * 0.035;
-      const themeColor = avatarMood === 'boy' ? '#1e90ff' : (avatarMood === 'girl' ? '#ff2a85' : '#00ff88');
-
-      const grad = ctx.createRadialGradient(w / 2, h * 0.48, 8, w / 2, h * 0.48, 64);
-      grad.addColorStop(0, avatarMood === 'boy' ? 'rgba(30,144,255,0.35)' : (avatarMood === 'girl' ? 'rgba(255,42,133,0.35)' : 'rgba(0,255,136,0.28)'));
-      grad.addColorStop(1, 'rgba(0,0,0,0)');
-      ctx.fillStyle = grad;
-      ctx.fillRect(0, 0, w, h);
-
-      ctx.save();
-      ctx.translate(w / 2, h * 0.52 + bobY);
-      ctx.rotate(tilt);
-
-      // Shoulders / Hoodie
-      ctx.fillStyle = '#141622';
-      ctx.strokeStyle = themeColor;
-      ctx.lineWidth = 2;
-      ctx.beginPath();
-      ctx.moveTo(-40, 66);
-      ctx.quadraticCurveTo(-34, 29, 0, 27);
-      ctx.quadraticCurveTo(34, 29, 40, 66);
-      ctx.closePath();
-      ctx.fill();
-      ctx.stroke();
-
-      // Back Hair
-      ctx.fillStyle = '#1a122b';
-      ctx.beginPath();
-      ctx.arc(0, -10, 32, Math.PI, 0);
-      ctx.lineTo(33, 33);
-      ctx.lineTo(-33, 33);
-      ctx.closePath();
-      ctx.fill();
-
-      // Face Base
-      ctx.fillStyle = '#ffe2d1';
-      ctx.beginPath();
-      ctx.arc(0, -6, 24, 0, Math.PI * 2);
-      ctx.fill();
-
-      // Cute Blush
-      ctx.fillStyle = 'rgba(255, 90, 140, 0.38)';
-      ctx.beginPath();
-      ctx.ellipse(-12.5, 2, 4.8, 2.6, 0, 0, Math.PI * 2);
-      ctx.ellipse(12.5, 2, 4.8, 2.6, 0, 0, Math.PI * 2);
-      ctx.fill();
-
-      // Eyes
-      const blinkCycle = now % 3600;
-      const isBlinking = blinkCycle > 3440;
-
-      if (avatarMood === 'win') {
-        ctx.strokeStyle = '#1c162b';
-        ctx.lineWidth = 2.5;
-        ctx.lineCap = 'round';
-        ctx.beginPath();
-        ctx.moveTo(-14.5, -5); ctx.lineTo(-9.5, -10); ctx.lineTo(-4.5, -5);
-        ctx.moveTo(4.5, -5); ctx.lineTo(9.5, -10); ctx.lineTo(14.5, -5);
-        ctx.stroke();
-      } else if (isBlinking) {
-        ctx.strokeStyle = '#1c162b';
-        ctx.lineWidth = 2.3;
-        ctx.beginPath();
-        ctx.moveTo(-14.5, -6); ctx.lineTo(-4.5, -6);
-        ctx.moveTo(4.5, -6); ctx.lineTo(14.5, -6);
-        ctx.stroke();
-      } else {
-        ctx.fillStyle = '#141024';
-        ctx.beginPath();
-        ctx.ellipse(-9.5, -6, 4.2, 5.2, 0, 0, Math.PI * 2);
-        ctx.ellipse(9.5, -6, 4.2, 5.2, 0, 0, Math.PI * 2);
-        ctx.fill();
-
-        ctx.fillStyle = themeColor;
-        ctx.beginPath();
-        ctx.arc(-9.5, -4.5, 2.2, 0, Math.PI * 2);
-        ctx.arc(9.5, -4.5, 2.2, 0, Math.PI * 2);
-        ctx.fill();
-
-        ctx.fillStyle = '#ffffff';
-        ctx.beginPath();
-        ctx.arc(-10.8, -7.8, 1.45, 0, Math.PI * 2);
-        ctx.arc(8.2, -7.8, 1.45, 0, Math.PI * 2);
-        ctx.fill();
-      }
-
-      // Reactive Mouth (Lip-sync)
-      const mouthH = 2 + voiceOpen * 8;
-      if (isHostSpeaking || avatarMood !== 'idle') {
-        ctx.fillStyle = '#d9416c';
-        ctx.beginPath();
-        ctx.ellipse(0, 7.8, 5.2, mouthH, 0, 0, Math.PI * 2);
-        ctx.fill();
-      } else {
-        ctx.strokeStyle = '#b54463';
-        ctx.lineWidth = 2;
-        ctx.lineCap = 'round';
-        ctx.beginPath();
-        ctx.arc(0, 5.8, 4.4, 0.15 * Math.PI, 0.85 * Math.PI);
-        ctx.stroke();
-      }
-
-      // Front Bangs
-      ctx.fillStyle = '#251a3d';
-      ctx.beginPath();
-      ctx.arc(0, -11, 25, Math.PI, 0);
-      ctx.lineTo(23, -4);
-      ctx.lineTo(9.5, -14.5);
-      ctx.lineTo(0, -4);
-      ctx.lineTo(-9.5, -14.5);
-      ctx.lineTo(-23, -4);
-      ctx.closePath();
-      ctx.fill();
-
-      // Neon Gaming Headphones
-      ctx.strokeStyle = themeColor;
-      ctx.lineWidth = 3.3;
-      ctx.beginPath();
-      ctx.arc(0, -9, 27.5, Math.PI * 1.05, Math.PI * 1.95);
-      ctx.stroke();
-
-      ctx.fillStyle = '#12141f';
-      ctx.strokeStyle = themeColor;
-      ctx.lineWidth = 1.9;
-      ctx.beginPath();
-      ctx.roundRect(-31, -14, 6.8, 15.5, 3);
-      ctx.roundRect(24.2, -14, 6.8, 15.5, 3);
-      ctx.fill();
-      ctx.stroke();
-
-      ctx.restore();
-    }
-
     // ================= DIRECT WEB AUDIO ENGINE =================
     let audioCtx = null;
     let musicMode = 'phonk';
@@ -505,7 +222,6 @@
       unlockAudio();
       if (!audioCtx || audioCtx.state !== 'running') return;
 
-      const duck = isHostSpeaking ? 0.25 : 1.0;
       const now = audioCtx.currentTime;
       const osc = audioCtx.createOscillator();
       const gain = audioCtx.createGain();
@@ -516,7 +232,7 @@
       osc.frequency.exponentialRampToValueAtTime(startFreq * 2.15, now + 0.065);
 
       gain.gain.setValueAtTime(0.001, now);
-      gain.gain.linearRampToValueAtTime(0.28 * duck, now + 0.008);
+      gain.gain.linearRampToValueAtTime(0.42, now + 0.008);
       gain.gain.exponentialRampToValueAtTime(0.001, now + 0.075);
 
       osc.connect(gain);
@@ -537,7 +253,7 @@
       bass.type = 'sine';
       bass.frequency.setValueAtTime(140, baseTime);
       bass.frequency.exponentialRampToValueAtTime(40, baseTime + 0.45);
-      bGain.gain.setValueAtTime(0.35, baseTime);
+      bGain.gain.setValueAtTime(0.55, baseTime);
       bGain.gain.exponentialRampToValueAtTime(0.001, baseTime + 0.5);
       bass.connect(bGain);
       bGain.connect(audioCtx.destination);
@@ -552,7 +268,7 @@
         const gain = audioCtx.createGain();
         osc.type = 'triangle';
         osc.frequency.setValueAtTime(freq, start);
-        gain.gain.setValueAtTime(0.25, start);
+        gain.gain.setValueAtTime(0.4, start);
         gain.gain.exponentialRampToValueAtTime(0.001, start + dur);
         osc.connect(gain);
         gain.connect(audioCtx.destination);
@@ -575,8 +291,6 @@
         const now = audioCtx.currentTime;
         const s = step % 16;
 
-        const duck = isHostSpeaking ? 0.15 : 1.0;
-
         if (musicMode === 'phonk') {
           if (brKick[s] === 1) {
             const osc = audioCtx.createOscillator();
@@ -585,7 +299,7 @@
             osc.frequency.setValueAtTime(150, now);
             osc.frequency.exponentialRampToValueAtTime(42, now + 0.16);
 
-            gain.gain.setValueAtTime(0.18 * duck, now);
+            gain.gain.setValueAtTime(0.45, now);
             gain.gain.exponentialRampToValueAtTime(0.001, now + 0.19);
 
             osc.connect(gain);
@@ -600,7 +314,7 @@
             snare.type = 'square';
             snare.frequency.setValueAtTime(250, now);
             snare.frequency.exponentialRampToValueAtTime(90, now + 0.08);
-            sGain.gain.setValueAtTime(0.08 * duck, now);
+            sGain.gain.setValueAtTime(0.18, now);
             sGain.gain.exponentialRampToValueAtTime(0.001, now + 0.09);
             snare.connect(sGain);
             sGain.connect(audioCtx.destination);
@@ -619,7 +333,7 @@
             cow1.frequency.setValueAtTime(note, now);
             cow2.frequency.setValueAtTime(note * 1.48, now);
 
-            cGain.gain.setValueAtTime(0.045 * duck, now);
+            cGain.gain.setValueAtTime(0.11, now);
             cGain.gain.exponentialRampToValueAtTime(0.001, now + 0.13);
 
             cow1.connect(cGain);
@@ -638,7 +352,7 @@
             pad.type = 'sine';
             pad.frequency.setValueAtTime(note, now);
             pGain.gain.setValueAtTime(0.001, now);
-            pGain.gain.linearRampToValueAtTime(0.07 * duck, now + 0.08);
+            pGain.gain.linearRampToValueAtTime(0.12, now + 0.08);
             pGain.gain.exponentialRampToValueAtTime(0.001, now + 0.35);
             pad.connect(pGain);
             pGain.connect(audioCtx.destination);
@@ -651,7 +365,7 @@
       }, 115);
     }
 
-    // ================= TIKTOK LIVE (STRICTLY 4 GIFTS ONLY) =================
+    // ================= TIKTOK LIVE (STRICTLY 4 GIFTS) =================
     window.onload = () => {
       const savedKey = localStorage.getItem('eulerApiKey');
       const savedUser = localStorage.getItem('tiktokUser');
@@ -693,8 +407,6 @@
         toast.innerText = `🟢 CONNECTED: @${user}`;
         toast.style.display = 'block';
         setTimeout(() => { toast.style.display = 'none'; }, 3000);
-
-        playCustomVoice('welcome', true);
 
         setTimeout(() => {
           document.getElementById('gameStage').scrollIntoView({ behavior: 'smooth' });
@@ -754,23 +466,15 @@
 
             if (gName === 'rosa' || gName.includes('rosa') || (gName === 'rose' && diamonds === 10)) {
               queueFood('girl', 20 * addedCount);
-              triggerAvatarReaction('girl');
-              playCustomVoice('girl_gift', false);
             }
             else if ((gName === 'rose' || giftId === 5655) && (diamonds === 1 || diamonds === 0)) {
               queueFood('girl', 2 * addedCount);
-              triggerAvatarReaction('girl');
-              playCustomVoice('girl_gift', false);
             }
             else if ((gName === 'tiktok' || giftId === 5269) && (diamonds === 1 || diamonds === 0)) {
               queueFood('boy', 2 * addedCount);
-              triggerAvatarReaction('boy');
-              playCustomVoice('boy_gift', false);
             }
             else if ((gName.includes('friendship') || gName.includes('necklace')) && (diamonds === 10 || diamonds === 0)) {
               queueFood('boy', 20 * addedCount);
-              triggerAvatarReaction('boy');
-              playCustomVoice('boy_gift', false);
             }
           });
         } catch (e) {}
@@ -883,7 +587,6 @@
     function triggerAutoWin(winnerTeam) {
       if (isRoundEnding) return;
       isRoundEnding = true;
-      triggerAvatarReaction('win');
       playWinSound();
 
       if (boyGame.foods.length > 0) {
@@ -902,13 +605,11 @@
         document.getElementById('boyWins').innerText = boyWins;
         overlay.innerHTML = '<span style="color:#1e90ff;">BOY WINS! 🎉</span>';
         overlay.style.borderColor = '#1e90ff';
-        playCustomVoice('boy_win', true);
       } else {
         girlWins++;
         document.getElementById('girlWins').innerText = girlWins;
         overlay.innerHTML = '<span style="color:#ff2a85;">GIRL WINS! 🎉</span>';
         overlay.style.borderColor = '#ff2a85';
-        playCustomVoice('girl_win', true);
       }
       overlay.style.display = 'block';
 
@@ -1181,7 +882,6 @@
       const alpha = Math.min(1, (now - lastStepTime) / stepDuration);
       renderGame(boyGame, alpha);
       renderGame(girlGame, alpha);
-      renderHostAvatar(now);
       requestAnimationFrame(gameLoop);
     }
 
