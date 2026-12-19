@@ -192,7 +192,6 @@
       if (sfxEnabled) playEatSound('girl');
     }
 
-    // Isang malinis at satisfying na "Water Droplet / Bubble Pop" sound (walang doble!)
     function playEatSound(team) {
       if (!sfxEnabled) return;
       unlockAudio();
@@ -489,6 +488,7 @@
     let boyWins = 0;
     let girlWins = 0;
     let isRoundEnding = false;
+    let winningTeam = null;
 
     let persistentQueue = {
       boy: 0,
@@ -552,6 +552,7 @@
       girlGame.scoreEl.innerText = '0';
       document.getElementById('winOverlay').style.display = 'none';
       isRoundEnding = false;
+      winningTeam = null;
 
       flushFoodQueue(boyGame);
       flushFoodQueue(girlGame);
@@ -560,6 +561,7 @@
     function triggerAutoWin(winnerTeam) {
       if (isRoundEnding) return;
       isRoundEnding = true;
+      winningTeam = winnerTeam;
       playWinSound();
 
       const winGame = winnerTeam === 'boy' ? boyGame : girlGame;
@@ -652,11 +654,17 @@
         g.wasGrowing = false;
       }
 
+      // Siguraduhing hindi lumampas sa buong loopPath
+      if (g.snake.length > loopPath.length) {
+        g.snake.length = loopPath.length;
+      }
+
       if (persistentQueue[g.teamKey] > 0) {
         flushFoodQueue(g);
       }
 
-      if (g.snake.length >= loopPath.length - 1) {
+      // Puno na ang 100% ng box -> Dikit na dikit ang buntot sa bunganga!
+      if (g.snake.length >= loopPath.length) {
         triggerAutoWin(teamName);
       }
     }
@@ -759,7 +767,10 @@
         });
       }
 
-      if (!g.wasGrowing && !isRoundEnding && g.prevSnake.length > 0) {
+      // Pag nanalo, ikonekta nang direkta ang buntot sa bunganga ng ulo (closed loop)!
+      if (isRoundEnding && winningTeam === g.teamKey) {
+        pts.push({ x: smoothHead.x, y: smoothHead.y });
+      } else if (!g.wasGrowing && !isRoundEnding && g.prevSnake.length > 0) {
         const oldTail = g.prevSnake[g.prevSnake.length - 1];
         const currTail = g.snake[g.snake.length - 1];
         if (oldTail && currTail && (oldTail.x !== currTail.x || oldTail.y !== currTail.y)) {
