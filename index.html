@@ -69,17 +69,17 @@
       flex-direction: column;
       align-items: center;
       justify-content: flex-start;
-      padding-top: 175px;
-      padding-bottom: 50px;
+      padding-top: 215px;
+      padding-bottom: 45px;
       background: #000000;
     }
 
-    /* MISMONG IMAGE MO (image_b38882e0.jpg) SA KANANG ITAAS */
+    /* MISMONG IMAGE MO (image_b38882e0.jpg) SA KANANG ITAAS — HINDI NA TATAMA SA GIRL TEXT */
     .floating-gift-card {
       position: absolute;
-      top: 16px;
+      top: 12px;
       right: 12px;
-      width: 132px;
+      width: 125px;
       border-radius: 12px;
       overflow: hidden;
       z-index: 25;
@@ -100,7 +100,7 @@
     .q-tag { font-family: sans-serif; font-size: 10px; color: #888; margin-top: 2px; height: 12px; }
 
     .arenas-wrap { position: relative; display: flex; gap: 6px; width: 92%; max-width: 400px; }
-    canvas { width: 50%; height: 48vh; background: #030306; border-radius: 10px; }
+    canvas { width: 50%; height: 46vh; background: #030306; border-radius: 10px; }
     #boyCanvas { border: 2px solid #1e90ff; box-shadow: 0 0 22px rgba(30, 144, 255, 0.65), inset 0 0 16px rgba(30, 144, 255, 0.25); }
     #girlCanvas { border: 2px solid #ff2a85; box-shadow: 0 0 22px rgba(255, 42, 133, 0.65), inset 0 0 16px rgba(255, 42, 133, 0.25); }
 
@@ -464,19 +464,15 @@
             document.getElementById('giftLog').innerText = `Last Gift: "${rawName}" (ID:${giftId}, ${diamonds}c) x${repeatCount}`;
 
             // STRICTLY YUNG APAT (4) NA GIFTS LANG:
-            // 1. Rosa (10 coins) -> 20 FOOD GIRL
             if (gName === 'rosa' || gName.includes('rosa') || (gName === 'rose' && diamonds === 10)) {
               queueFood('girl', 20 * addedCount);
             }
-            // 2. Rose (1 coin, ID 5655) -> 2 FOOD GIRL
             else if ((gName === 'rose' || giftId === 5655) && (diamonds === 1 || diamonds === 0)) {
               queueFood('girl', 2 * addedCount);
             }
-            // 3. TikTok (1 coin, ID 5269) -> 2 FOOD BOY
             else if ((gName === 'tiktok' || giftId === 5269) && (diamonds === 1 || diamonds === 0)) {
               queueFood('boy', 2 * addedCount);
             }
-            // 4. Friendship Necklace (10 coins) -> 20 FOOD BOY
             else if ((gName.includes('friendship') || gName.includes('necklace')) && (diamonds === 10 || diamonds === 0)) {
               queueFood('boy', 20 * addedCount);
             }
