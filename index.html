@@ -29,7 +29,7 @@
     .connect-bar { display: flex; gap: 6px; width: 100%; }
     input { flex: 1; padding: 8px 10px; border-radius: 6px; border: 1px solid #333; background: #14141c; color: #fff; font-family: sans-serif; font-size: 12px; }
     .btn-conn { background: #00ff88; color: #000; padding: 8px 14px; border: none; border-radius: 6px; font-weight: bold; font-size: 12px; }
-    .btn-fs { background: #262632; color: #fff; padding: 8px 12px; border: 1px solid #444; border-radius: 6px; font-weight: bold; font-size: 12px; }
+    .btn-audio { background: #262632; color: #fff; padding: 8px 10px; border: 1px solid #444; border-radius: 6px; font-weight: bold; font-size: 11px; font-family: sans-serif; }
     #status, #giftLog { font-size: 11px; color: #aaa; font-family: sans-serif; text-align: center; word-break: break-word; }
 
     #connToast {
@@ -61,17 +61,17 @@
       background: #000000;
     }
 
-    /* Maliit at tagong Fullscreen toggle sa pinakababang sulok kung sakaling lumabas ulit ang status bar */
-    #cornerFsBtn {
+    /* Discrete Music Toggle sa sulok para pwede i-switch kahit naka-scroll pababa */
+    #cornerMusicBtn {
       position: absolute;
       top: 10px;
       left: 10px;
       background: rgba(255, 255, 255, 0.08);
-      color: rgba(255, 255, 255, 0.45);
+      color: rgba(255, 255, 255, 0.65);
       border: 1px solid rgba(255, 255, 255, 0.15);
       border-radius: 6px;
-      padding: 4px 8px;
-      font-size: 12px;
+      padding: 5px 9px;
+      font-size: 11px;
       font-family: sans-serif;
       z-index: 30;
     }
@@ -113,7 +113,7 @@
   <div class="setup-area" id="setupArea">
     <div class="connect-bar">
       <input type="text" id="apiKeyInput" placeholder="Euler Stream API Key (euler_...)">
-      <button class="btn-fs" onclick="enterFullscreen()">⛶ Fullscreen</button>
+      <button class="btn-audio" id="topMusicBtn" onclick="cycleMusicMode()">🎵 Phonk</button>
     </div>
     <div class="connect-bar">
       <input type="text" id="usernameInput" placeholder="TikTok @username (Mag-LIVE muna)">
@@ -124,7 +124,7 @@
   </div>
 
   <div class="game-stage" id="gameStage">
-    <button id="cornerFsBtn" onclick="enterFullscreen()">⛶</button>
+    <button id="cornerMusicBtn" onclick="cycleMusicMode()">🎵 Phonk</button>
 
     <div class="header">
       <div>
@@ -147,25 +147,139 @@
   </div>
 
   <script>
-    function enterFullscreen() {
-      const elem = document.documentElement;
-      if (!document.fullscreenElement && !document.webkitFullscreenElement) {
-        if (elem.requestFullscreen) {
-          elem.requestFullscreen().catch(() => {});
-        } else if (elem.webkitRequestFullscreen) {
-          elem.webkitRequestFullscreen();
-        }
+    // ================= BUILT-IN SOUND ENGINE (EAT SFX + PHONK / CALM LOOP) =================
+    let audioCtx = null;
+    let musicMode = 'phonk'; // 'phonk' | 'calm' | 'off'
+    let bgmTimer = null;
+    let stepCount = 0;
+
+    function initAudio() {
+      if (!audioCtx) {
+        const AudioContext = window.AudioContext || window.webkitAudioContext;
+        audioCtx = new AudioContext();
       }
-      setTimeout(() => {
-        document.getElementById('gameStage').scrollIntoView({ behavior: 'smooth' });
-      }, 200);
+      if (audioCtx.state === 'suspended') {
+        audioCtx.resume();
+      }
+      if (!bgmTimer) {
+        startBgmLoop();
+      }
     }
 
-    // Itago ang maliit na ⛶ button kapag naka-fullscreen na para malinis ang screen
-    document.addEventListener('fullscreenchange', () => {
-      document.getElementById('cornerFsBtn').style.display = document.fullscreenElement ? 'none' : 'block';
-    });
+    // I-unlock ang audio sa unang tap sa screen
+    document.addEventListener('pointerdown', initAudio, { once: true });
 
+    function cycleMusicMode() {
+      initAudio();
+      if (musicMode === 'phonk') musicMode = 'calm';
+      else if (musicMode === 'calm') musicMode = 'off';
+      else musicMode = 'phonk';
+
+      const label = musicMode === 'phonk' ? '🎵 Phonk' : (musicMode === 'calm' ? '🎵 Calm' : '🔇 Off');
+      document.getElementById('topMusicBtn').innerText = label;
+      document.getElementById('cornerMusicBtn').innerText = label;
+    }
+
+    // Cool Neon Pop Sound pag kumakain ang ahas
+    function playEatSound(team) {
+      if (!audioCtx || musicMode === 'off') return;
+      const now = audioCtx.currentTime;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+
+      osc.type = 'sine';
+      const baseFreq = team === 'boy' ? 520 : 620;
+      osc.frequency.setValueAtTime(baseFreq, now);
+      osc.frequency.exponentialRampToValueAtTime(baseFreq * 1.65, now + 0.09);
+
+      gain.gain.setValueAtTime(0.18, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.1);
+
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start(now);
+      osc.stop(now + 0.11);
+    }
+
+    // Victory Sound pag may nanalo
+    function playWinSound() {
+      if (!audioCtx || musicMode === 'off') return;
+      const notes = [523.25, 659.25, 783.99, 1046.50];
+      notes.forEach((freq, idx) => {
+        const now = audioCtx.currentTime + idx * 0.09;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(freq, now);
+        gain.gain.setValueAtTime(0.16, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.25);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(now);
+        osc.stop(now + 0.26);
+      });
+    }
+
+    // Continuous Background Music Loop (Phonk / Calm)
+    function startBgmLoop() {
+      const phonkCowbell = [587.33, 0, 587.33, 698.46, 587.33, 0, 523.25, 440.00];
+      const calmChords = [261.63, 329.63, 392.00, 493.88, 392.00, 329.63, 293.66, 349.23];
+
+      bgmTimer = setInterval(() => {
+        if (!audioCtx || audioCtx.state !== 'running' || musicMode === 'off') return;
+        const now = audioCtx.currentTime;
+        const idx = stepCount % 8;
+
+        if (musicMode === 'phonk') {
+          // 1. Heavy 808 Bass sa bawat beat
+          if (idx % 2 === 0) {
+            const bass = audioCtx.createOscillator();
+            const bGain = audioCtx.createGain();
+            bass.type = 'sine';
+            bass.frequency.setValueAtTime(95, now);
+            bass.frequency.exponentialRampToValueAtTime(38, now + 0.22);
+            bGain.gain.setValueAtTime(0.16, now);
+            bGain.gain.exponentialRampToValueAtTime(0.001, now + 0.24);
+            bass.connect(bGain);
+            bGain.connect(audioCtx.destination);
+            bass.start(now);
+            bass.stop(now + 0.25);
+          }
+          // 2. Classic Phonk Cowbell Melody
+          const note = phonkCowbell[idx];
+          if (note > 0) {
+            const cow = audioCtx.createOscillator();
+            const cGain = audioCtx.createGain();
+            cow.type = 'triangle';
+            cow.frequency.setValueAtTime(note, now);
+            cGain.gain.setValueAtTime(0.07, now);
+            cGain.gain.exponentialRampToValueAtTime(0.001, now + 0.16);
+            cow.connect(cGain);
+            cGain.connect(audioCtx.destination);
+            cow.start(now);
+            cow.stop(now + 0.17);
+          }
+        } else if (musicMode === 'calm') {
+          // Chill Lo-Fi Synth Pad Loop
+          const note = calmChords[idx];
+          const pad = audioCtx.createOscillator();
+          const pGain = audioCtx.createGain();
+          pad.type = 'sine';
+          pad.frequency.setValueAtTime(note, now);
+          pGain.gain.setValueAtTime(0.001, now);
+          pGain.gain.linearRampToValueAtTime(0.055, now + 0.12);
+          pGain.gain.exponentialRampToValueAtTime(0.001, now + 0.45);
+          pad.connect(pGain);
+          pGain.connect(audioCtx.destination);
+          pad.start(now);
+          pad.stop(now + 0.46);
+        }
+
+        stepCount++;
+      }, 230); // ~130 BPM loop
+    }
+
+    // ================= TIKTOK LIVE & GAME LOGIC =================
     window.onload = () => {
       const savedKey = localStorage.getItem('eulerApiKey');
       const savedUser = localStorage.getItem('tiktokUser');
@@ -178,6 +292,7 @@
     const comboTracker = new Map();
 
     function connectLive() {
+      initAudio();
       const apiKey = document.getElementById('apiKeyInput').value.trim();
       const user = document.getElementById('usernameInput').value.replace('@', '').trim();
       const statusEl = document.getElementById('status');
@@ -190,9 +305,6 @@
 
       localStorage.setItem('eulerApiKey', apiKey);
       localStorage.setItem('tiktokUser', user);
-
-      // Automatic pumasok sa Fullscreen mode (tinatago ang battery, orasan, at URL bar!)
-      enterFullscreen();
 
       statusEl.style.color = '#aaa';
       statusEl.innerText = `Connecting to @${user}...`;
@@ -371,6 +483,7 @@
     function triggerAutoWin(winnerTeam) {
       if (isRoundEnding) return;
       isRoundEnding = true;
+      playWinSound();
 
       const winGame = winnerTeam === 'boy' ? boyGame : girlGame;
       if (winGame.foods.length > 0) {
@@ -444,6 +557,7 @@
           g.score++;
           g.growPending += 2;
           g.scoreEl.innerText = g.score;
+          playEatSound(teamName);
         }
 
         if (g.growPending > 0) {
