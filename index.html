@@ -29,14 +29,14 @@
     .connect-bar { display: flex; gap: 6px; width: 100%; }
     input { flex: 1; padding: 8px 10px; border-radius: 6px; border: 1px solid #333; background: #14141c; color: #fff; font-family: sans-serif; font-size: 12px; }
     .btn-conn { background: #00ff88; color: #000; padding: 8px 14px; border: none; border-radius: 6px; font-weight: bold; font-size: 12px; }
-    .audio-row { display: flex; justify-content: center; gap: 6px; margin-top: 2px; flex-wrap: wrap; }
+    .audio-row { display: flex; justify-content: center; gap: 5px; margin-top: 2px; flex-wrap: wrap; }
     .c-btn {
       background: #1a1a24;
       color: #fff;
       border: 1px solid #333;
       border-radius: 6px;
-      padding: 5px 10px;
-      font-size: 11px;
+      padding: 5px 9px;
+      font-size: 10px;
       font-family: sans-serif;
       font-weight: bold;
     }
@@ -115,7 +115,7 @@
       pointer-events: none;
     }
 
-    /* IBALIK ANG GIFT PICTURE MO (image_b38882e0.jpg) SA KANANG ITAAS */
+    /* GIFT IMAGE SA KANANG ITAAS */
     .floating-gift-card {
       position: absolute;
       top: 12px;
@@ -176,7 +176,8 @@
       <button class="btn-conn" onclick="connectLive()">Connect</button>
     </div>
     <div class="audio-row">
-      <button class="c-btn voice-active" id="hostVoiceBtn" onclick="toggleHostVoice()">🎙️ Host Voice ON</button>
+      <button class="c-btn voice-active" id="hostVoiceBtn" onclick="toggleHostVoice()">🎙️ Voice ON</button>
+      <button class="c-btn" id="voiceSwitchBtn" onclick="cycleAvailableVoice()">🔄 Change Voice</button>
       <button class="c-btn" id="cornerMusicBtn" onclick="cycleMusicMode()">🇧🇷 BR Phonk</button>
       <button class="c-btn" id="sfxBtn" onclick="toggleSfx()">🔊 SFX</button>
     </div>
@@ -191,7 +192,7 @@
       <div class="avatar-tag" id="avatarTag">🎙️ LIVE HOST</div>
     </div>
 
-    <!-- IBALIK ANG MISMONG GIFT IMAGE MO SA KANANG ITAAS -->
+    <!-- GIFT IMAGE SA KANANG ITAAS -->
     <div class="floating-gift-card">
       <img src="image_b38882e0.jpg" alt="Gift Guide">
     </div>
@@ -217,37 +218,50 @@
   </div>
 
   <script>
-    // ================= SIRI-STYLE CLEAR FEMALE VOICE + AUTO-DUCKING BGM =================
+    // ================= CRYSTAL CLEAR TAGLISH HOST VOICE + VOICE SWITCHER =================
     let hostVoiceEnabled = true;
     let isHostSpeaking = false;
     let lastSpokenAt = 0;
-    let preferredVoice = null;
+    let availableVoices = [];
+    let selectedVoiceIndex = -1;
     let avatarMood = 'idle';
     let avatarMoodTimer = 0;
 
-    function pickSiriStyleVoice() {
+    function loadSystemVoices() {
       if (!('speechSynthesis' in window)) return;
-      const voices = window.speechSynthesis.getVoices();
-      if (!voices || voices.length === 0) return;
-
-      // Hanapin ang pinakamalinaw na natural female English voice (parang Siri)
-      preferredVoice =
-        voices.find(v => /google us english/i.test(v.name)) ||
-        voices.find(v => /samantha|ava|allison|aria|jenny|zira|natural/i.test(v.name) && v.lang.startsWith('en')) ||
-        voices.find(v => v.lang === 'en-US' && !/male|david|mark|alex/i.test(v.name)) ||
-        voices.find(v => v.lang === 'en-US') ||
-        voices.find(v => v.lang.startsWith('en')) ||
-        voices[0];
+      const list = window.speechSynthesis.getVoices();
+      if (list && list.length > 0) {
+        availableVoices = list;
+        if (selectedVoiceIndex === -1) {
+          // Hanapin muna ang Filipino / Tagalog voice o pinakamalinaw na Google voice sa phone
+          const filIdx = list.findIndex(v => /fil|tl|tagalog|philippines/i.test(v.lang) || /filipino/i.test(v.name));
+          const usIdx = list.findIndex(v => /google us english|samantha|aria|jenny|natural/i.test(v.name));
+          selectedVoiceIndex = filIdx !== -1 ? filIdx : (usIdx !== -1 ? usIdx : 0);
+        }
+      }
     }
 
     if ('speechSynthesis' in window) {
-      pickSiriStyleVoice();
-      window.speechSynthesis.onvoiceschanged = pickSiriStyleVoice;
+      loadSystemVoices();
+      window.speechSynthesis.onvoiceschanged = loadSystemVoices;
+    }
+
+    function cycleAvailableVoice() {
+      unlockAudio();
+      loadSystemVoices();
+      if (availableVoices.length === 0) {
+        speakHostLine("Hello guys! Team Boy versus Team Girl!", true);
+        return;
+      }
+      selectedVoiceIndex = (selectedVoiceIndex + 1) % availableVoices.length;
+      const v = availableVoices[selectedVoiceIndex];
+      document.getElementById('voiceSwitchBtn').innerText = `🔄 Voice ${selectedVoiceIndex + 1}/${availableVoices.length}`;
+      speakHostLine("Hello guys! Team Boy versus Team Girl!", true);
     }
 
     function speakHostLine(text, priority = false) {
       if (!hostVoiceEnabled || !('speechSynthesis' in window)) return;
-      pickSiriStyleVoice();
+      loadSystemVoices();
       const now = performance.now();
 
       if (!priority && (isHostSpeaking || now - lastSpokenAt < 5500)) return;
@@ -257,10 +271,12 @@
       }
 
       const utter = new SpeechSynthesisUtterance(text);
-      if (preferredVoice) utter.voice = preferredVoice;
-      utter.lang = 'en-US';
-      // Normal Siri pitch (1.0) at malinaw na bagal (0.90) para hindi garalgal
-      utter.rate = 0.90;
+      if (availableVoices[selectedVoiceIndex]) {
+        utter.voice = availableVoices[selectedVoiceIndex];
+        utter.lang = availableVoices[selectedVoiceIndex].lang;
+      }
+      // Normal na bilis (0.95) at natural na tono (1.0) para super linaw!
+      utter.rate = 0.95;
       utter.pitch = 1.0;
       utter.volume = 1.0;
 
@@ -285,14 +301,14 @@
       const btn = document.getElementById('hostVoiceBtn');
       const tag = document.getElementById('avatarTag');
       if (hostVoiceEnabled) {
-        btn.innerText = '🎙️ Host Voice ON';
+        btn.innerText = '🎙️ Voice ON';
         btn.classList.add('voice-active');
         tag.innerText = '🎙️ LIVE HOST';
-        speakHostLine("Hello everyone! Double tap the screen to support Team Boy or Team Girl!", true);
+        speakHostLine("Hello guys! Double tap para sa Team Boy o Team Girl!", true);
       } else {
         if ('speechSynthesis' in window) window.speechSynthesis.cancel();
         isHostSpeaking = false;
-        btn.innerText = '🔇 Host Voice OFF';
+        btn.innerText = '🔇 Voice OFF';
         btn.classList.remove('voice-active');
         tag.innerText = '🔇 MUTED';
       }
@@ -301,7 +317,7 @@
     function speakTestLine() {
       unlockAudio();
       triggerAvatarReaction('win');
-      speakHostLine("Welcome to Neon Snake Duo! Double tap the screen, or send a gift for Boy or Girl!", true);
+      speakHostLine("Welcome guys! Double tap para sa Team Boy o Team Girl!", true);
     }
 
     function triggerAvatarReaction(mood) {
@@ -310,10 +326,10 @@
     }
 
     const hypeLines = [
-      "Welcome guys! Double tap the screen to feed your snake!",
-      "Who will win this round? Type boy or girl in the chat!",
-      "So close! Send a rose for Girl, or TikTok for Boy!",
-      "Keep tapping the screen! Every tap helps your team win!"
+      "Welcome guys! Double tap para sa Team Boy o Team Girl!",
+      "Sino mananalo? Comment boy o girl sa chat!",
+      "Malapit na! Rose para kay Girl, TikTok para kay Boy!",
+      "Keep tapping guys! Kaya natin ito!"
     ];
     let hypeIdx = 0;
     setInterval(() => {
@@ -600,8 +616,7 @@
         const now = audioCtx.currentTime;
         const s = step % 16;
 
-        // Kusa humihina nang 80% ang beat habang nagsasalita ang Host para crystal clear ang boses!
-        const duck = isHostSpeaking ? 0.2 : 1.0;
+        const duck = isHostSpeaking ? 0.15 : 1.0;
 
         if (musicMode === 'phonk') {
           if (brKick[s] === 1) {
@@ -721,7 +736,7 @@
         toast.style.display = 'block';
         setTimeout(() => { toast.style.display = 'none'; }, 3000);
 
-        speakHostLine("Connected! Let's go Team Boy versus Team Girl!", true);
+        speakHostLine("Connected! Team Boy versus Team Girl!", true);
 
         setTimeout(() => {
           document.getElementById('gameStage').scrollIntoView({ behavior: 'smooth' });
@@ -810,22 +825,22 @@
             if (gName === 'rosa' || gName.includes('rosa') || (gName === 'rose' && diamonds === 10)) {
               queueFood('girl', 20 * addedCount);
               triggerAvatarReaction('girl');
-              speakHostLine(`Thank you ${senderName} for the Rosa! Go Team Girl!`, false);
+              speakHostLine(`Salamat ${senderName} sa Rosa! Go Team Girl!`, false);
             }
             else if ((gName === 'rose' || giftId === 5655) && (diamonds === 1 || diamonds === 0)) {
               queueFood('girl', 2 * addedCount);
               triggerAvatarReaction('girl');
-              speakHostLine(`Thank you ${senderName} for the rose! Let's go Girl!`, false);
+              speakHostLine(`Salamat ${senderName} sa rose! Go Girl!`, false);
             }
             else if ((gName === 'tiktok' || giftId === 5269) && (diamonds === 1 || diamonds === 0)) {
               queueFood('boy', 2 * addedCount);
               triggerAvatarReaction('boy');
-              speakHostLine(`Thank you ${senderName} for the TikTok! Let's go Boy!`, false);
+              speakHostLine(`Salamat ${senderName} sa TikTok! Go Boy!`, false);
             }
             else if ((gName.includes('friendship') || gName.includes('necklace')) && (diamonds === 10 || diamonds === 0)) {
               queueFood('boy', 20 * addedCount);
               triggerAvatarReaction('boy');
-              speakHostLine(`Thank you ${senderName} for the Friendship Necklace! Go Team Boy!`, false);
+              speakHostLine(`Salamat ${senderName} sa Friendship Necklace! Go Team Boy!`, false);
             }
           });
         } catch (e) {}
@@ -957,13 +972,13 @@
         document.getElementById('boyWins').innerText = boyWins;
         overlay.innerHTML = '<span style="color:#1e90ff;">BOY WINS! 🎉</span>';
         overlay.style.borderColor = '#1e90ff';
-        speakHostLine("Congratulations! Team Boy wins the round!", true);
+        speakHostLine("Congrats! Panalo ang Team Boy!", true);
       } else {
         girlWins++;
         document.getElementById('girlWins').innerText = girlWins;
         overlay.innerHTML = '<span style="color:#ff2a85;">GIRL WINS! 🎉</span>';
         overlay.style.borderColor = '#ff2a85';
-        speakHostLine("Congratulations! Team Girl wins the round!", true);
+        speakHostLine("Congrats! Panalo ang Team Girl!", true);
       }
       overlay.style.display = 'block';
 
