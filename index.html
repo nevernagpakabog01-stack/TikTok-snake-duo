@@ -144,30 +144,17 @@
   </div>
 
   <script>
-    // ================= DIRECT WEB AUDIO ENGINE (BR PHONK + REAL APPLE CRUNCH SFX + WIN SOUND) =================
+    // ================= DIRECT WEB AUDIO ENGINE (BR PHONK + CLEAN SINGLE POP SFX + WIN SOUND) =================
     let audioCtx = null;
-    let crunchBuffer = null;
     let musicMode = 'phonk';
     let sfxEnabled = true;
     let bgmStarted = false;
     let step = 0;
 
-    function createCrunchNoiseBuffer(ctx) {
-      const length = Math.floor(ctx.sampleRate * 0.14);
-      const buffer = ctx.createBuffer(1, length, ctx.sampleRate);
-      const data = buffer.getChannelData(0);
-      for (let i = 0; i < length; i++) {
-        const env = Math.pow(1 - i / length, 1.8);
-        data[i] = (Math.random() * 2 - 1) * env;
-      }
-      return buffer;
-    }
-
     function unlockAudio() {
       if (!audioCtx) {
         const AC = window.AudioContext || window.webkitAudioContext;
         audioCtx = new AC();
-        crunchBuffer = createCrunchNoiseBuffer(audioCtx);
       }
       if (audioCtx.state === 'suspended') {
         audioCtx.resume();
@@ -205,50 +192,29 @@
       if (sfxEnabled) playEatSound('girl');
     }
 
+    // Isang malinis at satisfying na "Water Droplet / Bubble Pop" sound (walang doble!)
     function playEatSound(team) {
       if (!sfxEnabled) return;
       unlockAudio();
       if (!audioCtx || audioCtx.state !== 'running') return;
-      if (!crunchBuffer) crunchBuffer = createCrunchNoiseBuffer(audioCtx);
 
       const now = audioCtx.currentTime;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
 
-      [0, 0.065].forEach((offset, idx) => {
-        const start = now + offset;
+      osc.type = 'sine';
+      const startFreq = team === 'boy' ? 420 : 500;
+      osc.frequency.setValueAtTime(startFreq, now);
+      osc.frequency.exponentialRampToValueAtTime(startFreq * 2.15, now + 0.065);
 
-        const noise = audioCtx.createBufferSource();
-        noise.buffer = crunchBuffer;
+      gain.gain.setValueAtTime(0.001, now);
+      gain.gain.linearRampToValueAtTime(0.42, now + 0.008);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.075);
 
-        const filter = audioCtx.createBiquadFilter();
-        filter.type = 'bandpass';
-        filter.frequency.setValueAtTime(idx === 0 ? 1550 : 1950, start);
-        filter.Q.setValueAtTime(1.4, start);
-
-        const nGain = audioCtx.createGain();
-        nGain.gain.setValueAtTime(idx === 0 ? 0.65 : 0.45, start);
-        nGain.gain.exponentialRampToValueAtTime(0.001, start + 0.075);
-
-        noise.connect(filter);
-        filter.connect(nGain);
-        nGain.connect(audioCtx.destination);
-        noise.start(start);
-        noise.stop(start + 0.08);
-
-        const jaw = audioCtx.createOscillator();
-        const jGain = audioCtx.createGain();
-        jaw.type = 'sine';
-        const baseFreq = team === 'boy' ? 230 : 270;
-        jaw.frequency.setValueAtTime(baseFreq, start);
-        jaw.frequency.exponentialRampToValueAtTime(baseFreq * 1.45, start + 0.05);
-
-        jGain.gain.setValueAtTime(0.28, start);
-        jGain.gain.exponentialRampToValueAtTime(0.001, start + 0.06);
-
-        jaw.connect(jGain);
-        jGain.connect(audioCtx.destination);
-        jaw.start(start);
-        jaw.stop(start + 0.065);
-      });
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start(now);
+      osc.stop(now + 0.08);
     }
 
     function playWinSound() {
@@ -704,15 +670,12 @@
       }
     }
 
-    // Fast Anti-Lag Apple Renderer (no heavy per-apple shadowBlur = 0% lag!)
     function drawBreathingApple(ctx, cx, cy, scale, appleColor, auraRgba) {
-      // Soft glowing aura halo (zero GPU lag)
       ctx.fillStyle = auraRgba;
       ctx.beginPath();
       ctx.arc(cx, cy + 0.8 * scale, 6.8 * scale, 0, Math.PI * 2);
       ctx.fill();
 
-      // Apple Body
       ctx.fillStyle = appleColor;
       ctx.beginPath();
       ctx.arc(cx - 1.8 * scale, cy + 0.7 * scale, 3.6 * scale, 0, Math.PI * 2);
@@ -724,7 +687,6 @@
       ctx.quadraticCurveTo(cx, cy + 5.3 * scale, cx + 4.7 * scale, cy + 1.3 * scale);
       ctx.fill();
 
-      // Brown Stem
       ctx.strokeStyle = '#a86432';
       ctx.lineWidth = 1.3 * scale;
       ctx.lineCap = 'round';
@@ -733,13 +695,11 @@
       ctx.quadraticCurveTo(cx + 0.4 * scale, cy - 4.4 * scale, cx + 1.4 * scale, cy - 5.0 * scale);
       ctx.stroke();
 
-      // Green Leaf
       ctx.fillStyle = '#00ff88';
       ctx.beginPath();
       ctx.ellipse(cx + 2.2 * scale, cy - 3.4 * scale, 2.2 * scale, 1.1 * scale, -0.45, 0, Math.PI * 2);
       ctx.fill();
 
-      // Cute Shine Highlight
       ctx.fillStyle = 'rgba(255, 255, 255, 0.8)';
       ctx.beginPath();
       ctx.ellipse(cx - 2.6 * scale, cy - 0.3 * scale, 0.8 * scale, 1.4 * scale, -0.35, 0, Math.PI * 2);
@@ -752,7 +712,6 @@
       ctx.fillStyle = '#030306';
       ctx.fillRect(0, 0, g.canvas.width, g.canvas.height);
 
-      // 1. Maliliit na White Ambient Particles sa Loob ng Box
       for (let i = 0; i < g.particles.length; i++) {
         const p = g.particles[i];
         p.x += p.vx;
@@ -771,7 +730,6 @@
         ctx.fill();
       }
 
-      // 2. Tamang Laki ng Apple Food (~1.22x scale, hindi siksikan at walang lag!)
       for (let idx = 0; idx < g.foods.length; idx++) {
         const f = g.foods[idx];
         const cx = f.x * grid + grid / 2;
@@ -785,7 +743,6 @@
         drawBreathingApple(ctx, cx, cy, scale, g.color, g.auraRgba);
       }
 
-      // 3. Smooth 60fps Corner-Anchored Snake Points
       const t = isRoundEnding ? 1 : alpha;
       const headCurr = g.snake[0];
       const headPrev = g.prevSnake[0] || headCurr;
@@ -813,7 +770,6 @@
         }
       }
 
-      // 4. Original Neon Tube Style
       ctx.lineCap = 'round';
       ctx.lineJoin = 'round';
 
@@ -830,7 +786,6 @@
       ctx.strokeStyle = g.coreColor;
       ctx.stroke();
 
-      // 5. Clean Mukha ng Ahas (Walang outline sa mata + cute sparkle + forked tongue!)
       const neck = g.snake[1] || headCurr;
       const dirX = Math.sign(headCurr.x - neck.x);
       const dirY = Math.sign(headCurr.y - neck.y);
@@ -861,14 +816,12 @@
       const rightEyeX = faceX + 2.6;
       const eyeY = faceY;
 
-      // Pure White Eyes (WALANG outline/stroke!)
       ctx.fillStyle = '#ffffff';
       ctx.beginPath();
       ctx.arc(leftEyeX, eyeY, 2.55, 0, Math.PI * 2);
       ctx.arc(rightEyeX, eyeY, 2.55, 0, Math.PI * 2);
       ctx.fill();
 
-      // Dark Pupils
       const pupOffsetX = dirX * 0.95;
       const pupOffsetY = dirY * 0.95;
       ctx.fillStyle = '#05050a';
@@ -877,7 +830,6 @@
       ctx.arc(rightEyeX + pupOffsetX, eyeY + pupOffsetY, 1.25, 0, Math.PI * 2);
       ctx.fill();
 
-      // Cute white sparkle dot
       ctx.fillStyle = '#ffffff';
       ctx.beginPath();
       ctx.arc(leftEyeX + pupOffsetX - 0.35, eyeY + pupOffsetY - 0.4, 0.45, 0, Math.PI * 2);
