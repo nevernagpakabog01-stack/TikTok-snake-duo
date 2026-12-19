@@ -49,6 +49,7 @@
       box-shadow: 0 0 20px rgba(0, 255, 136, 0.7);
     }
 
+    /* ITINAAS ANG GAME STAGE PARA HINDI MAPUTOL NG LIVE CHAT SA IBABA */
     .game-stage {
       position: relative;
       min-height: 100vh;
@@ -56,8 +57,9 @@
       display: flex;
       flex-direction: column;
       align-items: center;
-      justify-content: flex-end;
-      padding-bottom: 24px;
+      justify-content: flex-start;
+      padding-top: 68px;
+      padding-bottom: 110px;
       background: #000000;
     }
 
@@ -79,15 +81,15 @@
       font-family: sans-serif;
     }
 
-    .header { display: flex; width: 92%; max-width: 400px; justify-content: space-around; margin-bottom: 10px; text-align: center; }
+    .header { display: flex; width: 92%; max-width: 400px; justify-content: space-around; margin-bottom: 8px; text-align: center; }
     .boy-sub { color: #1e90ff; text-shadow: 0 0 10px #1e90ff; font-size: 14px; letter-spacing: 1px; }
-    .boy-main { color: #1e90ff; text-shadow: 0 0 24px #1e90ff; font-size: 54px; line-height: 1; margin-top: 2px; }
+    .boy-main { color: #1e90ff; text-shadow: 0 0 24px #1e90ff; font-size: 50px; line-height: 1; margin-top: 2px; }
     .girl-sub { color: #ff2a85; text-shadow: 0 0 10px #ff2a85; font-size: 14px; letter-spacing: 1px; }
-    .girl-main { color: #ff2a85; text-shadow: 0 0 24px #ff2a85; font-size: 54px; line-height: 1; margin-top: 2px; }
+    .girl-main { color: #ff2a85; text-shadow: 0 0 24px #ff2a85; font-size: 50px; line-height: 1; margin-top: 2px; }
     .q-tag { font-family: sans-serif; font-size: 10px; color: #888; margin-top: 2px; height: 12px; }
 
     .arenas-wrap { position: relative; display: flex; gap: 6px; width: 92%; max-width: 400px; }
-    canvas { width: 50%; height: 55vh; background: #030306; border-radius: 10px; }
+    canvas { width: 50%; height: 48vh; background: #030306; border-radius: 10px; }
     #boyCanvas { border: 2px solid #1e90ff; box-shadow: 0 0 20px rgba(30, 144, 255, 0.6), inset 0 0 14px rgba(30, 144, 255, 0.2); }
     #girlCanvas { border: 2px solid #ff2a85; box-shadow: 0 0 20px rgba(255, 42, 133, 0.6), inset 0 0 14px rgba(255, 42, 133, 0.2); }
 
@@ -174,7 +176,6 @@
       }
     }
 
-    // I-unlock sa unang pindot kahit saan sa screen
     window.addEventListener('pointerdown', unlockAudio);
     window.addEventListener('touchstart', unlockAudio);
     window.addEventListener('click', unlockAudio);
@@ -182,7 +183,6 @@
     function cycleMusicMode() {
       const wasSuspended = !audioCtx || audioCtx.state === 'suspended';
       unlockAudio();
-      // Kung first tap pa lang para i-unlock ang audio, i-play muna ang BR Phonk bago mag-switch!
       if (wasSuspended && musicMode === 'phonk') {
         playEatSound('boy');
         return;
@@ -249,7 +249,6 @@
     }
 
     function startBrazilianPhonkLoop() {
-      // Authentic Brazilian Phonk (Mandelão / Montagem) 16-step pattern
       const brKick = [1, 0, 0, 1, 0, 0, 1, 0, 1, 0, 0, 1, 0, 1, 1, 0];
       const brSnare = [0, 0, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 1, 0, 0, 0];
       const brCowbell = [
@@ -264,7 +263,6 @@
         const s = step % 16;
 
         if (musicMode === 'phonk') {
-          // 1. Punchy 808 Brazilian Kick Bass (Direct connection para walang delay/drop)
           if (brKick[s] === 1) {
             const osc = audioCtx.createOscillator();
             const gain = audioCtx.createGain();
@@ -281,7 +279,6 @@
             osc.stop(now + 0.2);
           }
 
-          // 2. Sharp Brazilian Funk Rimshot / Snare
           if (brSnare[s] === 1) {
             const snare = audioCtx.createOscillator();
             const sGain = audioCtx.createGain();
@@ -296,7 +293,6 @@
             snare.stop(now + 0.095);
           }
 
-          // 3. Phonk Cowbell Melody
           const note = brCowbell[s];
           if (note > 0) {
             const cow1 = audioCtx.createOscillator();
@@ -641,8 +637,7 @@
       ctx.fillStyle = '#030306';
       ctx.fillRect(0, 0, g.canvas.width, g.canvas.height);
 
-      // Breathing & Glowing Neon Food Orbs (umiilaw at parang humihinga!)
-      const pulse = (Math.sin(Date.now() / 220) + 1) / 2; // Smooth wave mula 0 hanggang 1
+      const pulse = (Math.sin(Date.now() / 220) + 1) / 2;
       const baseRadius = grid / 3.3;
       const breathRadius = baseRadius + pulse * 1.8;
       const glowStrength = 10 + pulse * 16;
@@ -651,7 +646,6 @@
         const cx = f.x * grid + grid / 2;
         const cy = f.y * grid + grid / 2;
 
-        // Soft outer breathing aura halo
         ctx.save();
         ctx.globalAlpha = 0.22 + pulse * 0.25;
         ctx.fillStyle = g.color;
@@ -660,7 +654,6 @@
         ctx.fill();
         ctx.restore();
 
-        // Main glowing neon orb
         ctx.shadowBlur = glowStrength;
         ctx.shadowColor = g.glowColor;
         ctx.fillStyle = g.color;
@@ -668,7 +661,6 @@
         ctx.arc(cx, cy, breathRadius, 0, Math.PI * 2);
         ctx.fill();
 
-        // Bright inner core + sparkle dot
         ctx.shadowBlur = 0;
         ctx.fillStyle = g.coreColor;
         ctx.beginPath();
