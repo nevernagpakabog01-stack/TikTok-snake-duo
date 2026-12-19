@@ -29,6 +29,7 @@
     .connect-bar { display: flex; gap: 6px; width: 100%; }
     input { flex: 1; padding: 8px 10px; border-radius: 6px; border: 1px solid #333; background: #14141c; color: #fff; font-family: sans-serif; font-size: 12px; }
     .btn-conn { background: #00ff88; color: #000; padding: 8px 14px; border: none; border-radius: 6px; font-weight: bold; font-size: 12px; }
+    .btn-fs { background: #262632; color: #fff; padding: 8px 12px; border: 1px solid #444; border-radius: 6px; font-weight: bold; font-size: 12px; }
     #status, #giftLog { font-size: 11px; color: #aaa; font-family: sans-serif; text-align: center; word-break: break-word; }
 
     #connToast {
@@ -49,6 +50,7 @@
     }
 
     .game-stage {
+      position: relative;
       min-height: 100vh;
       width: 100%;
       display: flex;
@@ -56,6 +58,22 @@
       align-items: center;
       justify-content: flex-end;
       padding-bottom: 24px;
+      background: #000000;
+    }
+
+    /* Maliit at tagong Fullscreen toggle sa pinakababang sulok kung sakaling lumabas ulit ang status bar */
+    #cornerFsBtn {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      background: rgba(255, 255, 255, 0.08);
+      color: rgba(255, 255, 255, 0.45);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      border-radius: 6px;
+      padding: 4px 8px;
+      font-size: 12px;
+      font-family: sans-serif;
+      z-index: 30;
     }
 
     .header { display: flex; width: 92%; max-width: 400px; justify-content: space-around; margin-bottom: 10px; text-align: center; }
@@ -95,6 +113,7 @@
   <div class="setup-area" id="setupArea">
     <div class="connect-bar">
       <input type="text" id="apiKeyInput" placeholder="Euler Stream API Key (euler_...)">
+      <button class="btn-fs" onclick="enterFullscreen()">⛶ Fullscreen</button>
     </div>
     <div class="connect-bar">
       <input type="text" id="usernameInput" placeholder="TikTok @username (Mag-LIVE muna)">
@@ -105,6 +124,8 @@
   </div>
 
   <div class="game-stage" id="gameStage">
+    <button id="cornerFsBtn" onclick="enterFullscreen()">⛶</button>
+
     <div class="header">
       <div>
         <div class="boy-sub">BOY: <span id="boyWins">0</span></div>
@@ -126,6 +147,25 @@
   </div>
 
   <script>
+    function enterFullscreen() {
+      const elem = document.documentElement;
+      if (!document.fullscreenElement && !document.webkitFullscreenElement) {
+        if (elem.requestFullscreen) {
+          elem.requestFullscreen().catch(() => {});
+        } else if (elem.webkitRequestFullscreen) {
+          elem.webkitRequestFullscreen();
+        }
+      }
+      setTimeout(() => {
+        document.getElementById('gameStage').scrollIntoView({ behavior: 'smooth' });
+      }, 200);
+    }
+
+    // Itago ang maliit na ⛶ button kapag naka-fullscreen na para malinis ang screen
+    document.addEventListener('fullscreenchange', () => {
+      document.getElementById('cornerFsBtn').style.display = document.fullscreenElement ? 'none' : 'block';
+    });
+
     window.onload = () => {
       const savedKey = localStorage.getItem('eulerApiKey');
       const savedUser = localStorage.getItem('tiktokUser');
@@ -150,6 +190,9 @@
 
       localStorage.setItem('eulerApiKey', apiKey);
       localStorage.setItem('tiktokUser', user);
+
+      // Automatic pumasok sa Fullscreen mode (tinatago ang battery, orasan, at URL bar!)
+      enterFullscreen();
 
       statusEl.style.color = '#aaa';
       statusEl.innerText = `Connecting to @${user}...`;
