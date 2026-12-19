@@ -10,15 +10,21 @@
     
     /* Connect bar (mawawala kapag connected na) */
     .connect-bar { display: flex; gap: 5px; width: 94%; max-width: 420px; margin-bottom: 4px; }
-    input { flex: 1; padding: 7px 10px; border-radius: 6px; border: 1px solid #333; background: #12121a; color: #fff; font-size: 12px; }
-    .btn-conn { background: #00ff88; color: #000; padding: 7px 12px; border: none; border-radius: 6px; font-weight: bold; font-size: 12px; }
+    input { flex: 1; padding: 6px 10px; border-radius: 6px; border: 1px solid #333; background: #12121a; color: #fff; font-size: 12px; }
+    .btn-conn { background: #00ff88; color: #000; padding: 6px 12px; border: none; border-radius: 6px; font-weight: bold; font-size: 12px; }
     #status { font-size: 10px; color: #888; margin-bottom: 6px; font-family: sans-serif; }
 
+    /* Gift Guide Grid sa itaas */
+    .gift-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; width: 95%; max-width: 420px; margin-bottom: 8px; }
+    .g-card { background: rgba(255,255,255,0.07); border-radius: 6px; padding: 4px 8px; font-family: 'Arial', sans-serif; font-size: 10px; font-weight: bold; display: flex; align-items: center; justify-content: space-between; }
+    .g-pink { border-left: 3px solid #ff2a6d; color: #ffb3c6; }
+    .g-blue { border-left: 3px solid #00a8ff; color: #b3e5fc; }
+
     /* Title Banner */
-    .banner { background: #26262e; padding: 8px 22px; border-radius: 6px; font-family: 'Arial', sans-serif; font-weight: 800; font-size: 18px; margin-bottom: 12px; letter-spacing: 0.5px; }
+    .banner { background: #26262e; padding: 6px 20px; border-radius: 6px; font-family: 'Arial', sans-serif; font-weight: 800; font-size: 16px; margin-bottom: 10px; letter-spacing: 0.5px; }
 
     /* Scoreboard Boxes */
-    .arenas-wrap { display: flex; gap: 6px; width: 95%; max-width: 420px; }
+    .arenas-wrap { position: relative; display: flex; gap: 6px; width: 95%; max-width: 420px; }
     .panel { width: 50%; display: flex; flex-direction: column; }
     .score-box { padding: 8px 10px; border-radius: 6px 6px 0 0; }
     .girl-box { border: 2px solid #ff2a6d; border-bottom: none; box-shadow: 0 0 12px rgba(255, 42, 109, 0.4); }
@@ -30,16 +36,35 @@
     .girl-text { color: #ff2a6d; text-shadow: 0 0 6px #ff2a6d; }
     .boy-text { color: #00a8ff; text-shadow: 0 0 6px #00a8ff; }
 
-    canvas { width: 100%; height: 50vh; background: #030306; border-radius: 0 0 6px 6px; }
+    canvas { width: 100%; height: 47vh; background: #030306; border-radius: 0 0 6px 6px; }
     #girlCanvas { border: 2px solid #ff2a6d; box-shadow: 0 0 15px rgba(255, 42, 109, 0.45); }
     #boyCanvas { border: 2px solid #00a8ff; box-shadow: 0 0 15px rgba(0, 168, 255, 0.45); }
 
+    /* Winner Overlay Popup */
+    #winOverlay {
+      display: none;
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      background: rgba(10, 10, 18, 0.94);
+      border: 2px solid #fff;
+      padding: 16px 24px;
+      border-radius: 12px;
+      text-align: center;
+      font-family: 'Arial Black', sans-serif;
+      font-size: 20px;
+      z-index: 20;
+      box-shadow: 0 0 25px rgba(255,255,255,0.4);
+      white-space: nowrap;
+    }
+
     /* Join Live Button */
-    .join-btn { margin-top: 12px; background: #8f2d3b; color: #ffd6dc; padding: 8px 20px; border-radius: 6px; font-family: 'Arial', sans-serif; font-weight: bold; font-size: 16px; border: none; box-shadow: 0 4px 12px rgba(0,0,0,0.5); }
+    .join-btn { margin-top: 10px; background: #8f2d3b; color: #ffd6dc; padding: 7px 18px; border-radius: 6px; font-family: 'Arial', sans-serif; font-weight: bold; font-size: 14px; border: none; box-shadow: 0 4px 12px rgba(0,0,0,0.5); }
 
     /* Test buttons */
-    .controls { margin-top: 8px; display: flex; gap: 8px; opacity: 0.85; }
-    .t-btn { padding: 6px 10px; border: none; border-radius: 6px; font-weight: bold; font-size: 11px; font-family: sans-serif; }
+    .controls { margin-top: 8px; display: flex; flex-wrap: wrap; justify-content: center; gap: 5px; opacity: 0.9; }
+    .t-btn { padding: 5px 8px; border: none; border-radius: 5px; font-weight: bold; font-size: 10px; font-family: sans-serif; }
   </style>
 </head>
 <body>
@@ -50,9 +75,19 @@
   </div>
   <div id="status">Mag-GO LIVE muna sa TikTok bago i-tap ang Connect</div>
 
+  <!-- Gift Legend Bar -->
+  <div class="gift-grid">
+    <div class="g-card g-pink"><span>🌹 Rose</span><span>+5 🍎 Grls</span></div>
+    <div class="g-card g-blue"><span>🫰 Finger Heart</span><span>+20 🍎 Boyz</span></div>
+    <div class="g-card g-pink"><span>🎵 TikTok</span><span>+5 💣 sa Grls</span></div>
+    <div class="g-card g-blue"><span>😱 Overreact</span><span>+20 💣 sa Boyz</span></div>
+  </div>
+
   <div class="banner">Custom Snake Game</div>
 
   <div class="arenas-wrap">
+    <div id="winOverlay"></div>
+
     <!-- Left: Girls -->
     <div class="panel">
       <div class="score-box girl-box">
@@ -74,10 +109,12 @@
 
   <button class="join-btn">Join Live ❤️</button>
 
+  <!-- Quick Test Buttons -->
   <div class="controls">
-    <button class="t-btn" style="background:#ff2a6d; color:#fff;" onclick="spawnFood('girl', 3)">Test +3 Girl</button>
-    <button class="t-btn" style="background:#00a8ff; color:#000;" onclick="spawnFood('boy', 3)">Test +3 Boy</button>
-    <button class="t-btn" style="background:#222; color:#fff;" onclick="resetRound()">Next Round</button>
+    <button class="t-btn" style="background:#ff2a6d; color:#fff;" onclick="spawnItems('girl', 'apple', 5)">🌹+5🍎</button>
+    <button class="t-btn" style="background:#441122; color:#ff8fa3;" onclick="spawnItems('girl', 'bomb', 5)">🎵+5💣</button>
+    <button class="t-btn" style="background:#00a8ff; color:#000;" onclick="spawnItems('boy', 'apple', 20)">🫰+20🍎</button>
+    <button class="t-btn" style="background:#003355; color:#80d8ff;" onclick="spawnItems('boy', 'bomb', 20)">😱+20💣</button>
   </div>
 
   <script>
@@ -100,20 +137,23 @@
           const packet = JSON.parse(event.data);
           const messages = packet.messages || [packet];
           messages.forEach(msg => {
-            // Gift ONLY ang maglalagay ng food (Rose/Heart/Love = Girl, GG/Finger/Ice/Pizza = Boy)
             if (msg.type === 'WebcastGiftMessage' || msg.giftId) {
+              if (msg.giftType === 1 && !msg.repeatEnd) return;
+
               const gName = (msg.giftName || msg.data?.giftName || '').toLowerCase();
               const count = msg.repeatCount || msg.data?.repeatCount || 1;
-              const diamonds = msg.diamondCount || msg.data?.diamondCount || 1;
-              const amount = Math.max(1, diamonds * count);
 
-              if (gName.includes('rose') || gName.includes('heart') || gName.includes('love') || gName.includes('flower')) {
-                spawnFood('girl', amount);
-              } else if (gName.includes('gg') || gName.includes('finger') || gName.includes('ice') || gName.includes('pizza') || gName.includes('cap')) {
-                spawnFood('boy', amount);
+              if (gName.includes('rose')) {
+                spawnItems('girl', 'apple', 5 * count);
+              } else if (gName.includes('tiktok')) {
+                spawnItems('girl', 'bomb', 5 * count);
+              } else if (gName.includes('finger') || gName.includes('heart')) {
+                spawnItems('boy', 'apple', 20 * count);
+              } else if (gName.includes('overreact') || gName.includes('react')) {
+                spawnItems('boy', 'bomb', 20 * count);
               } else {
-                // Kung ibang gift, i-assign base sa kung sino ang lamang sa chat o random
-                spawnFood(Math.random() > 0.5 ? 'girl' : 'boy', amount);
+                const diamonds = msg.diamondCount || msg.data?.diamondCount || 1;
+                spawnItems(Math.random() > 0.5 ? 'girl' : 'boy', 'apple', diamonds * count * 2);
               }
             }
           });
@@ -126,17 +166,15 @@
     }
 
     const grid = 15;
-    const cols = 12; // 180 / 15 (even number para sa closed loop)
-    const rows = 22; // 330 / 15 (even number para sa closed loop)
+    const cols = 12; // 180 / 15
+    const rows = 22; // 330 / 15
 
-    // TUNAY NA CLOSED LOOP (Hamiltonian Cycle): Walang teleport, walang out, tuloy-tuloy ang ikot!
+    // Closed Loop (Hamiltonian Cycle): 264 total tiles
     function buildClosedLoop() {
       let path = [];
-      // 1. Dadaan sa top row (row 0) mula kaliwa (0) pakanan (cols - 1)
       for (let c = 0; c < cols; c++) {
         path.push({x: c, y: 0});
       }
-      // 2. Zig-zag pababa-pataas sa rows 1 hanggang rows-1 mula kanan (cols - 1) pakaliwa (0)
       for (let c = cols - 1; c >= 0; c--) {
         if ((cols - 1 - c) % 2 === 0) {
           for (let r = 1; r < rows; r++) path.push({x: c, y: r});
@@ -144,13 +182,13 @@
           for (let r = rows - 1; r >= 1; r--) path.push({x: c, y: r});
         }
       }
-      // Pagdating sa {x: 0, y: 1}, ang susunod ay {x: 0, y: 0} — eksaktong 1 step lang, walang teleport!
       return path;
     }
 
     const loopPath = buildClosedLoop();
     let girlWins = 0;
     let boyWins = 0;
+    let isRoundEnding = false;
 
     const stars = Array.from({length: 55}, () => ({
       x: Math.random() * 180,
@@ -164,7 +202,7 @@
         pathIndex: 15,
         length: 8,
         snake: [],
-        foods: [], // ZERO FOOD sa simula — maglalagay lang kapag may nag-gift!
+        items: [],
         score: 0,
         color: color,
         glowColor: glowColor,
@@ -177,30 +215,74 @@
     let girlGame = createGame('girlCanvas', '#ff2a6d', '#ff0055', 'girlScore');
     let boyGame = createGame('boyCanvas', '#00a8ff', '#0077ff', 'boyScore');
 
-    function resetRound() {
-      if (girlGame.score > boyGame.score) girlWins++;
-      else if (boyGame.score > girlGame.score) boyWins++;
-      document.getElementById('girlWins').innerText = girlWins;
-      document.getElementById('boyWins').innerText = boyWins;
-
+    function startNewRound() {
       girlGame = createGame('girlCanvas', '#ff2a6d', '#ff0055', 'girlScore');
       boyGame = createGame('boyCanvas', '#00a8ff', '#0077ff', 'boyScore');
       girlGame.scoreEl.innerText = '0';
       boyGame.scoreEl.innerText = '0';
+      document.getElementById('winOverlay').style.display = 'none';
+      isRoundEnding = false;
     }
 
-    function spawnFood(team, count) {
+    function triggerAutoWin(winnerTeam) {
+      if (isRoundEnding) return;
+      isRoundEnding = true;
+
+      const overlay = document.getElementById('winOverlay');
+      if (winnerTeam === 'girl') {
+        girlWins++;
+        document.getElementById('girlWins').innerText = girlWins;
+        overlay.innerHTML = '<span style="color:#ff2a6d;">GRLS WIN! 🎉</span>';
+        overlay.style.borderColor = '#ff2a6d';
+      } else {
+        boyWins++;
+        document.getElementById('boyWins').innerText = boyWins;
+        overlay.innerHTML = '<span style="color:#00a8ff;">BOYZ WIN! 🎉</span>';
+        overlay.style.borderColor = '#00a8ff';
+      }
+      overlay.style.display = 'block';
+
+      setTimeout(startNewRound, 2200);
+    }
+
+    // ZERO DUPLICATE / NO OVERLAP SPAWNER: Sa bakanteng tile lang naglalagay!
+    function spawnItems(team, type, count) {
+      if (isRoundEnding) return;
       const g = team === 'girl' ? girlGame : boyGame;
-      for (let i = 0; i < count; i++) {
-        g.foods.push({
-          x: Math.floor(Math.random() * cols),
-          y: Math.floor(Math.random() * rows)
+
+      // 1. Hanapin lahat ng bakanteng tiles (walang item at wala ang katawan ng ahas)
+      let emptyTiles = [];
+      for (let x = 0; x < cols; x++) {
+        for (let y = 0; y < rows; y++) {
+          const hasItem = g.items.some(item => item.x === x && item.y === y);
+          const hasSnake = g.snake.some(part => part.x === x && part.y === y);
+          if (!hasItem && !hasSnake) {
+            emptyTiles.push({x, y});
+          }
+        }
+      }
+
+      // 2. I-shuffle ang bakanteng tiles para random pero hiwa-hiwalay
+      for (let i = emptyTiles.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [emptyTiles[i], emptyTiles[j]] = [emptyTiles[j], emptyTiles[i]];
+      }
+
+      // 3. Maglagay sa bawat unique na bakanteng tile
+      const limit = Math.min(count, emptyTiles.length);
+      for (let i = 0; i < limit; i++) {
+        g.items.push({
+          x: emptyTiles[i].x,
+          y: emptyTiles[i].y,
+          type: type
         });
       }
     }
 
-    function updateGame(g) {
-      g.pathIndex = (g.pathIndex + 1) % loopPath.length;
+    function updateGame(g, teamName) {
+      if (!isRoundEnding) {
+        g.pathIndex = (g.pathIndex + 1) % loopPath.length;
+      }
       const head = loopPath[g.pathIndex];
 
       g.snake = [];
@@ -209,12 +291,24 @@
         g.snake.push(loopPath[idx]);
       }
 
-      let ateIndex = g.foods.findIndex(f => f.x === head.x && f.y === head.y);
-      if (ateIndex !== -1) {
-        g.foods.splice(ateIndex, 1);
-        g.score++;
-        g.length = Math.min(loopPath.length - 4, g.length + 1);
-        g.scoreEl.innerText = g.score;
+      if (!isRoundEnding) {
+        let hitIndex = g.items.findIndex(item => item.x === head.x && item.y === head.y);
+        if (hitIndex !== -1) {
+          const hitItem = g.items[hitIndex];
+          g.items.splice(hitIndex, 1);
+
+          if (hitItem.type === 'apple') {
+            g.score++;
+            g.length += 2;
+            if (g.length >= loopPath.length - 1) {
+              triggerAutoWin(teamName);
+            }
+          } else if (hitItem.type === 'bomb') {
+            g.score = Math.max(0, g.score - 1);
+            g.length = Math.max(4, g.length - 2);
+          }
+          g.scoreEl.innerText = g.score;
+        }
       }
 
       const ctx = g.ctx;
@@ -225,15 +319,16 @@
       ctx.fillStyle = 'rgba(255, 255, 255, 0.55)';
       stars.forEach(s => ctx.fillRect(s.x, s.y, s.size, s.size));
 
-      // Draw Strawberries 🍓 (lalabas lang kapag may gift!)
+      // Draw Apples 🍓 & Bombs 💣
       ctx.font = '12px Arial';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
-      g.foods.forEach(f => {
-        ctx.fillText('🍓', f.x * grid + grid / 2, f.y * grid + grid / 2);
+      g.items.forEach(item => {
+        const icon = item.type === 'apple' ? '🍓' : '💣';
+        ctx.fillText(icon, item.x * grid + grid / 2, item.y * grid + grid / 2);
       });
 
-      // Draw Continuous Closed-Loop Snake (zero teleport, zero overlap!)
+      // Draw Continuous Closed-Loop Snake
       ctx.save();
       ctx.lineCap = 'round';
       ctx.lineJoin = 'round';
@@ -270,8 +365,8 @@
     }
 
     setInterval(() => {
-      updateGame(girlGame);
-      updateGame(boyGame);
+      updateGame(girlGame, 'girl');
+      updateGame(boyGame, 'boy');
     }, 85);
   </script>
 </body>
