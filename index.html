@@ -4,6 +4,8 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <title>Neon Snake Duo</title>
+  <link rel="manifest" href="./manifest.json">
+  <script>if ('serviceWorker' in navigator) { navigator.serviceWorker.register('./sw.js'); }</script>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Arial Black', Impact, sans-serif; }
     html, body {
@@ -132,7 +134,7 @@
 
     let ws = null;
     const seenMsgIds = new Set();
-    const comboTracker = new Map(); // Binibilang ang eksaktong 50x combo jumps nang walang nawawala!
+    const comboTracker = new Map();
 
     function connectLive() {
       const apiKey = document.getElementById('apiKeyInput').value.trim();
@@ -195,12 +197,11 @@
               if (seenMsgIds.size > 600) seenMsgIds.clear();
             }
 
-            // Kalkulahin kung ilang bagong combo ang nadagdag (hal. 1 -> 15 -> 50 = 50 total sends!)
             let addedCount = repeatCount;
             if (groupId) {
               const comboKey = `${senderId}_${groupId}_${rawName}`;
               const prevCount = comboTracker.get(comboKey) || 0;
-              if (repeatCount <= prevCount) return; // Luma o duplicate packet
+              if (repeatCount <= prevCount) return;
               addedCount = repeatCount - prevCount;
               comboTracker.set(comboKey, repeatCount);
               if (comboTracker.size > 300) comboTracker.clear();
@@ -278,7 +279,7 @@
         snake: initialSnake,
         growPending: 0,
         foods: [],
-        foodQueue: 0, // Dito nakapila ang sobrang pagkain para hindi mawala kahit 50x o 100x gift!
+        foodQueue: 0,
         score: 0,
         color: color,
         coreColor: coreColor,
@@ -322,7 +323,6 @@
       setTimeout(startNewRound, 2200);
     }
 
-    // Ipinapila ang pagkain at nilalabas agad lahat ng kasya sa bakanteng tiles
     function queueFood(team, count) {
       if (isRoundEnding) return;
       const g = team === 'boy' ? boyGame : girlGame;
@@ -369,7 +369,6 @@
           g.growPending += 2;
           g.scoreEl.innerText = g.score;
 
-          // Kung may nakapilang sobrang pagkain mula sa 50x combo, ilabas agad sa bagong bakanteng tile!
           if (g.foodQueue > 0) flushFoodQueue(g);
         }
 
