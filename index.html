@@ -14,24 +14,6 @@
       overflow: hidden;
     }
 
-    #connToast {
-      display: none;
-      position: fixed;
-      top: 18px;
-      left: 50%;
-      transform: translateX(-50%);
-      background: #00ff88;
-      color: #000;
-      padding: 8px 18px;
-      border-radius: 20px;
-      font-family: 'Arial', sans-serif;
-      font-weight: 900;
-      font-size: 13px;
-      z-index: 50;
-      box-shadow: 0 0 20px rgba(0, 255, 136, 0.7);
-      white-space: nowrap;
-    }
-
     .game-stage {
       position: relative;
       min-height: 100vh;
@@ -95,8 +77,6 @@
   </style>
 </head>
 <body>
-
-  <div id="connToast">🟢 CONNECTED: @airalsrbug</div>
 
   <div class="game-stage" id="gameStage">
     <div class="floating-gift-card">
@@ -226,64 +206,66 @@
         const now = audioCtx.currentTime;
         const s = step % 16;
 
-        if (brKick[s] === 1) {
-          const osc = audioCtx.createOscillator();
-          const gain = audioCtx.createGain();
-          osc.type = 'triangle';
-          osc.frequency.setValueAtTime(150, now);
-          osc.frequency.exponentialRampToValueAtTime(42, now + 0.16);
+        if (musicMode === 'phonk') {
+          if (brKick[s] === 1) {
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = 'triangle';
+            osc.frequency.setValueAtTime(150, now);
+            osc.frequency.exponentialRampToValueAtTime(42, now + 0.16);
 
-          gain.gain.setValueAtTime(0.45, now);
-          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.19);
+            gain.gain.setValueAtTime(0.45, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.19);
 
-          osc.connect(gain);
-          gain.connect(audioCtx.destination);
-          osc.start(now);
-          osc.stop(now + 0.2);
-        }
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start(now);
+            osc.stop(now + 0.2);
+          }
 
-        if (brSnare[s] === 1) {
-          const snare = audioCtx.createOscillator();
-          const sGain = audioCtx.createGain();
-          snare.type = 'square';
-          snare.frequency.setValueAtTime(250, now);
-          snare.frequency.exponentialRampToValueAtTime(90, now + 0.08);
-          sGain.gain.setValueAtTime(0.18, now);
-          sGain.gain.exponentialRampToValueAtTime(0.001, now + 0.09);
-          snare.connect(sGain);
-          sGain.connect(audioCtx.destination);
-          snare.start(now);
-          snare.stop(now + 0.095);
-        }
+          if (brSnare[s] === 1) {
+            const snare = audioCtx.createOscillator();
+            const sGain = audioCtx.createGain();
+            snare.type = 'square';
+            snare.frequency.setValueAtTime(250, now);
+            snare.frequency.exponentialRampToValueAtTime(90, now + 0.08);
+            sGain.gain.setValueAtTime(0.18, now);
+            sGain.gain.exponentialRampToValueAtTime(0.001, now + 0.09);
+            snare.connect(sGain);
+            sGain.connect(audioCtx.destination);
+            snare.start(now);
+            snare.stop(now + 0.095);
+          }
 
-        const note = brCowbell[s];
-        if (note > 0) {
-          const cow1 = audioCtx.createOscillator();
-          const cow2 = audioCtx.createOscillator();
-          const cGain = audioCtx.createGain();
+          const note = brCowbell[s];
+          if (note > 0) {
+            const cow1 = audioCtx.createOscillator();
+            const cow2 = audioCtx.createOscillator();
+            const cGain = audioCtx.createGain();
 
-          cow1.type = 'triangle';
-          cow2.type = 'square';
-          cow1.frequency.setValueAtTime(note, now);
-          cow2.frequency.setValueAtTime(note * 1.48, now);
+            cow1.type = 'triangle';
+            cow2.type = 'square';
+            cow1.frequency.setValueAtTime(note, now);
+            cow2.frequency.setValueAtTime(note * 1.48, now);
 
-          cGain.gain.setValueAtTime(0.11, now);
-          cGain.gain.exponentialRampToValueAtTime(0.001, now + 0.13);
+            cGain.gain.setValueAtTime(0.11, now);
+            cGain.gain.exponentialRampToValueAtTime(0.001, now + 0.13);
 
-          cow1.connect(cGain);
-          cow2.connect(cGain);
-          cGain.connect(audioCtx.destination);
-          cow1.start(now);
-          cow2.start(now);
-          cow1.stop(now + 0.14);
-          cow2.stop(now + 0.14);
+            cow1.connect(cGain);
+            cow2.connect(cGain);
+            cGain.connect(audioCtx.destination);
+            cow1.start(now);
+            cow2.start(now);
+            cow1.stop(now + 0.14);
+            cow2.stop(now + 0.14);
+          }
         }
 
         step++;
       }, 115);
     }
 
-    // ================= TIKTOK LIVE AUTO-CONNECT =================
+    // ================= SILENT TIKTOK LIVE AUTO-CONNECT =================
     let ws = null;
     let isConnected = false;
     const seenMsgIds = new Set();
@@ -305,10 +287,6 @@
 
       ws.onopen = () => {
         isConnected = true;
-        const toast = document.getElementById('connToast');
-        toast.innerText = `🟢 CONNECTED: @${TIKTOK_USERNAME}`;
-        toast.style.display = 'block';
-        setTimeout(() => { toast.style.display = 'none'; }, 3500);
       };
 
       ws.onmessage = (event) => {
