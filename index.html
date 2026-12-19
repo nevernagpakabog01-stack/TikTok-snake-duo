@@ -15,7 +15,7 @@
       scroll-behavior: smooth;
     }
 
-    /* Setup area sa pinakataas (mawawala sa LIVE pag nag-scroll pababa!) */
+    /* Setup area sa pinakataas (100% mawawala sa LIVE pag naka-scroll pababa!) */
     .setup-area {
       width: 100%;
       max-width: 420px;
@@ -60,7 +60,7 @@
       box-shadow: 0 0 20px rgba(0, 255, 136, 0.7);
     }
 
-    /* Clean Full-Screen Game Stage */
+    /* Clean Full-Screen Game Stage (walang buttons sa LIVE view!) */
     .game-stage {
       position: relative;
       min-height: 100vh;
@@ -69,7 +69,7 @@
       flex-direction: column;
       align-items: center;
       justify-content: flex-start;
-      padding-top: 56px;
+      padding-top: 64px;
       padding-bottom: 90px;
       background: #000000;
     }
@@ -108,6 +108,7 @@
 
   <div id="connToast">🟢 CONNECTED TO TIKTOK LIVE!</div>
 
+  <!-- Setup area sa itaas (mawawala pag nag-scroll pababa sa gameStage!) -->
   <div class="setup-area" id="setupArea">
     <div class="connect-bar">
       <input type="text" id="apiKeyInput" placeholder="Euler Stream API Key (euler_...)">
@@ -124,6 +125,7 @@
     <div id="giftLog">Waiting for gifts...</div>
   </div>
 
+  <!-- 100% Pure Clean Game Stage -->
   <div class="game-stage" id="gameStage">
     <div class="header">
       <div>
@@ -504,7 +506,7 @@
       document.getElementById('girlQueueTag').innerText = persistentQueue.girl > 0 ? `Queue: +${persistentQueue.girl}` : '';
     }
 
-    function createGame(teamKey, canvasId, color, lightColor, outlineColor, glowColor, scoreId) {
+    function createGame(teamKey, canvasId, color, innerFillColor, glowColor, scoreId) {
       const canvas = document.getElementById(canvasId);
       let initialSnake = [];
       for (let i = 14; i >= 1; i--) {
@@ -521,8 +523,7 @@
         foods: [],
         score: 0,
         color: color,
-        lightColor: lightColor,
-        outlineColor: outlineColor,
+        innerFillColor: innerFillColor,
         glowColor: glowColor,
         scoreEl: document.getElementById(scoreId),
         ctx: canvas.getContext('2d'),
@@ -530,12 +531,13 @@
       };
     }
 
-    let boyGame = createGame('boy', 'boyCanvas', '#1e90ff', '#7ac5ff', '#99d6ff', '#0088ff', 'boyScore');
-    let girlGame = createGame('girl', 'girlCanvas', '#ff2a85', '#ff85b8', '#ffb3d6', '#ff0066', 'girlScore');
+    // Crisp Neon Outline (#1e90ff / #ff2a85) + Deep Neon Interior (#061a36 / #33061b)
+    let boyGame = createGame('boy', 'boyCanvas', '#1e90ff', '#071d3d', '#0088ff', 'boyScore');
+    let girlGame = createGame('girl', 'girlCanvas', '#ff2a85', '#38061d', '#ff0066', 'girlScore');
 
     function startNewRound() {
-      boyGame = createGame('boy', 'boyCanvas', '#1e90ff', '#7ac5ff', '#99d6ff', '#0088ff', 'boyScore');
-      girlGame = createGame('girl', 'girlCanvas', '#ff2a85', '#ff85b8', '#ffb3d6', '#ff0066', 'girlScore');
+      boyGame = createGame('boy', 'boyCanvas', '#1e90ff', '#071d3d', '#0088ff', 'boyScore');
+      girlGame = createGame('girl', 'girlCanvas', '#ff2a85', '#38061d', '#ff0066', 'girlScore');
       boyGame.scoreEl.innerText = '0';
       girlGame.scoreEl.innerText = '0';
       document.getElementById('winOverlay').style.display = 'none';
@@ -644,38 +646,26 @@
       }
     }
 
-    // Gumuhit ng smooth curved spline path para hindi pumapangit ang buntot sa pa-curve!
-    function traceSmoothSpline(ctx, pts) {
+    // Smooth path builder (clean right-angle corners, walang diagonal shortcut!)
+    function traceCleanSnakePath(ctx, pts) {
       if (pts.length === 0) return;
       ctx.beginPath();
       ctx.moveTo(pts[0].x, pts[0].y);
-      if (pts.length === 1) return;
-      if (pts.length === 2) {
-        ctx.lineTo(pts[1].x, pts[1].y);
-        return;
+      for (let i = 1; i < pts.length; i++) {
+        ctx.lineTo(pts[i].x, pts[i].y);
       }
-      for (let i = 1; i < pts.length - 1; i++) {
-        const xc = (pts[i].x + pts[i + 1].x) / 2;
-        const yc = (pts[i].y + pts[i + 1].y) / 2;
-        ctx.quadraticCurveTo(pts[i].x, pts[i].y, xc, yc);
-      }
-      const last = pts[pts.length - 1];
-      ctx.lineTo(last.x, last.y);
     }
 
-    // Gumuhit ng 8-petal Neon Lotus Gem Food
-    function drawLotusGem(ctx, cx, cy, outerR, innerR, angle) {
+    // Gumuhit ng 3D Neon Diamond Gem Food
+    function drawDiamondGem(ctx, cx, cy, size, angle) {
       ctx.save();
       ctx.translate(cx, cy);
       ctx.rotate(angle);
       ctx.beginPath();
-      const spikes = 12;
-      for (let i = 0; i < spikes; i++) {
-        const r = i % 2 === 0 ? outerR : innerR;
-        const a = (i * Math.PI * 2) / spikes;
-        if (i === 0) ctx.moveTo(Math.cos(a) * r, Math.sin(a) * r);
-        else ctx.lineTo(Math.cos(a) * r, Math.sin(a) * r);
-      }
+      ctx.moveTo(0, -size);
+      ctx.lineTo(size * 0.72, 0);
+      ctx.lineTo(0, size);
+      ctx.lineTo(-size * 0.72, 0);
       ctx.closePath();
       ctx.fill();
       ctx.restore();
@@ -686,12 +676,11 @@
       ctx.fillStyle = '#030306';
       ctx.fillRect(0, 0, g.canvas.width, g.canvas.height);
 
-      // 1. Mas Magandang Neon Lotus Energy Gem Food (may orbiting ring + pulsing aura!)
+      // 1. Mas Magandang 3D Neon Diamond Energy Gem Food (may orbiting ring + pulsing aura!)
       const now = Date.now();
       const pulse = (Math.sin(now / 190) + 1) / 2;
-      const spinAngle = (now / 850) % (Math.PI * 2);
-      const outerR = (grid * 0.35) + pulse * 1.7;
-      const innerR = outerR * 0.48;
+      const spinAngle = (now / 900) % (Math.PI * 2);
+      const gemSize = (grid * 0.36) + pulse * 1.5;
 
       g.foods.forEach((f, idx) => {
         const cx = f.x * grid + grid / 2;
@@ -699,36 +688,36 @@
 
         // Soft pulsing outer glow halo
         ctx.save();
-        ctx.globalAlpha = 0.2 + pulse * 0.25;
+        ctx.globalAlpha = 0.22 + pulse * 0.25;
         ctx.fillStyle = g.color;
         ctx.beginPath();
-        ctx.arc(cx, cy, outerR + 3, 0, Math.PI * 2);
+        ctx.arc(cx, cy, gemSize + 2.8, 0, Math.PI * 2);
         ctx.fill();
         ctx.restore();
 
-        // Thin orbiting neon energy ring
+        // Orbiting glowing neon ring
         ctx.save();
-        ctx.strokeStyle = g.outlineColor;
-        ctx.lineWidth = 0.9;
-        ctx.globalAlpha = 0.55 + pulse * 0.35;
+        ctx.strokeStyle = g.color;
+        ctx.lineWidth = 1.1;
+        ctx.globalAlpha = 0.65 + pulse * 0.3;
         ctx.beginPath();
-        ctx.arc(cx, cy, outerR + 1.3, 0, Math.PI * 2);
+        ctx.arc(cx, cy, gemSize + 1.4, 0, Math.PI * 2);
         ctx.stroke();
         ctx.restore();
 
-        // Glowing 6-point Neon Lotus Gem
-        ctx.shadowBlur = 14 + pulse * 14;
+        // Glowing Neon Diamond Gem
+        ctx.shadowBlur = 14 + pulse * 12;
         ctx.shadowColor = g.glowColor;
         ctx.fillStyle = g.color;
-        drawLotusGem(ctx, cx, cy, outerR, innerR, spinAngle + idx * 0.6);
+        drawDiamondGem(ctx, cx, cy, gemSize, spinAngle + idx * 0.6);
 
-        // Bright inner neon core
+        // Deep neon facet core (walang white dots!)
         ctx.shadowBlur = 0;
-        ctx.fillStyle = g.lightColor;
-        drawLotusGem(ctx, cx, cy, outerR * 0.55, innerR * 0.55, -spinAngle);
+        ctx.fillStyle = g.innerFillColor;
+        drawDiamondGem(ctx, cx, cy, gemSize * 0.48, -spinAngle);
       });
 
-      // 2. Smooth 60fps Interpolated Snake Points
+      // 2. Exact Corner-Anchored Smooth Snake Points (hindi na pumapangit ang buntot sa pa-curve!)
       const t = isRoundEnding ? 1 : alpha;
       const headCurr = g.snake[0];
       const headPrev = g.prevSnake[0] || headCurr;
@@ -738,41 +727,43 @@
       };
 
       let pts = [smoothHead];
-      for (let i = 1; i < g.snake.length - 1; i++) {
+      for (let i = 1; i < g.snake.length; i++) {
         pts.push({
           x: g.snake[i].x * grid + grid / 2,
           y: g.snake[i].y * grid + grid / 2
         });
       }
 
-      if (g.snake.length > 1) {
-        const tailCurr = g.snake[g.snake.length - 1];
-        const tailPrev = g.prevSnake[g.prevSnake.length - 1] || tailCurr;
-        const tailT = g.wasGrowing ? 1 : t;
-        pts.push({
-          x: (tailPrev.x + (tailCurr.x - tailPrev.x) * tailT) * grid + grid / 2,
-          y: (tailPrev.y + (tailCurr.y - tailPrev.y) * tailT) * grid + grid / 2
-        });
+      // Idagdag ang lumang posisyon ng buntot habang dumudulas ito palabas ng kanto (para laging sakto sa curve!)
+      if (!g.wasGrowing && !isRoundEnding && g.prevSnake.length > 0) {
+        const oldTail = g.prevSnake[g.prevSnake.length - 1];
+        const currTail = g.snake[g.snake.length - 1];
+        if (oldTail && currTail && (oldTail.x !== currTail.x || oldTail.y !== currTail.y)) {
+          pts.push({
+            x: (oldTail.x + (currTail.x - oldTail.x) * t) * grid + grid / 2,
+            y: (oldTail.y + (currTail.y - oldTail.y) * t) * grid + grid / 2
+          });
+        }
       }
 
-      // 3. Solid Single-Color Neon Snake Body na may Crisp Outline at Smooth Curves!
+      // 3. Neon Outlined Snake Body (katulad ng neon outline ng Boy & Girl boxes!)
       ctx.save();
       ctx.lineCap = 'round';
       ctx.lineJoin = 'round';
 
-      // Layer A: Crisp Glowing Neon Outline Border
-      traceSmoothSpline(ctx, pts);
-      ctx.lineWidth = grid - 1.2;
-      ctx.strokeStyle = g.outlineColor;
-      ctx.shadowBlur = 16;
+      // Layer A: Outer Bright Glowing Neon Border Outline
+      traceCleanSnakePath(ctx, pts);
+      ctx.lineWidth = grid - 1.5;
+      ctx.strokeStyle = g.color;
+      ctx.shadowBlur = 18;
       ctx.shadowColor = g.glowColor;
       ctx.stroke();
 
-      // Layer B: Solid Single-Color Neon Fill (walang bilog-bilog sa katawan!)
+      // Layer B: Deep Neon Interior Fill (para litaw na litaw ang neon outline!)
       ctx.shadowBlur = 0;
-      traceSmoothSpline(ctx, pts);
-      ctx.lineWidth = grid - 3.6;
-      ctx.strokeStyle = g.color;
+      traceCleanSnakePath(ctx, pts);
+      ctx.lineWidth = grid - 5.2;
+      ctx.strokeStyle = g.innerFillColor;
       ctx.stroke();
       ctx.restore();
 
@@ -784,8 +775,8 @@
       const tongueWave = Math.sin(now / 160);
       if (tongueWave > 0.35 && !isRoundEnding) {
         const tongueLen = 4 + (tongueWave - 0.35) * 7;
-        const tx = smoothHead.x + dirX * (grid * 0.42);
-        const ty = smoothHead.y + dirY * (grid * 0.42);
+        const tx = smoothHead.x + dirX * (grid * 0.44);
+        const ty = smoothHead.y + dirY * (grid * 0.44);
         const tipX = tx + dirX * tongueLen;
         const tipY = ty + dirY * tongueLen;
 
@@ -800,31 +791,31 @@
         ctx.stroke();
       }
 
-      // Outlined Head Circle
+      // Outlined Head matching the body's neon border
       ctx.save();
       ctx.shadowBlur = 14;
       ctx.shadowColor = g.glowColor;
-      ctx.fillStyle = g.color;
-      ctx.strokeStyle = g.outlineColor;
-      ctx.lineWidth = 1.4;
+      ctx.fillStyle = g.innerFillColor;
+      ctx.strokeStyle = g.color;
+      ctx.lineWidth = 1.9;
       ctx.beginPath();
-      ctx.arc(smoothHead.x, smoothHead.y, (grid - 1.6) / 2, 0, Math.PI * 2);
+      ctx.arc(smoothHead.x, smoothHead.y, (grid - 2) / 2, 0, Math.PI * 2);
       ctx.fill();
       ctx.stroke();
       ctx.restore();
 
       // Eyes ng Ahas
-      const eyeOffsetX = dirY !== 0 ? 3.0 : dirX * 1.4;
-      const eyeOffsetY = dirX !== 0 ? 3.0 : dirY * 1.4;
+      const eyeOffsetX = dirY !== 0 ? 2.9 : dirX * 1.3;
+      const eyeOffsetY = dirX !== 0 ? 2.9 : dirY * 1.3;
 
       ctx.fillStyle = '#ffffff';
       ctx.beginPath();
       if (dirX !== 0) {
-        ctx.arc(smoothHead.x + eyeOffsetX, smoothHead.y - 2.7, 2.4, 0, Math.PI * 2);
-        ctx.arc(smoothHead.x + eyeOffsetX, smoothHead.y + 2.7, 2.4, 0, Math.PI * 2);
+        ctx.arc(smoothHead.x + eyeOffsetX, smoothHead.y - 2.6, 2.3, 0, Math.PI * 2);
+        ctx.arc(smoothHead.x + eyeOffsetX, smoothHead.y + 2.6, 2.3, 0, Math.PI * 2);
       } else {
-        ctx.arc(smoothHead.x - 2.7, smoothHead.y + eyeOffsetY, 2.4, 0, Math.PI * 2);
-        ctx.arc(smoothHead.x + 2.7, smoothHead.y + eyeOffsetY, 2.4, 0, Math.PI * 2);
+        ctx.arc(smoothHead.x - 2.6, smoothHead.y + eyeOffsetY, 2.3, 0, Math.PI * 2);
+        ctx.arc(smoothHead.x + 2.6, smoothHead.y + eyeOffsetY, 2.3, 0, Math.PI * 2);
       }
       ctx.fill();
 
@@ -832,11 +823,11 @@
       ctx.fillStyle = '#05050a';
       ctx.beginPath();
       if (dirX !== 0) {
-        ctx.arc(smoothHead.x + eyeOffsetX + dirX * 0.9, smoothHead.y - 2.7, 1.2, 0, Math.PI * 2);
-        ctx.arc(smoothHead.x + eyeOffsetX + dirX * 0.9, smoothHead.y + 2.7, 1.2, 0, Math.PI * 2);
+        ctx.arc(smoothHead.x + eyeOffsetX + dirX * 0.9, smoothHead.y - 2.6, 1.15, 0, Math.PI * 2);
+        ctx.arc(smoothHead.x + eyeOffsetX + dirX * 0.9, smoothHead.y + 2.6, 1.15, 0, Math.PI * 2);
       } else {
-        ctx.arc(smoothHead.x - 2.7, smoothHead.y + eyeOffsetY + dirY * 0.9, 1.2, 0, Math.PI * 2);
-        ctx.arc(smoothHead.x + 2.7, smoothHead.y + eyeOffsetY + dirY * 0.9, 1.2, 0, Math.PI * 2);
+        ctx.arc(smoothHead.x - 2.6, smoothHead.y + eyeOffsetY + dirY * 0.9, 1.15, 0, Math.PI * 2);
+        ctx.arc(smoothHead.x + 2.6, smoothHead.y + eyeOffsetY + dirY * 0.9, 1.15, 0, Math.PI * 2);
       }
       ctx.fill();
     }
