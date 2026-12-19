@@ -672,58 +672,58 @@
       }
     }
 
-    // Gumuhit ng Cute Neon Apple na KAKULAY NG AHAS (Blue para sa Boy, Pink para sa Girl!)
+    // Mas malaking Neon Apple na kakulay ng ahas (Blue para sa Boy, Pink para sa Girl!)
     function drawBreathingApple(ctx, cx, cy, scale, appleColor, glowColor) {
       ctx.save();
       ctx.translate(cx, cy);
       ctx.scale(scale, scale);
 
-      // Soft pulsing neon aura sa likod ng apple (kakulay ng ahas)
+      // Soft pulsing neon aura sa likod ng apple
       ctx.save();
-      ctx.globalAlpha = 0.25;
+      ctx.globalAlpha = 0.28;
       ctx.fillStyle = appleColor;
       ctx.beginPath();
-      ctx.arc(0, 0.8, 7.2, 0, Math.PI * 2);
+      ctx.arc(0, 0.8, 7.6, 0, Math.PI * 2);
       ctx.fill();
       ctx.restore();
 
-      // Apple Body (kakulay ng ahas: #1e90ff o #ff2a85)
-      ctx.shadowBlur = 12;
+      // Apple Body
+      ctx.shadowBlur = 13;
       ctx.shadowColor = glowColor;
       ctx.fillStyle = appleColor;
 
       ctx.beginPath();
-      ctx.arc(-1.8, 0.8, 3.6, 0, Math.PI * 2);
-      ctx.arc(1.8, 0.8, 3.6, 0, Math.PI * 2);
+      ctx.arc(-1.9, 0.8, 3.8, 0, Math.PI * 2);
+      ctx.arc(1.9, 0.8, 3.8, 0, Math.PI * 2);
       ctx.fill();
 
       // Bottom dip ng apple
       ctx.beginPath();
-      ctx.moveTo(-4.8, 1.5);
-      ctx.quadraticCurveTo(0, 5.4, 4.8, 1.5);
+      ctx.moveTo(-5.1, 1.5);
+      ctx.quadraticCurveTo(0, 5.8, 5.1, 1.5);
       ctx.fill();
 
       ctx.shadowBlur = 0;
 
       // Brown Stem (Tangkay)
       ctx.strokeStyle = '#a86432';
-      ctx.lineWidth = 1.3;
+      ctx.lineWidth = 1.4;
       ctx.lineCap = 'round';
       ctx.beginPath();
-      ctx.moveTo(0, -2.2);
-      ctx.quadraticCurveTo(0.4, -4.6, 1.4, -5.2);
+      ctx.moveTo(0, -2.3);
+      ctx.quadraticCurveTo(0.4, -4.8, 1.5, -5.5);
       ctx.stroke();
 
       // Green Leaf (Dahon)
       ctx.fillStyle = '#00ff88';
       ctx.beginPath();
-      ctx.ellipse(2.3, -3.6, 2.2, 1.1, -0.45, 0, Math.PI * 2);
+      ctx.ellipse(2.4, -3.8, 2.4, 1.2, -0.45, 0, Math.PI * 2);
       ctx.fill();
 
       // Cute Shine Highlight sa kaliwang pisngi ng apple
-      ctx.fillStyle = 'rgba(255, 255, 255, 0.75)';
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.8)';
       ctx.beginPath();
-      ctx.ellipse(-2.6, -0.3, 0.8, 1.5, -0.35, 0, Math.PI * 2);
+      ctx.ellipse(-2.8, -0.3, 0.9, 1.6, -0.35, 0, Math.PI * 2);
       ctx.fill();
 
       ctx.restore();
@@ -735,7 +735,7 @@
       ctx.fillStyle = '#030306';
       ctx.fillRect(0, 0, g.canvas.width, g.canvas.height);
 
-      // 1. Maliliit na White Ambient Particles sa Loob ng Box!
+      // 1. Maliliit na White Ambient Particles sa Loob ng Box
       g.particles.forEach(p => {
         p.x += p.vx;
         p.y += p.vy;
@@ -753,7 +753,7 @@
         ctx.fill();
       });
 
-      // 2. Apple Food na Kakulay ng Ahas + Breathing Spawn Animation!
+      // 2. Mas Malaking Apple Food (~1.3x size) + Breathing Spawn Animation
       g.foods.forEach((f, idx) => {
         const cx = f.x * grid + grid / 2;
         const cy = f.y * grid + grid / 2;
@@ -761,7 +761,7 @@
 
         const popIn = Math.min(1, age / 240);
         const breathWave = Math.sin((now / 260) + idx * 0.7);
-        const scale = popIn * (1.0 + breathWave * 0.18);
+        const scale = popIn * (1.28 + breathWave * 0.2);
 
         drawBreathingApple(ctx, cx, cy, scale, g.color, g.glowColor);
       });
@@ -813,7 +813,7 @@
       ctx.stroke();
       ctx.restore();
 
-      // 5. Original Mukha ng Ahas + Forked Red Tongue!
+      // 5. Inayos na Mukha ng Ahas (Mas malinis na mga mata + cute sparkle + forked tongue!)
       const neck = g.snake[1] || headCurr;
       const dirX = Math.sign(headCurr.x - neck.x);
       const dirY = Math.sign(headCurr.y - neck.y);
@@ -837,18 +837,42 @@
         ctx.stroke();
       }
 
-      // Original Eyes sa gitna ng ulo
-      ctx.fillStyle = '#ffffff';
-      ctx.beginPath();
-      ctx.arc(smoothHead.x - 2.6, smoothHead.y - 0.5, 2.5, 0, Math.PI * 2);
-      ctx.arc(smoothHead.x + 2.6, smoothHead.y - 0.5, 2.5, 0, Math.PI * 2);
-      ctx.fill();
+      // Bahagyang nakaharap ang mata sa direksyon ng paggalaw para natural tingnan
+      const faceX = smoothHead.x + dirX * 1.1;
+      const faceY = smoothHead.y + dirY * 1.1 - 0.3;
 
-      // Original Pupils
+      const leftEyeX = faceX - 2.6;
+      const rightEyeX = faceX + 2.6;
+      const eyeY = faceY;
+
+      // White Sclera + Crisp Dark Rim
+      ctx.fillStyle = '#ffffff';
+      ctx.strokeStyle = '#080810';
+      ctx.lineWidth = 0.85;
+      ctx.beginPath();
+      ctx.arc(leftEyeX, eyeY, 2.55, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.beginPath();
+      ctx.arc(rightEyeX, eyeY, 2.55, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      // Dark Pupils na nakatingin sa dinadaanan
+      const pupOffsetX = dirX * 0.95;
+      const pupOffsetY = dirY * 0.95;
       ctx.fillStyle = '#05050a';
       ctx.beginPath();
-      ctx.arc(smoothHead.x - 2.6 + dirX * 0.9, smoothHead.y - 0.5 + dirY * 0.9, 1.2, 0, Math.PI * 2);
-      ctx.arc(smoothHead.x + 2.6 + dirX * 0.9, smoothHead.y - 0.5 + dirY * 0.9, 1.2, 0, Math.PI * 2);
+      ctx.arc(leftEyeX + pupOffsetX, eyeY + pupOffsetY, 1.25, 0, Math.PI * 2);
+      ctx.arc(rightEyeX + pupOffsetX, eyeY + pupOffsetY, 1.25, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Cute white sparkle dot sa bawat mata
+      ctx.fillStyle = '#ffffff';
+      ctx.beginPath();
+      ctx.arc(leftEyeX + pupOffsetX - 0.35, eyeY + pupOffsetY - 0.4, 0.45, 0, Math.PI * 2);
+      ctx.arc(rightEyeX + pupOffsetX - 0.35, eyeY + pupOffsetY - 0.4, 0.45, 0, Math.PI * 2);
       ctx.fill();
     }
 
