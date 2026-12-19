@@ -184,13 +184,14 @@
             const details = msg.giftDetails || msg.extendedGiftInfo || {};
             const rawName = details.giftName || msg.giftName || details.name || '';
             const diamonds = Number(details.diamondCount || msg.diamondCount || 0);
+            const giftId = Number(msg.giftId || details.id || 0);
             const repeatCount = Math.max(1, Number(msg.repeatCount || msg.comboCount || 1));
             const repeatEnd = Boolean(msg.repeatEnd);
             const groupId = msg.groupId || msg.comboId || '';
             const senderId = msg.user?.userId || msg.userId || '';
             const msgId = msg.common?.msgId || msg.msgId || item.id;
 
-            const isGift = rawType.includes('gift') || rawName !== '' || msg.giftId !== undefined;
+            const isGift = rawType.includes('gift') || rawName !== '' || giftId > 0;
             if (!isGift) return;
 
             if (msgId) {
@@ -201,7 +202,7 @@
 
             let addedCount = repeatCount;
             if (groupId) {
-              const comboKey = `${senderId}_${groupId}_${rawName}`;
+              const comboKey = `${senderId}_${groupId}_${rawName}_${giftId}`;
               const prevCount = comboTracker.get(comboKey) || 0;
               if (repeatCount > prevCount) {
                 addedCount = repeatCount - prevCount;
@@ -217,22 +218,22 @@
             }
 
             const gName = rawName.toLowerCase().trim();
-            document.getElementById('giftLog').innerText = `Last Gift: "${rawName}" x${repeatCount} (+${addedCount} sends)`;
+            document.getElementById('giftLog').innerText = `Last Gift: "${rawName}" (ID:${giftId}, ${diamonds}c) x${repeatCount}`;
 
             // 1. Rosa (10 coins) -> 20 FOOD GIRL per send
-            if (gName === 'rosa' || (gName.includes('rose') && diamonds === 10)) {
+            if (gName.includes('rosa') || (gName.includes('rose') && diamonds === 10)) {
               queueFood('girl', 20 * addedCount);
             }
-            // 2. Rose (1 coin) -> 2 FOOD GIRL per send
-            else if (gName === 'rose' && (diamonds === 1 || diamonds === 0)) {
+            // 2. Rose (1 coin, ID 5655) -> 2 FOOD GIRL per send
+            else if ((gName.includes('rose') || giftId === 5655) && (diamonds === 1 || diamonds === 0)) {
               queueFood('girl', 2 * addedCount);
             }
-            // 3. TikTok (1 coin) -> 2 FOOD BOY per send
-            else if (gName === 'tiktok' && (diamonds === 1 || diamonds === 0)) {
+            // 3. TikTok (1 coin, ID 5269) -> 2 FOOD BOY per send
+            else if ((gName.includes('tiktok') || giftId === 5269) && (diamonds === 1 || diamonds === 0)) {
               queueFood('boy', 2 * addedCount);
             }
-            // 4. Friendship Necklace (10 coins) -> 20 FOOD BOY per send
-            else if ((gName.includes('friendship') || gName.includes('necklace')) && (diamonds === 10 || diamonds === 0)) {
+            // 4. Friendship Necklace / Bear / Drink (10 coins) -> 20 FOOD BOY per send
+            else if ((gName.includes('friendship') || gName.includes('necklace') || gName.includes('bear')) && (diamonds === 10 || diamonds === 0)) {
               queueFood('boy', 20 * addedCount);
             }
           });
