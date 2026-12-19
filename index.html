@@ -139,7 +139,7 @@
       <button class="c-btn" id="sfxBtn" onclick="toggleSfx()">🔊 SFX</button>
     </div>
     <div id="status">Ilagay ang API Key at TikTok @username</div>
-    <div id="giftLog">Waiting for gifts...</div>
+    <div id="giftLog">Random Auto-Apples + 4 Gifts Active!</div>
   </div>
 
   <div class="game-stage" id="gameStage">
@@ -365,7 +365,7 @@
       }, 115);
     }
 
-    // ================= TIKTOK LIVE (STRICTLY 4 GIFTS) =================
+    // ================= TIKTOK LIVE (RANDOM AUTO-SPAWN + 4 GIFTS) =================
     window.onload = () => {
       const savedKey = localStorage.getItem('eulerApiKey');
       const savedUser = localStorage.getItem('tiktokUser');
@@ -571,6 +571,17 @@
 
     let boyGame = createGame('boy', 'boyCanvas', '#1e90ff', '#7cc4ff', '#0077ff', 'rgba(30, 144, 255, 0.26)', 'boyScore');
     let girlGame = createGame('girl', 'girlCanvas', '#ff2a85', '#ff85b8', '#ff0066', 'rgba(255, 42, 133, 0.26)', 'girlScore');
+
+    // RANDOM AUTO-SPAWN PAGKAIN: Kusa lumalabas ang 1 random apple kada 2.2s kahit walang nagse-send ng gift!
+    setInterval(() => {
+      if (isRoundEnding) return;
+      if (boyGame.foods.length < 3 && persistentQueue.boy === 0) {
+        queueFood('boy', 1);
+      }
+      if (girlGame.foods.length < 3 && persistentQueue.girl === 0) {
+        queueFood('girl', 1);
+      }
+    }, 2200);
 
     function startNewRound() {
       boyGame = createGame('boy', 'boyCanvas', '#1e90ff', '#7cc4ff', '#0077ff', 'rgba(30, 144, 255, 0.26)', 'boyScore');
