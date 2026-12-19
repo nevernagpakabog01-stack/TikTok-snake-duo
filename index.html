@@ -19,7 +19,7 @@
       width: 100%;
       max-width: 420px;
       margin: 0 auto;
-      padding: 14px 16px;
+      padding: 12px 16px;
       background: #0a0a0e;
       border-bottom: 1px solid #1c1c24;
       display: flex;
@@ -27,11 +27,10 @@
       gap: 6px;
     }
     .connect-bar { display: flex; gap: 6px; width: 100%; }
-    input { flex: 1; padding: 9px 12px; border-radius: 6px; border: 1px solid #333; background: #14141c; color: #fff; font-family: sans-serif; font-size: 13px; }
-    .btn-conn { background: #00ff88; color: #000; padding: 9px 16px; border: none; border-radius: 6px; font-weight: bold; font-size: 13px; }
+    input { flex: 1; padding: 8px 10px; border-radius: 6px; border: 1px solid #333; background: #14141c; color: #fff; font-family: sans-serif; font-size: 12px; }
+    .btn-conn { background: #00ff88; color: #000; padding: 8px 14px; border: none; border-radius: 6px; font-weight: bold; font-size: 12px; }
     #status { font-size: 11px; color: #aaa; font-family: sans-serif; text-align: center; }
 
-    /* Green Connected Toast Banner */
     #connToast {
       display: none;
       position: fixed;
@@ -94,10 +93,13 @@
 
   <div class="setup-area" id="setupArea">
     <div class="connect-bar">
+      <input type="text" id="apiKeyInput" placeholder="Euler Stream API Key (euler_...)">
+    </div>
+    <div class="connect-bar">
       <input type="text" id="usernameInput" placeholder="TikTok @username (Mag-LIVE muna)">
       <button class="btn-conn" onclick="connectLive()">Connect</button>
     </div>
-    <div id="status">Mag-GO LIVE sa TikTok → Connect → Scroll pababa</div>
+    <div id="status">Kumuha ng free API Key sa eulerstream.com</div>
   </div>
 
   <div class="game-stage" id="gameStage">
@@ -120,29 +122,46 @@
   </div>
 
   <script>
+    // Auto-load saved API key at username mula sa phone browser
+    window.onload = () => {
+      const savedKey = localStorage.getItem('eulerApiKey');
+      const savedUser = localStorage.getItem('tiktokUser');
+      if (savedKey) document.getElementById('apiKeyInput').value = savedKey;
+      if (savedUser) document.getElementById('usernameInput').value = savedUser;
+    };
+
     let ws = null;
     function connectLive() {
+      const apiKey = document.getElementById('apiKeyInput').value.trim();
       const user = document.getElementById('usernameInput').value.replace('@', '').trim();
-      if (!user) return;
       const statusEl = document.getElementById('status');
+
+      if (!apiKey || !user) {
+        statusEl.style.color = '#ff4d4d';
+        statusEl.innerText = 'Ilagay pareho ang Euler API Key at TikTok @username!';
+        return;
+      }
+
+      // I-save para hindi na i-type ulit sa susunod
+      localStorage.setItem('eulerApiKey', apiKey);
+      localStorage.setItem('tiktokUser', user);
+
       statusEl.style.color = '#aaa';
       statusEl.innerText = `Connecting to @${user}...`;
       if (ws) ws.close();
 
-      const host = 'eulerstream.com';
-      ws = new WebSocket('wss://' + host + '/?uniqueId=' + encodeURIComponent(user));
+      const wsUrl = 'wss://eulerstream.com' + encodeURIComponent(user) + '&apiKey=' + encodeURIComponent(apiKey);
+      ws = new WebSocket(wsUrl);
 
       ws.onopen = () => {
         statusEl.style.color = '#00ff88';
         statusEl.innerText = `🟢 Connected: @${user}`;
 
-        // Magpapakita ng green banner nang 3 seconds
         const toast = document.getElementById('connToast');
         toast.innerText = `🟢 CONNECTED: @${user}`;
         toast.style.display = 'block';
         setTimeout(() => { toast.style.display = 'none'; }, 3000);
 
-        // Automatic scroll pababa sa laro
         setTimeout(() => {
           document.getElementById('gameStage').scrollIntoView({ behavior: 'smooth' });
         }, 400);
@@ -175,9 +194,16 @@
         } catch (e) {}
       };
 
+      ws.onclose = (e) => {
+        if (e.code !== 1000) {
+          statusEl.style.color = '#ff4d4d';
+          statusEl.innerText = '❌ Disconnected: I-check kung tama ang API Key at kung naka-LIVE ang account.';
+        }
+      };
+
       ws.onerror = () => {
         statusEl.style.color = '#ff4d4d';
-        statusEl.innerText = '❌ Error: Siguraduhing naka-LIVE ka na at public ang account.';
+        statusEl.innerText = '❌ Connection Error: I-check ang API Key at @username.';
       };
     }
 
