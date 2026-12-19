@@ -59,7 +59,7 @@
       box-shadow: 0 0 20px rgba(0, 255, 136, 0.7);
     }
 
-    /* May maluwag na black space sa taas (padding-top: 195px) para sa Floating Gift Window! */
+    /* Space sa itaas para sa Floating Gift Window + mas mahabang boxes */
     .game-stage {
       position: relative;
       min-height: 100vh;
@@ -68,8 +68,8 @@
       flex-direction: column;
       align-items: center;
       justify-content: flex-start;
-      padding-top: 195px;
-      padding-bottom: 85px;
+      padding-top: 175px;
+      padding-bottom: 50px;
       background: #000000;
     }
 
@@ -80,8 +80,9 @@
     .girl-main { color: #ff2a85; text-shadow: 0 0 24px #ff2a85; font-size: 46px; line-height: 1; margin-top: 2px; }
     .q-tag { font-family: sans-serif; font-size: 10px; color: #888; margin-top: 2px; height: 12px; }
 
+    /* Pinahabang boxes (50vh height) */
     .arenas-wrap { position: relative; display: flex; gap: 6px; width: 92%; max-width: 400px; }
-    canvas { width: 50%; height: 41vh; background: #030306; border-radius: 10px; }
+    canvas { width: 50%; height: 50vh; background: #030306; border-radius: 10px; }
     #boyCanvas { border: 2px solid #1e90ff; box-shadow: 0 0 22px rgba(30, 144, 255, 0.65), inset 0 0 16px rgba(30, 144, 255, 0.25); }
     #girlCanvas { border: 2px solid #ff2a85; box-shadow: 0 0 22px rgba(255, 42, 133, 0.65), inset 0 0 16px rgba(255, 42, 133, 0.25); }
 
@@ -137,10 +138,11 @@
       </div>
     </div>
 
+    <!-- Mas matangkad na canvas (180x390) para hindi banat ang bilog -->
     <div class="arenas-wrap">
       <div id="winOverlay"></div>
-      <canvas id="boyCanvas" width="180" height="330"></canvas>
-      <canvas id="girlCanvas" width="180" height="330"></canvas>
+      <canvas id="boyCanvas" width="180" height="390"></canvas>
+      <canvas id="girlCanvas" width="180" height="390"></canvas>
     </div>
   </div>
 
@@ -471,7 +473,7 @@
 
     const grid = 15;
     const cols = 12;
-    const rows = 22;
+    const rows = 26; // Mas mahabang arena (26 rows * 15px = 390px)
 
     function buildHorizontalLoop() {
       let path = [];
@@ -754,17 +756,39 @@
       ctx.stroke();
       ctx.restore();
 
-      // 4. Original Mukha ng Ahas (2 mata sa gitna ng ulo + pupils na sumusunod sa liko!)
+      // 4. Original Mukha ng Ahas + Forked Red Tongue!
       const neck = g.snake[1] || headCurr;
       const dirX = Math.sign(headCurr.x - neck.x);
       const dirY = Math.sign(headCurr.y - neck.y);
 
+      // Forked Red Tongue
+      const tongueWave = Math.sin(now / 160);
+      if (tongueWave > 0.35 && !isRoundEnding) {
+        const tongueLen = 4 + (tongueWave - 0.35) * 7;
+        const tx = smoothHead.x + dirX * (grid * 0.45);
+        const ty = smoothHead.y + dirY * (grid * 0.45);
+        const tipX = tx + dirX * tongueLen;
+        const tipY = ty + dirY * tongueLen;
+
+        ctx.strokeStyle = '#ff2a55';
+        ctx.lineWidth = 1.4;
+        ctx.beginPath();
+        ctx.moveTo(tx, ty);
+        ctx.lineTo(tipX, tipY);
+        ctx.lineTo(tipX + (dirY !== 0 ? -2 : dirX * 2), tipY + (dirX !== 0 ? -2 : dirY * 2));
+        ctx.moveTo(tipX, tipY);
+        ctx.lineTo(tipX + (dirY !== 0 ? 2 : dirX * 2), tipY + (dirX !== 0 ? 2 : dirY * 2));
+        ctx.stroke();
+      }
+
+      // Original Eyes sa gitna ng ulo
       ctx.fillStyle = '#ffffff';
       ctx.beginPath();
       ctx.arc(smoothHead.x - 2.6, smoothHead.y - 0.5, 2.5, 0, Math.PI * 2);
       ctx.arc(smoothHead.x + 2.6, smoothHead.y - 0.5, 2.5, 0, Math.PI * 2);
       ctx.fill();
 
+      // Original Pupils na sumusunod sa direksyon ng liko
       ctx.fillStyle = '#05050a';
       ctx.beginPath();
       ctx.arc(smoothHead.x - 2.6 + dirX * 0.9, smoothHead.y - 0.5 + dirY * 0.9, 1.2, 0, Math.PI * 2);
