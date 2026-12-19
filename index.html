@@ -29,16 +29,21 @@
     .connect-bar { display: flex; gap: 6px; width: 100%; }
     input { flex: 1; padding: 8px 10px; border-radius: 6px; border: 1px solid #333; background: #14141c; color: #fff; font-family: sans-serif; font-size: 12px; }
     .btn-conn { background: #00ff88; color: #000; padding: 8px 14px; border: none; border-radius: 6px; font-weight: bold; font-size: 12px; }
-    .audio-row { display: flex; justify-content: center; gap: 8px; margin-top: 2px; }
+    .audio-row { display: flex; justify-content: center; gap: 6px; margin-top: 2px; flex-wrap: wrap; }
     .c-btn {
       background: #1a1a24;
       color: #fff;
       border: 1px solid #333;
       border-radius: 6px;
-      padding: 5px 12px;
+      padding: 5px 10px;
       font-size: 11px;
       font-family: sans-serif;
       font-weight: bold;
+    }
+    .c-btn.voice-active {
+      background: #00ff88;
+      border-color: #00ff88;
+      color: #000;
     }
     #status, #giftLog { font-size: 11px; color: #aaa; font-family: sans-serif; text-align: center; word-break: break-word; }
 
@@ -74,7 +79,43 @@
       background: #000000;
     }
 
-    /* MISMONG IMAGE MO (image_b38882e0.jpg) SA KANANG ITAAS — HINDI NA TATAMA SA GIRL TEXT */
+    /* AI HOST AVATAR SA KALIWANG ITAAS (SUMASABAY ANG BIBIG SA AI VOICE!) */
+    .ai-avatar-box {
+      position: absolute;
+      top: 12px;
+      left: 14px;
+      width: 120px;
+      height: 158px;
+      border-radius: 14px;
+      overflow: hidden;
+      background: radial-gradient(circle at 50% 30%, #1a142e, #07070c);
+      border: 2px solid #00ff88;
+      box-shadow: 0 0 18px rgba(0, 255, 136, 0.45);
+      z-index: 25;
+      cursor: pointer;
+    }
+    #avatarCanvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+    .avatar-tag {
+      position: absolute;
+      bottom: 6px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(0, 0, 0, 0.8);
+      color: #00ff88;
+      font-family: 'Arial', sans-serif;
+      font-size: 9px;
+      font-weight: bold;
+      padding: 2px 7px;
+      border-radius: 8px;
+      white-space: nowrap;
+      pointer-events: none;
+    }
+
+    /* MISMONG IMAGE MO SA KANANG ITAAS */
     .floating-gift-card {
       position: absolute;
       top: 12px;
@@ -100,7 +141,7 @@
     .q-tag { font-family: sans-serif; font-size: 10px; color: #888; margin-top: 2px; height: 12px; }
 
     .arenas-wrap { position: relative; display: flex; gap: 6px; width: 92%; max-width: 400px; }
-    canvas { width: 50%; height: 46vh; background: #030306; border-radius: 10px; }
+    #boyCanvas, #girlCanvas { width: 50%; height: 46vh; background: #030306; border-radius: 10px; }
     #boyCanvas { border: 2px solid #1e90ff; box-shadow: 0 0 22px rgba(30, 144, 255, 0.65), inset 0 0 16px rgba(30, 144, 255, 0.25); }
     #girlCanvas { border: 2px solid #ff2a85; box-shadow: 0 0 22px rgba(255, 42, 133, 0.65), inset 0 0 16px rgba(255, 42, 133, 0.25); }
 
@@ -135,14 +176,21 @@
       <button class="btn-conn" onclick="connectLive()">Connect</button>
     </div>
     <div class="audio-row">
+      <button class="c-btn voice-active" id="aiVoiceBtn" onclick="toggleAiVoice()">🗣️ AI Voice ON</button>
       <button class="c-btn" id="cornerMusicBtn" onclick="cycleMusicMode()">🇧🇷 BR Phonk</button>
       <button class="c-btn" id="sfxBtn" onclick="toggleSfx()">🔊 SFX</button>
     </div>
     <div id="status">Ilagay ang API Key at TikTok @username</div>
-    <div id="giftLog">Waiting for gifts...</div>
+    <div id="giftLog">Likes, Chat (boy/girl) & Gifts Active!</div>
   </div>
 
   <div class="game-stage" id="gameStage">
+    <!-- AI HOST AVATAR SA KALIWANG ITAAS (SUMASABAY ANG BIBIG SA AI VOICE) -->
+    <div class="ai-avatar-box" onclick="speakTestLine()">
+      <canvas id="avatarCanvas" width="120" height="158"></canvas>
+      <div class="avatar-tag" id="avatarTag">🗣️ AI VOICE ON</div>
+    </div>
+
     <!-- MISMONG IMAGE MO SA KANANG ITAAS -->
     <div class="floating-gift-card">
       <img src="image_b38882e0.jpg" alt="Gift Guide">
@@ -169,6 +217,262 @@
   </div>
 
   <script>
+    // ================= BUILT-IN AI HOST VOICE (TEXT-TO-SPEECH) + AVATAR LIP-SYNC =================
+    let aiVoiceEnabled = true;
+    let isAiSpeaking = false;
+    let lastSpokenAt = 0;
+    let preferredVoice = null;
+    let avatarMood = 'idle';
+    let avatarMoodTimer = 0;
+
+    function loadVoices() {
+      if (!('speechSynthesis' in window)) return;
+      const voices = window.speechSynthesis.getVoices();
+      if (voices.length > 0) {
+        preferredVoice =
+          voices.find(v => /female|samantha|victoria|zira|google us english|aria|jenny/i.test(v.name) && v.lang.startsWith('en')) ||
+          voices.find(v => v.lang.startsWith('en')) ||
+          voices[0];
+      }
+    }
+
+    if ('speechSynthesis' in window) {
+      loadVoices();
+      window.speechSynthesis.onvoiceschanged = loadVoices;
+    }
+
+    function speakAiLine(text, priority = false) {
+      if (!aiVoiceEnabled || !('speechSynthesis' in window)) return;
+      const now = performance.now();
+
+      // Iwas overlap maliban kung important event (win / gift)
+      if (!priority && (isAiSpeaking || now - lastSpokenAt < 4500)) return;
+
+      if (priority) {
+        window.speechSynthesis.cancel();
+      }
+
+      const utter = new SpeechSynthesisUtterance(text);
+      if (preferredVoice) utter.voice = preferredVoice;
+      utter.rate = 1.08;
+      utter.pitch = 1.18;
+      utter.volume = 1.0;
+
+      utter.onstart = () => {
+        isAiSpeaking = true;
+        lastSpokenAt = performance.now();
+      };
+      utter.onend = () => {
+        isAiSpeaking = false;
+        lastSpokenAt = performance.now();
+      };
+      utter.onerror = () => {
+        isAiSpeaking = false;
+      };
+
+      window.speechSynthesis.speak(utter);
+    }
+
+    function toggleAiVoice() {
+      unlockAudio();
+      aiVoiceEnabled = !aiVoiceEnabled;
+      const btn = document.getElementById('aiVoiceBtn');
+      const tag = document.getElementById('avatarTag');
+      if (aiVoiceEnabled) {
+        btn.innerText = '🗣️ AI Voice ON';
+        btn.classList.add('voice-active');
+        tag.innerText = '🗣️ AI VOICE ON';
+        speakAiLine("AI Voice is now active! Let's go Team Boy versus Team Girl!", true);
+      } else {
+        if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+        isAiSpeaking = false;
+        btn.innerText = '🔇 AI Voice OFF';
+        btn.classList.remove('voice-active');
+        tag.innerText = '🔇 VOICE OFF';
+      }
+    }
+
+    function speakTestLine() {
+      unlockAudio();
+      triggerAvatarReaction('win');
+      speakAiLine("Welcome to Neon Snake Duo! Double tap the screen or send a gift for Team Boy or Team Girl!", true);
+    }
+
+    function triggerAvatarReaction(mood) {
+      avatarMood = mood;
+      avatarMoodTimer = performance.now() + 2000;
+    }
+
+    // Auto-hype commentary kada 18 seconds para laging may buhay na boses ang LIVE
+    const hypeLines = [
+      "Welcome guys! Double tap the screen to support Team Boy or Team Girl!",
+      "Who will win this round? Type boy or girl in the chat!",
+      "So close! Send a rose or TikTok to boost your team!",
+      "Keep tapping the screen! Every tap feeds your snake!"
+    ];
+    let hypeIdx = 0;
+    setInterval(() => {
+      if (aiVoiceEnabled && !isRoundEnding && !isAiSpeaking) {
+        speakAiLine(hypeLines[hypeIdx % hypeLines.length], false);
+        hypeIdx++;
+      }
+    }, 18000);
+
+    function renderAiAvatar(now) {
+      const canvas = document.getElementById('avatarCanvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      const w = canvas.width;
+      const h = canvas.height;
+
+      ctx.clearRect(0, 0, w, h);
+
+      if (avatarMood !== 'idle' && now > avatarMoodTimer) {
+        avatarMood = 'idle';
+      }
+
+      // Sumasabay ang buka ng bibig kapag nagsasalita ang AI Voice!
+      let voiceOpen = 0;
+      if (isAiSpeaking) {
+        voiceOpen = 0.25 + 0.75 * Math.abs(Math.sin(now / 85));
+      } else {
+        voiceOpen = Math.max(0, Math.sin(now / 320) * 0.12);
+      }
+
+      const bobY = Math.sin(now / 420) * 2.5;
+      const tilt = Math.sin(now / 850) * 0.04;
+      const themeColor = avatarMood === 'boy' ? '#1e90ff' : (avatarMood === 'girl' ? '#ff2a85' : '#00ff88');
+
+      const grad = ctx.createRadialGradient(w / 2, h * 0.48, 8, w / 2, h * 0.48, 68);
+      grad.addColorStop(0, avatarMood === 'boy' ? 'rgba(30,144,255,0.35)' : (avatarMood === 'girl' ? 'rgba(255,42,133,0.35)' : 'rgba(0,255,136,0.28)'));
+      grad.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, w, h);
+
+      ctx.save();
+      ctx.translate(w / 2, h * 0.52 + bobY);
+      ctx.rotate(tilt);
+
+      // Shoulders / Hoodie
+      ctx.fillStyle = '#141622';
+      ctx.strokeStyle = themeColor;
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(-42, 68);
+      ctx.quadraticCurveTo(-36, 30, 0, 28);
+      ctx.quadraticCurveTo(36, 30, 42, 68);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      // Back Hair
+      ctx.fillStyle = '#1a122b';
+      ctx.beginPath();
+      ctx.arc(0, -10, 34, Math.PI, 0);
+      ctx.lineTo(35, 34);
+      ctx.lineTo(-35, 34);
+      ctx.closePath();
+      ctx.fill();
+
+      // Face Base
+      ctx.fillStyle = '#ffe2d1';
+      ctx.beginPath();
+      ctx.arc(0, -6, 25, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Cute Blush
+      ctx.fillStyle = 'rgba(255, 90, 140, 0.38)';
+      ctx.beginPath();
+      ctx.ellipse(-13, 2, 5, 2.8, 0, 0, Math.PI * 2);
+      ctx.ellipse(13, 2, 5, 2.8, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Eyes
+      const blinkCycle = now % 3600;
+      const isBlinking = blinkCycle > 3440;
+
+      if (avatarMood === 'win') {
+        ctx.strokeStyle = '#1c162b';
+        ctx.lineWidth = 2.6;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(-15, -5); ctx.lineTo(-10, -10); ctx.lineTo(-5, -5);
+        ctx.moveTo(5, -5); ctx.lineTo(10, -10); ctx.lineTo(15, -5);
+        ctx.stroke();
+      } else if (isBlinking) {
+        ctx.strokeStyle = '#1c162b';
+        ctx.lineWidth = 2.4;
+        ctx.beginPath();
+        ctx.moveTo(-15, -6); ctx.lineTo(-5, -6);
+        ctx.moveTo(5, -6); ctx.lineTo(15, -6);
+        ctx.stroke();
+      } else {
+        ctx.fillStyle = '#141024';
+        ctx.beginPath();
+        ctx.ellipse(-10, -6, 4.4, 5.4, 0, 0, Math.PI * 2);
+        ctx.ellipse(10, -6, 4.4, 5.4, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = themeColor;
+        ctx.beginPath();
+        ctx.arc(-10, -4.5, 2.3, 0, Math.PI * 2);
+        ctx.arc(10, -4.5, 2.3, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath();
+        ctx.arc(-11.4, -8, 1.5, 0, Math.PI * 2);
+        ctx.arc(8.6, -8, 1.5, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // Reactive Mouth (Lip-sync sa AI Voice!)
+      const mouthH = 2 + voiceOpen * 8.5;
+      if (isAiSpeaking || avatarMood !== 'idle') {
+        ctx.fillStyle = '#d9416c';
+        ctx.beginPath();
+        ctx.ellipse(0, 8, 5.5, mouthH, 0, 0, Math.PI * 2);
+        ctx.fill();
+      } else {
+        ctx.strokeStyle = '#b54463';
+        ctx.lineWidth = 2;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.arc(0, 6, 4.5, 0.15 * Math.PI, 0.85 * Math.PI);
+        ctx.stroke();
+      }
+
+      // Front Bangs
+      ctx.fillStyle = '#251a3d';
+      ctx.beginPath();
+      ctx.arc(0, -12, 26, Math.PI, 0);
+      ctx.lineTo(24, -4);
+      ctx.lineTo(10, -15);
+      ctx.lineTo(0, -4);
+      ctx.lineTo(-10, -15);
+      ctx.lineTo(-24, -4);
+      ctx.closePath();
+      ctx.fill();
+
+      // Neon Gaming Headphones
+      ctx.strokeStyle = themeColor;
+      ctx.lineWidth = 3.5;
+      ctx.beginPath();
+      ctx.arc(0, -10, 29, Math.PI * 1.05, Math.PI * 1.95);
+      ctx.stroke();
+
+      ctx.fillStyle = '#12141f';
+      ctx.strokeStyle = themeColor;
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.roundRect(-33, -15, 7, 16, 3);
+      ctx.roundRect(26, -15, 7, 16, 3);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.restore();
+    }
+
     // ================= DIRECT WEB AUDIO ENGINE =================
     let audioCtx = null;
     let musicMode = 'phonk';
@@ -299,7 +603,7 @@
             osc.frequency.setValueAtTime(150, now);
             osc.frequency.exponentialRampToValueAtTime(42, now + 0.16);
 
-            gain.gain.setValueAtTime(0.45, now);
+            gain.gain.setValueAtTime(0.28, now);
             gain.gain.exponentialRampToValueAtTime(0.001, now + 0.19);
 
             osc.connect(gain);
@@ -314,7 +618,7 @@
             snare.type = 'square';
             snare.frequency.setValueAtTime(250, now);
             snare.frequency.exponentialRampToValueAtTime(90, now + 0.08);
-            sGain.gain.setValueAtTime(0.18, now);
+            sGain.gain.setValueAtTime(0.12, now);
             sGain.gain.exponentialRampToValueAtTime(0.001, now + 0.09);
             snare.connect(sGain);
             sGain.connect(audioCtx.destination);
@@ -333,7 +637,7 @@
             cow1.frequency.setValueAtTime(note, now);
             cow2.frequency.setValueAtTime(note * 1.48, now);
 
-            cGain.gain.setValueAtTime(0.11, now);
+            cGain.gain.setValueAtTime(0.07, now);
             cGain.gain.exponentialRampToValueAtTime(0.001, now + 0.13);
 
             cow1.connect(cGain);
@@ -352,7 +656,7 @@
             pad.type = 'sine';
             pad.frequency.setValueAtTime(note, now);
             pGain.gain.setValueAtTime(0.001, now);
-            pGain.gain.linearRampToValueAtTime(0.12, now + 0.08);
+            pGain.gain.linearRampToValueAtTime(0.09, now + 0.08);
             pGain.gain.exponentialRampToValueAtTime(0.001, now + 0.35);
             pad.connect(pGain);
             pGain.connect(audioCtx.destination);
@@ -365,7 +669,7 @@
       }, 115);
     }
 
-    // ================= TIKTOK LIVE & STRICT 4-GIFT ENGINE =================
+    // ================= TIKTOK LIVE (GIFTS + FREE LIKES + CHAT COMMANDS) =================
     window.onload = () => {
       const savedKey = localStorage.getItem('eulerApiKey');
       const savedUser = localStorage.getItem('tiktokUser');
@@ -376,6 +680,7 @@
     let ws = null;
     const seenMsgIds = new Set();
     const comboTracker = new Map();
+    let likeBucket = 0;
 
     function connectLive() {
       unlockAudio();
@@ -408,6 +713,8 @@
         toast.style.display = 'block';
         setTimeout(() => { toast.style.display = 'none'; }, 3000);
 
+        speakAiLine("Connected! Let's go Team Boy versus Team Girl!", true);
+
         setTimeout(() => {
           document.getElementById('gameStage').scrollIntoView({ behavior: 'smooth' });
         }, 400);
@@ -422,6 +729,34 @@
             const msg = item.data || item;
             const rawType = (item.type || item.rawType || msg.type || '').toLowerCase();
 
+            // 1. FREE LIKES (Every 15 taps = +1 food alternating Boy/Girl)
+            if (rawType.includes('like') || msg.likeCount) {
+              const likes = Number(msg.likeCount || 1);
+              likeBucket += likes;
+              if (likeBucket >= 15) {
+                const earned = Math.floor(likeBucket / 15);
+                likeBucket = likeBucket % 15;
+                const target = Math.random() < 0.5 ? 'boy' : 'girl';
+                queueFood(target, earned);
+                triggerAvatarReaction(target);
+              }
+              return;
+            }
+
+            // 2. FREE CHAT COMMANDS ("boy" / "girl" comment = +1 food!)
+            if (rawType.includes('chat') || msg.comment) {
+              const comment = String(msg.comment || '').toLowerCase().trim();
+              if (comment === 'boy' || comment.includes('team boy')) {
+                queueFood('boy', 1);
+                triggerAvatarReaction('boy');
+              } else if (comment === 'girl' || comment.includes('team girl')) {
+                queueFood('girl', 1);
+                triggerAvatarReaction('girl');
+              }
+              return;
+            }
+
+            // 3. STRICTLY YUNG APAT (4) NA GIFTS:
             const details = msg.giftDetails || msg.extendedGiftInfo || {};
             const rawName = details.giftName || msg.giftName || details.name || '';
             const diamonds = Number(details.diamondCount || msg.diamondCount || 0);
@@ -430,6 +765,7 @@
             const repeatEnd = Boolean(msg.repeatEnd);
             const groupId = String(msg.groupId || msg.comboId || '');
             const senderId = String(msg.user?.userId || msg.userId || msg.user?.uniqueId || '');
+            const senderName = msg.user?.nickname || msg.user?.uniqueId || 'friend';
             const msgId = String(msg.common?.msgId || msg.msgId || item.id || '');
 
             const isGift = rawType.includes('gift') || rawName !== '' || giftId > 0;
@@ -461,20 +797,27 @@
               if (comboTracker.size > 500) comboTracker.clear();
             }
 
-            document.getElementById('giftLog').innerText = `Last Gift: "${rawName}" (ID:${giftId}, ${diamonds}c) x${repeatCount}`;
+            document.getElementById('giftLog').innerText = `Last Gift: "${rawName}" x${repeatCount}`;
 
-            // STRICTLY YUNG APAT (4) NA GIFTS LANG:
             if (gName === 'rosa' || gName.includes('rosa') || (gName === 'rose' && diamonds === 10)) {
               queueFood('girl', 20 * addedCount);
+              triggerAvatarReaction('girl');
+              speakAiLine(`Thank you ${senderName} for the Rosa! Go Team Girl!`, false);
             }
             else if ((gName === 'rose' || giftId === 5655) && (diamonds === 1 || diamonds === 0)) {
               queueFood('girl', 2 * addedCount);
+              triggerAvatarReaction('girl');
+              speakAiLine(`Thank you ${senderName} for the rose! Let's go Girl!`, false);
             }
             else if ((gName === 'tiktok' || giftId === 5269) && (diamonds === 1 || diamonds === 0)) {
               queueFood('boy', 2 * addedCount);
+              triggerAvatarReaction('boy');
+              speakAiLine(`Thank you ${senderName} for the TikTok! Let's go Boy!`, false);
             }
             else if ((gName.includes('friendship') || gName.includes('necklace')) && (diamonds === 10 || diamonds === 0)) {
               queueFood('boy', 20 * addedCount);
+              triggerAvatarReaction('boy');
+              speakAiLine(`Thank you ${senderName} for the Friendship Necklace! Go Team Boy!`, false);
             }
           });
         } catch (e) {}
@@ -587,6 +930,7 @@
     function triggerAutoWin(winnerTeam) {
       if (isRoundEnding) return;
       isRoundEnding = true;
+      triggerAvatarReaction('win');
       playWinSound();
 
       if (boyGame.foods.length > 0) {
@@ -605,11 +949,13 @@
         document.getElementById('boyWins').innerText = boyWins;
         overlay.innerHTML = '<span style="color:#1e90ff;">BOY WINS! 🎉</span>';
         overlay.style.borderColor = '#1e90ff';
+        speakAiLine("Congratulations! Team Boy wins the round!", true);
       } else {
         girlWins++;
         document.getElementById('girlWins').innerText = girlWins;
         overlay.innerHTML = '<span style="color:#ff2a85;">GIRL WINS! 🎉</span>';
         overlay.style.borderColor = '#ff2a85';
+        speakAiLine("Congratulations! Team Girl wins the round!", true);
       }
       overlay.style.display = 'block';
 
@@ -882,6 +1228,7 @@
       const alpha = Math.min(1, (now - lastStepTime) / stepDuration);
       renderGame(boyGame, alpha);
       renderGame(girlGame, alpha);
+      renderAiAvatar(now);
       requestAnimationFrame(gameLoop);
     }
 
