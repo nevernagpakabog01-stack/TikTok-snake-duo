@@ -29,7 +29,6 @@
     .connect-bar { display: flex; gap: 6px; width: 100%; }
     input { flex: 1; padding: 8px 10px; border-radius: 6px; border: 1px solid #333; background: #14141c; color: #fff; font-family: sans-serif; font-size: 12px; }
     .btn-conn { background: #00ff88; color: #000; padding: 8px 14px; border: none; border-radius: 6px; font-weight: bold; font-size: 12px; }
-    .btn-audio { background: #262632; color: #fff; padding: 8px 10px; border: 1px solid #444; border-radius: 6px; font-weight: bold; font-size: 11px; font-family: sans-serif; }
     #status, #giftLog { font-size: 11px; color: #aaa; font-family: sans-serif; text-align: center; word-break: break-word; }
 
     #connToast {
@@ -49,7 +48,7 @@
       box-shadow: 0 0 20px rgba(0, 255, 136, 0.7);
     }
 
-    /* ITINAAS ANG GAME STAGE PARA HINDI MAPUTOL NG LIVE CHAT SA IBABA */
+    /* Nakataas na Game Stage para hindi maputol ng LIVE chat */
     .game-stage {
       position: relative;
       min-height: 100vh;
@@ -58,27 +57,9 @@
       flex-direction: column;
       align-items: center;
       justify-content: flex-start;
-      padding-top: 68px;
-      padding-bottom: 110px;
+      padding-top: 56px;
+      padding-bottom: 90px;
       background: #000000;
-    }
-
-    .corner-controls {
-      position: absolute;
-      top: 10px;
-      left: 10px;
-      display: flex;
-      gap: 5px;
-      z-index: 30;
-    }
-    .c-btn {
-      background: rgba(255, 255, 255, 0.12);
-      color: rgba(255, 255, 255, 0.85);
-      border: 1px solid rgba(255, 255, 255, 0.22);
-      border-radius: 6px;
-      padding: 5px 9px;
-      font-size: 11px;
-      font-family: sans-serif;
     }
 
     .header { display: flex; width: 92%; max-width: 400px; justify-content: space-around; margin-bottom: 8px; text-align: center; }
@@ -90,8 +71,29 @@
 
     .arenas-wrap { position: relative; display: flex; gap: 6px; width: 92%; max-width: 400px; }
     canvas { width: 50%; height: 48vh; background: #030306; border-radius: 10px; }
-    #boyCanvas { border: 2px solid #1e90ff; box-shadow: 0 0 20px rgba(30, 144, 255, 0.6), inset 0 0 14px rgba(30, 144, 255, 0.2); }
-    #girlCanvas { border: 2px solid #ff2a85; box-shadow: 0 0 20px rgba(255, 42, 133, 0.6), inset 0 0 14px rgba(255, 42, 133, 0.2); }
+    #boyCanvas { border: 2px solid #1e90ff; box-shadow: 0 0 22px rgba(30, 144, 255, 0.65), inset 0 0 16px rgba(30, 144, 255, 0.25); }
+    #girlCanvas { border: 2px solid #ff2a85; box-shadow: 0 0 22px rgba(255, 42, 133, 0.65), inset 0 0 16px rgba(255, 42, 133, 0.25); }
+
+    /* Inilipat ang Phonk & SFX controls sa ilalim ng boxes */
+    .bottom-controls {
+      width: 92%;
+      max-width: 400px;
+      display: flex;
+      justify-content: center;
+      gap: 8px;
+      margin-top: 10px;
+      z-index: 30;
+    }
+    .c-btn {
+      background: rgba(255, 255, 255, 0.08);
+      color: rgba(255, 255, 255, 0.78);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      border-radius: 8px;
+      padding: 6px 12px;
+      font-size: 11px;
+      font-family: sans-serif;
+      font-weight: bold;
+    }
 
     #winOverlay {
       display: none;
@@ -118,22 +120,16 @@
   <div class="setup-area" id="setupArea">
     <div class="connect-bar">
       <input type="text" id="apiKeyInput" placeholder="Euler Stream API Key (euler_...)">
-      <button class="btn-audio" id="topMusicBtn" onclick="cycleMusicMode()">🇧🇷 BR Phonk</button>
     </div>
     <div class="connect-bar">
       <input type="text" id="usernameInput" placeholder="TikTok @username (Mag-LIVE muna)">
       <button class="btn-conn" onclick="connectLive()">Connect</button>
     </div>
-    <div id="status">I-tap ang "🇧🇷 BR Phonk" o "Connect" para mag-start ang tugtog</div>
+    <div id="status">Ilagay ang API Key at TikTok @username</div>
     <div id="giftLog">Waiting for gifts...</div>
   </div>
 
   <div class="game-stage" id="gameStage">
-    <div class="corner-controls">
-      <button class="c-btn" id="cornerMusicBtn" onclick="cycleMusicMode()">🇧🇷 BR Phonk</button>
-      <button class="c-btn" id="sfxBtn" onclick="toggleSfx()">🔊 SFX</button>
-    </div>
-
     <div class="header">
       <div>
         <div class="boy-sub">BOY: <span id="boyWins">0</span></div>
@@ -152,12 +148,18 @@
       <canvas id="boyCanvas" width="180" height="330"></canvas>
       <canvas id="girlCanvas" width="180" height="330"></canvas>
     </div>
+
+    <!-- Bagong pwesto ng Phonk & SFX buttons sa ilalim ng boxes -->
+    <div class="bottom-controls">
+      <button class="c-btn" id="cornerMusicBtn" onclick="cycleMusicMode()">🇧🇷 BR Phonk</button>
+      <button class="c-btn" id="sfxBtn" onclick="toggleSfx()">🔊 SFX</button>
+    </div>
   </div>
 
   <script>
-    // ================= DIRECT WEB AUDIO ENGINE (NO BLOCKS, INSTANT PLAY) =================
+    // ================= DIRECT WEB AUDIO ENGINE (BR PHONK + CRISP EAT SFX) =================
     let audioCtx = null;
-    let musicMode = 'phonk'; // 'phonk' | 'calm' | 'off'
+    let musicMode = 'phonk';
     let sfxEnabled = true;
     let bgmStarted = false;
     let step = 0;
@@ -193,7 +195,6 @@
       else musicMode = 'phonk';
 
       const label = musicMode === 'phonk' ? '🇧🇷 BR Phonk' : (musicMode === 'calm' ? '🎵 Calm' : '🔇 Music Off');
-      document.getElementById('topMusicBtn').innerText = label;
       document.getElementById('cornerMusicBtn').innerText = label;
     }
 
@@ -336,7 +337,7 @@
       }, 115);
     }
 
-    // ================= TIKTOK LIVE & GAME LOGIC =================
+    // ================= TIKTOK LIVE & SMOOTH 60FPS GAME ENGINE =================
     window.onload = () => {
       const savedKey = localStorage.getItem('eulerApiKey');
       const savedUser = localStorage.getItem('tiktokUser');
@@ -510,7 +511,9 @@
         teamKey: teamKey,
         pathIndex: 14,
         snake: initialSnake,
+        prevSnake: initialSnake.map(p => ({...p})), // Para sa smooth 60fps interpolation!
         growPending: 0,
+        wasGrowing: false,
         foods: [],
         score: 0,
         color: color,
@@ -522,12 +525,12 @@
       };
     }
 
-    let boyGame = createGame('boy', 'boyCanvas', '#1e90ff', '#7cc4ff', '#0077ff', 'boyScore');
-    let girlGame = createGame('girl', 'girlCanvas', '#ff2a85', '#ff85b8', '#ff0066', 'girlScore');
+    let boyGame = createGame('boy', 'boyCanvas', '#1e90ff', '#a6d8ff', '#0088ff', 'boyScore');
+    let girlGame = createGame('girl', 'girlCanvas', '#ff2a85', '#ffb3d6', '#ff0066', 'girlScore');
 
     function startNewRound() {
-      boyGame = createGame('boy', 'boyCanvas', '#1e90ff', '#7cc4ff', '#0077ff', 'boyScore');
-      girlGame = createGame('girl', 'girlCanvas', '#ff2a85', '#ff85b8', '#ff0066', 'girlScore');
+      boyGame = createGame('boy', 'boyCanvas', '#1e90ff', '#a6d8ff', '#0088ff', 'boyScore');
+      girlGame = createGame('girl', 'girlCanvas', '#ff2a85', '#ffb3d6', '#ff0066', 'girlScore');
       boyGame.scoreEl.innerText = '0';
       girlGame.scoreEl.innerText = '0';
       document.getElementById('winOverlay').style.display = 'none';
@@ -602,41 +605,56 @@
       updateQueueBadges();
     }
 
-    function updateGame(g, teamName) {
-      if (!isRoundEnding) {
-        g.pathIndex = (g.pathIndex + 1) % loopPath.length;
-        const newHead = loopPath[g.pathIndex];
-        g.snake.unshift(newHead);
+    // Logic step (bawat tile hakbang)
+    function stepGameLogic(g, teamName) {
+      if (isRoundEnding) return;
 
-        let ateIndex = g.foods.findIndex(f => f.x === newHead.x && f.y === newHead.y);
-        if (ateIndex !== -1) {
-          g.foods.splice(ateIndex, 1);
-          g.score++;
-          g.growPending += 2;
-          g.scoreEl.innerText = g.score;
-          playEatSound(teamName);
-        }
+      g.prevSnake = g.snake.map(p => ({...p}));
+      g.pathIndex = (g.pathIndex + 1) % loopPath.length;
+      const newHead = loopPath[g.pathIndex];
+      g.snake.unshift(newHead);
 
-        if (g.growPending > 0) {
-          g.growPending--;
-        } else {
-          g.snake.pop();
-        }
-
-        if (persistentQueue[g.teamKey] > 0) {
-          flushFoodQueue(g);
-        }
-
-        if (g.snake.length >= loopPath.length - 1) {
-          triggerAutoWin(teamName);
-        }
+      let ateIndex = g.foods.findIndex(f => f.x === newHead.x && f.y === newHead.y);
+      if (ateIndex !== -1) {
+        g.foods.splice(ateIndex, 1);
+        g.score++;
+        g.growPending += 2;
+        g.scoreEl.innerText = g.score;
+        playEatSound(teamName);
       }
 
-      const head = g.snake[0];
+      if (g.growPending > 0) {
+        g.growPending--;
+        g.wasGrowing = true;
+      } else {
+        g.snake.pop();
+        g.wasGrowing = false;
+      }
+
+      if (persistentQueue[g.teamKey] > 0) {
+        flushFoodQueue(g);
+      }
+
+      if (g.snake.length >= loopPath.length - 1) {
+        triggerAutoWin(teamName);
+      }
+    }
+
+    // Smooth 60fps Renderer (dumudulas ang ulo at buntot nang tuloy-tuloy!)
+    function renderGame(g, alpha) {
       const ctx = g.ctx;
       ctx.fillStyle = '#030306';
       ctx.fillRect(0, 0, g.canvas.width, g.canvas.height);
 
+      // Subtle Cyberpunk Grid Dots sa background
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.035)';
+      for (let x = 0; x < cols; x++) {
+        for (let y = 0; y < rows; y++) {
+          ctx.fillRect(x * grid + grid / 2 - 0.5, y * grid + grid / 2 - 0.5, 1, 1);
+        }
+      }
+
+      // 1. Breathing & Glowing Neon Food Orbs
       const pulse = (Math.sin(Date.now() / 220) + 1) / 2;
       const baseRadius = grid / 3.3;
       const breathRadius = baseRadius + pulse * 1.8;
@@ -673,53 +691,151 @@
         ctx.fill();
       });
 
+      // 2. Smooth Interpolated Points ng Katawan ng Ahas
+      const t = isRoundEnding ? 1 : alpha;
+      const headCurr = g.snake[0];
+      const headPrev = g.prevSnake[0] || headCurr;
+      const smoothHead = {
+        x: (headPrev.x + (headCurr.x - headPrev.x) * t) * grid + grid / 2,
+        y: (headPrev.y + (headCurr.y - headPrev.y) * t) * grid + grid / 2
+      };
+
+      let pts = [smoothHead];
+      for (let i = 1; i < g.snake.length - 1; i++) {
+        pts.push({
+          x: g.snake[i].x * grid + grid / 2,
+          y: g.snake[i].y * grid + grid / 2
+        });
+      }
+
+      if (g.snake.length > 1) {
+        const tailCurr = g.snake[g.snake.length - 1];
+        const tailPrev = g.prevSnake[g.prevSnake.length - 1] || tailCurr;
+        const tailT = g.wasGrowing ? 1 : t; // Naka-stay ang buntot pag humahaba!
+        pts.push({
+          x: (tailPrev.x + (tailCurr.x - tailPrev.x) * tailT) * grid + grid / 2,
+          y: (tailPrev.y + (tailCurr.y - tailPrev.y) * tailT) * grid + grid / 2
+        });
+      }
+
+      // 3. Draw 3D Tapered Neon Cyberpunk Snake Body
       ctx.save();
       ctx.lineCap = 'round';
       ctx.lineJoin = 'round';
 
-      ctx.lineWidth = grid - 1.5;
+      // Outer Neon Glow Aura
+      ctx.lineWidth = grid - 1;
       ctx.strokeStyle = g.color;
-      ctx.shadowBlur = 16;
+      ctx.shadowBlur = 18;
       ctx.shadowColor = g.glowColor;
       ctx.beginPath();
-      for (let i = 0; i < g.snake.length; i++) {
-        const part = g.snake[i];
-        const cx = part.x * grid + grid / 2;
-        const cy = part.y * grid + grid / 2;
-        if (i === 0) ctx.moveTo(cx, cy);
-        else ctx.lineTo(cx, cy);
+      for (let i = 0; i < pts.length; i++) {
+        if (i === 0) ctx.moveTo(pts[i].x, pts[i].y);
+        else ctx.lineTo(pts[i].x, pts[i].y);
       }
       ctx.stroke();
 
+      // Inner Neon Core + Tapered Scales (Mas mataba sa ulo, numinipis sa buntot!)
       ctx.shadowBlur = 0;
-      ctx.lineWidth = grid - 8;
-      ctx.strokeStyle = g.coreColor;
-      ctx.stroke();
+      for (let i = pts.length - 1; i >= 0; i--) {
+        const ratio = 1 - (i / Math.max(1, pts.length));
+        const rOuter = (grid * 0.28) + ratio * (grid * 0.22);
+        const rInner = rOuter * 0.55;
+
+        ctx.fillStyle = g.color;
+        ctx.beginPath();
+        ctx.arc(pts[i].x, pts[i].y, rOuter, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = g.coreColor;
+        ctx.beginPath();
+        ctx.arc(pts[i].x, pts[i].y, rInner, 0, Math.PI * 2);
+        ctx.fill();
+      }
       ctx.restore();
 
-      const hCx = head.x * grid + grid / 2;
-      const hCy = head.y * grid + grid / 2;
-      const neck = g.snake[1] || head;
-      const dirX = Math.sign(head.x - neck.x);
-      const dirY = Math.sign(head.y - neck.y);
+      // 4. Cool Snake Head (Glowing Eyes + Animated Forked Tongue!)
+      const neck = g.snake[1] || headCurr;
+      const dirX = Math.sign(headCurr.x - neck.x);
+      const dirY = Math.sign(headCurr.y - neck.y);
+
+      // Animated Forked Red Tongue (lumalabas paminsan-minsan!)
+      const tongueWave = Math.sin(Date.now() / 160);
+      if (tongueWave > 0.35 && !isRoundEnding) {
+        const tongueLen = 4 + (tongueWave - 0.35) * 7;
+        const tx = smoothHead.x + dirX * (grid * 0.45);
+        const ty = smoothHead.y + dirY * (grid * 0.45);
+        const tipX = tx + dirX * tongueLen;
+        const tipY = ty + dirY * tongueLen;
+
+        ctx.strokeStyle = '#ff2a55';
+        ctx.lineWidth = 1.4;
+        ctx.beginPath();
+        ctx.moveTo(tx, ty);
+        ctx.lineTo(tipX, tipY);
+        // Forked tips
+        ctx.lineTo(tipX + (dirY !== 0 ? -2 : dirX * 2), tipY + (dirX !== 0 ? -2 : dirY * 2));
+        ctx.moveTo(tipX, tipY);
+        ctx.lineTo(tipX + (dirY !== 0 ? 2 : dirX * 2), tipY + (dirX !== 0 ? 2 : dirY * 2));
+        ctx.stroke();
+      }
+
+      // Glowing Head Crown
+      ctx.save();
+      ctx.shadowBlur = 12;
+      ctx.shadowColor = '#ffffff';
+      ctx.fillStyle = g.color;
+      ctx.beginPath();
+      ctx.arc(smoothHead.x, smoothHead.y, grid * 0.52, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+
+      // Expressive Eyes
+      const eyeOffsetX = dirY !== 0 ? 3.1 : dirX * 1.5;
+      const eyeOffsetY = dirX !== 0 ? 3.1 : dirY * 1.5;
 
       ctx.fillStyle = '#ffffff';
       ctx.beginPath();
-      ctx.arc(hCx - 2.6, hCy - 0.5, 2.5, 0, Math.PI * 2);
-      ctx.arc(hCx + 2.6, hCy - 0.5, 2.5, 0, Math.PI * 2);
+      if (dirX !== 0) {
+        ctx.arc(smoothHead.x + eyeOffsetX, smoothHead.y - 2.8, 2.5, 0, Math.PI * 2);
+        ctx.arc(smoothHead.x + eyeOffsetX, smoothHead.y + 2.8, 2.5, 0, Math.PI * 2);
+      } else {
+        ctx.arc(smoothHead.x - 2.8, smoothHead.y + eyeOffsetY, 2.5, 0, Math.PI * 2);
+        ctx.arc(smoothHead.x + 2.8, smoothHead.y + eyeOffsetY, 2.5, 0, Math.PI * 2);
+      }
       ctx.fill();
 
+      // Sharp Pupils looking ahead
       ctx.fillStyle = '#05050a';
       ctx.beginPath();
-      ctx.arc(hCx - 2.6 + dirX * 0.9, hCy - 0.5 + dirY * 0.9, 1.2, 0, Math.PI * 2);
-      ctx.arc(hCx + 2.6 + dirX * 0.9, hCy - 0.5 + dirY * 0.9, 1.2, 0, Math.PI * 2);
+      if (dirX !== 0) {
+        ctx.arc(smoothHead.x + eyeOffsetX + dirX * 0.9, smoothHead.y - 2.8, 1.25, 0, Math.PI * 2);
+        ctx.arc(smoothHead.x + eyeOffsetX + dirX * 0.9, smoothHead.y + 2.8, 1.25, 0, Math.PI * 2);
+      } else {
+        ctx.arc(smoothHead.x - 2.8, smoothHead.y + eyeOffsetY + dirY * 0.9, 1.25, 0, Math.PI * 2);
+        ctx.arc(smoothHead.x + 2.8, smoothHead.y + eyeOffsetY + dirY * 0.9, 1.25, 0, Math.PI * 2);
+      }
       ctx.fill();
     }
 
-    setInterval(() => {
-      updateGame(boyGame, 'boy');
-      updateGame(girlGame, 'girl');
-    }, 50);
+    // 60FPS Game Loop (Smooth movement + Exact step timing)
+    const stepDuration = 52; // Bilis ng ahas (ms per tile)
+    let lastStepTime = performance.now();
+
+    function gameLoop(now) {
+      const elapsed = now - lastStepTime;
+      if (elapsed >= stepDuration) {
+        stepGameLogic(boyGame, 'boy');
+        stepGameLogic(girlGame, 'girl');
+        lastStepTime = now - (elapsed % stepDuration);
+      }
+      const alpha = Math.min(1, (now - lastStepTime) / stepDuration);
+      renderGame(boyGame, alpha);
+      renderGame(girlGame, alpha);
+      requestAnimationFrame(gameLoop);
+    }
+
+    requestAnimationFrame(gameLoop);
   </script>
 </body>
 </html>
