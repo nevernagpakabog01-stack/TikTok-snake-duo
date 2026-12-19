@@ -74,7 +74,6 @@
       background: #000000;
     }
 
-    /* GIFT IMAGE MO SA KANANG ITAAS */
     .floating-gift-card {
       position: absolute;
       top: 12px;
@@ -139,11 +138,10 @@
       <button class="c-btn" id="sfxBtn" onclick="toggleSfx()">🔊 SFX</button>
     </div>
     <div id="status">Ilagay ang API Key at TikTok @username</div>
-    <div id="giftLog">Random Auto-Apples + 4 Gifts Active!</div>
+    <div id="giftLog">Slow Auto-Spawn + 4 Gifts Active!</div>
   </div>
 
   <div class="game-stage" id="gameStage">
-    <!-- GIFT IMAGE MO SA KANANG ITAAS -->
     <div class="floating-gift-card">
       <img src="image_b38882e0.jpg" alt="Gift Guide">
     </div>
@@ -365,7 +363,7 @@
       }, 115);
     }
 
-    // ================= TIKTOK LIVE (RANDOM AUTO-SPAWN + 4 GIFTS) =================
+    // ================= TIKTOK LIVE (SLOW AUTO-SPAWN + 4 GIFTS) =================
     window.onload = () => {
       const savedKey = localStorage.getItem('eulerApiKey');
       const savedUser = localStorage.getItem('tiktokUser');
@@ -572,16 +570,16 @@
     let boyGame = createGame('boy', 'boyCanvas', '#1e90ff', '#7cc4ff', '#0077ff', 'rgba(30, 144, 255, 0.26)', 'boyScore');
     let girlGame = createGame('girl', 'girlCanvas', '#ff2a85', '#ff85b8', '#ff0066', 'rgba(255, 42, 133, 0.26)', 'girlScore');
 
-    // RANDOM AUTO-SPAWN PAGKAIN: Kusa lumalabas ang 1 random apple kada 2.2s kahit walang nagse-send ng gift!
+    // SLOW AUTO-SPAWN: 1 random apple every 8 seconds (max 1 free apple at a time per arena)
     setInterval(() => {
       if (isRoundEnding) return;
-      if (boyGame.foods.length < 3 && persistentQueue.boy === 0) {
+      if (boyGame.foods.length < 1 && persistentQueue.boy === 0) {
         queueFood('boy', 1);
       }
-      if (girlGame.foods.length < 3 && persistentQueue.girl === 0) {
+      if (girlGame.foods.length < 1 && persistentQueue.girl === 0) {
         queueFood('girl', 1);
       }
-    }, 2200);
+    }, 8000);
 
     function startNewRound() {
       boyGame = createGame('boy', 'boyCanvas', '#1e90ff', '#7cc4ff', '#0077ff', 'rgba(30, 144, 255, 0.26)', 'boyScore');
