@@ -61,7 +61,6 @@
       background: #000000;
     }
 
-    /* Discrete Music & SFX Controls sa sulok */
     .corner-controls {
       position: absolute;
       top: 10px;
@@ -112,24 +111,12 @@
 </head>
 <body>
 
-  <!-- Totoong MP3 Loop Players (Phonk at Calm) -->
-  <audio id="phonkAudio" loop preload="auto" crossorigin="anonymous">
-    <source src="./phonk.mp3" type="audio/mpeg">
-    <source src="https://pixabay.com" type="audio/mpeg">
-    <source src="https://pixabay.com" type="audio/mpeg">
-  </audio>
-
-  <audio id="calmAudio" loop preload="auto" crossorigin="anonymous">
-    <source src="./calm.mp3" type="audio/mpeg">
-    <source src="https://pixabay.com" type="audio/mpeg">
-  </audio>
-
   <div id="connToast">🟢 CONNECTED TO TIKTOK LIVE!</div>
 
   <div class="setup-area" id="setupArea">
     <div class="connect-bar">
       <input type="text" id="apiKeyInput" placeholder="Euler Stream API Key (euler_...)">
-      <button class="btn-audio" id="topMusicBtn" onclick="cycleMusicMode()">🎵 Phonk</button>
+      <button class="btn-audio" id="topMusicBtn" onclick="cycleMusicMode()">🇧🇷 BR Phonk</button>
     </div>
     <div class="connect-bar">
       <input type="text" id="usernameInput" placeholder="TikTok @username (Mag-LIVE muna)">
@@ -141,7 +128,7 @@
 
   <div class="game-stage" id="gameStage">
     <div class="corner-controls">
-      <button class="c-btn" id="cornerMusicBtn" onclick="cycleMusicMode()">🎵 Phonk</button>
+      <button class="c-btn" id="cornerMusicBtn" onclick="cycleMusicMode()">🇧🇷 BR Phonk</button>
       <button class="c-btn" id="sfxBtn" onclick="toggleSfx()">🔊 SFX</button>
     </div>
 
@@ -166,18 +153,25 @@
   </div>
 
   <script>
-    // ================= REAL MP3 BGM LOOP + CRISP EAT SOUND EFFECTS =================
+    // ================= BRAZILIAN PHONK SYNTHESIZER + CRISP EAT SFX =================
     let audioCtx = null;
     let musicMode = 'phonk'; // 'phonk' | 'calm' | 'off'
     let sfxEnabled = true;
-    let audioUnlocked = false;
+    let bgmInterval = null;
+    let step = 0;
 
-    const phonkEl = document.getElementById('phonkAudio');
-    const calmEl = document.getElementById('calmAudio');
-    phonkEl.volume = 0.35;
-    calmEl.volume = 0.35;
+    // Distortion curve para sa malutong na Brazilian Phonk 808 Bass
+    function makeDistortionCurve(amount) {
+      const n_samples = 44100;
+      const curve = new Float32Array(n_samples);
+      for (let i = 0; i < n_samples; ++i) {
+        const x = (i * 2) / n_samples - 1;
+        curve[i] = ((3 + amount) * x * 20 * (Math.PI / 180)) / (Math.PI + amount * Math.abs(x));
+      }
+      return curve;
+    }
 
-    function unlockAndPlayAudio() {
+    function ensureAudio() {
       if (!audioCtx) {
         const AudioContext = window.AudioContext || window.webkitAudioContext;
         audioCtx = new AudioContext();
@@ -185,90 +179,173 @@
       if (audioCtx.state === 'suspended') {
         audioCtx.resume();
       }
-      audioUnlocked = true;
-      applyMusicState();
-    }
-
-    // I-unlock agad ang audio sa anumang touch o click sa screen
-    document.addEventListener('touchstart', unlockAndPlayAudio, { passive: true });
-    document.addEventListener('click', unlockAndPlayAudio);
-
-    function applyMusicState() {
-      if (!audioUnlocked) return;
-      if (musicMode === 'phonk') {
-        calmEl.pause();
-        phonkEl.play().catch(() => {});
-      } else if (musicMode === 'calm') {
-        phonkEl.pause();
-        calmEl.play().catch(() => {});
-      } else {
-        phonkEl.pause();
-        calmEl.pause();
+      if (!bgmInterval) {
+        startBrazilianPhonkLoop();
       }
     }
 
+    // I-unlock sa kahit anong tap sa phone screen
+    document.addEventListener('touchstart', ensureAudio, { passive: true });
+    document.addEventListener('click', ensureAudio);
+
     function cycleMusicMode() {
-      unlockAndPlayAudio();
+      ensureAudio();
       if (musicMode === 'phonk') musicMode = 'calm';
       else if (musicMode === 'calm') musicMode = 'off';
       else musicMode = 'phonk';
 
-      const label = musicMode === 'phonk' ? '🎵 Phonk' : (musicMode === 'calm' ? '🎵 Calm' : '🔇 Off');
+      const label = musicMode === 'phonk' ? '🇧🇷 BR Phonk' : (musicMode === 'calm' ? '🎵 Calm' : '🔇 Music Off');
       document.getElementById('topMusicBtn').innerText = label;
       document.getElementById('cornerMusicBtn').innerText = label;
-      applyMusicState();
     }
 
     function toggleSfx() {
-      unlockAndPlayAudio();
+      ensureAudio();
       sfxEnabled = !sfxEnabled;
       document.getElementById('sfxBtn').innerText = sfxEnabled ? '🔊 SFX' : '🔇 SFX';
-      if (sfxEnabled) playEatSound('girl'); // Sample pop sound pag binuksan
+      if (sfxEnabled) playEatSound('girl');
     }
 
-    // Malakas at malinaw na Arcade "Pop/Bubble" Eat Sound (hiwalay sa musicMode!)
+    // Malakas na Arcade Bubble/Pop Sound pag kumakain ang ahas
     function playEatSound(team) {
       if (!sfxEnabled) return;
-      if (!audioCtx) {
-        const AudioContext = window.AudioContext || window.webkitAudioContext;
-        audioCtx = new AudioContext();
-      }
-      if (audioCtx.state === 'suspended') audioCtx.resume();
-
+      ensureAudio();
       const now = audioCtx.currentTime;
       const osc = audioCtx.createOscillator();
       const gain = audioCtx.createGain();
 
-      osc.type = 'triangle';
-      const startFreq = team === 'boy' ? 480 : 580;
-      osc.frequency.setValueAtTime(startFreq, now);
-      osc.frequency.exponentialRampToValueAtTime(startFreq * 1.9, now + 0.085);
+      osc.type = 'sine';
+      const base = team === 'boy' ? 540 : 660;
+      osc.frequency.setValueAtTime(base, now);
+      osc.frequency.exponentialRampToValueAtTime(base * 1.85, now + 0.08);
 
-      gain.gain.setValueAtTime(0.35, now); // Mas malakas para rinig sa LIVE!
-      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.095);
+      gain.gain.setValueAtTime(0.45, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.09);
 
       osc.connect(gain);
       gain.connect(audioCtx.destination);
       osc.start(now);
-      osc.stop(now + 0.1);
+      osc.stop(now + 0.095);
     }
 
     function playWinSound() {
-      if (!sfxEnabled || !audioCtx) return;
+      if (!sfxEnabled) return;
+      ensureAudio();
       const notes = [523.25, 659.25, 783.99, 1046.50];
       notes.forEach((freq, idx) => {
-        const now = audioCtx.currentTime + idx * 0.09;
+        const now = audioCtx.currentTime + idx * 0.08;
         const osc = audioCtx.createOscillator();
         const gain = audioCtx.createGain();
         osc.type = 'triangle';
         osc.frequency.setValueAtTime(freq, now);
-        gain.gain.setValueAtTime(0.3, now);
+        gain.gain.setValueAtTime(0.35, now);
         gain.gain.exponentialRampToValueAtTime(0.001, now + 0.25);
         osc.connect(gain);
         gain.connect(audioCtx.destination);
         osc.start(now);
         osc.stop(now + 0.26);
       });
+    }
+
+    // Authentic 16-Step Brazilian Phonk (Mandelão / Montagem) & Calm Loop
+    function startBrazilianPhonkLoop() {
+      // 16-step Brazilian Phonk kick/808 syncopated bounce: "TUM - - TUM - TUM TUM -"
+      const brKickPattern = [1, 0, 0, 1, 0, 0, 1, 0, 1, 0, 0, 1, 0, 1, 1, 0];
+      // Brazilian Funk Snare / Rimshot pattern
+      const brSnarePattern = [0, 0, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 1, 0, 0, 0];
+      // Hypnotic Phonk Cowbell riff (D minor / Phrygian)
+      const brCowbellNotes = [
+        587.33, 0, 587.33, 622.25, 0, 587.33, 523.25, 0,
+        587.33, 0, 698.46, 622.25, 587.33, 0, 523.25, 440.00
+      ];
+      const calmPadNotes = [261.63, 0, 329.63, 0, 392.00, 0, 493.88, 0, 392.00, 0, 329.63, 0, 293.66, 0, 349.23, 0];
+
+      const distCurve = makeDistortionCurve(35);
+
+      bgmInterval = setInterval(() => {
+        if (!audioCtx || audioCtx.state !== 'running' || musicMode === 'off') return;
+        const now = audioCtx.currentTime;
+        const s = step % 16;
+
+        if (musicMode === 'phonk') {
+          // 1. Heavy Distorted Brazilian 808 Kick
+          if (brKickPattern[s] === 1) {
+            const osc = audioCtx.createOscillator();
+            const shaper = audioCtx.createWaveShaper();
+            const gain = audioCtx.createGain();
+
+            shaper.curve = distCurve;
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(135, now);
+            osc.frequency.exponentialRampToValueAtTime(42, now + 0.16);
+
+            gain.gain.setValueAtTime(0.24, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.19);
+
+            osc.connect(shaper);
+            shaper.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start(now);
+            osc.stop(now + 0.2);
+          }
+
+          // 2. Sharp Brazilian Funk Rimshot / Snare
+          if (brSnarePattern[s] === 1) {
+            const snare = audioCtx.createOscillator();
+            const sGain = audioCtx.createGain();
+            snare.type = 'square';
+            snare.frequency.setValueAtTime(240, now);
+            snare.frequency.exponentialRampToValueAtTime(95, now + 0.08);
+            sGain.gain.setValueAtTime(0.11, now);
+            sGain.gain.exponentialRampToValueAtTime(0.001, now + 0.09);
+            snare.connect(sGain);
+            sGain.connect(audioCtx.destination);
+            snare.start(now);
+            snare.stop(now + 0.095);
+          }
+
+          // 3. Metallic Phonk Cowbell Melody
+          const note = brCowbellNotes[s];
+          if (note > 0) {
+            const cow1 = audioCtx.createOscillator();
+            const cow2 = audioCtx.createOscillator();
+            const cGain = audioCtx.createGain();
+
+            cow1.type = 'triangle';
+            cow2.type = 'square';
+            cow1.frequency.setValueAtTime(note, now);
+            cow2.frequency.setValueAtTime(note * 1.48, now);
+
+            cGain.gain.setValueAtTime(0.06, now);
+            cGain.gain.exponentialRampToValueAtTime(0.001, now + 0.13);
+
+            cow1.connect(cGain);
+            cow2.connect(cGain);
+            cGain.connect(audioCtx.destination);
+            cow1.start(now);
+            cow2.start(now);
+            cow1.stop(now + 0.14);
+            cow2.stop(now + 0.14);
+          }
+        } else if (musicMode === 'calm') {
+          const note = calmPadNotes[s];
+          if (note > 0) {
+            const pad = audioCtx.createOscillator();
+            const pGain = audioCtx.createGain();
+            pad.type = 'sine';
+            pad.frequency.setValueAtTime(note, now);
+            pGain.gain.setValueAtTime(0.001, now);
+            pGain.gain.linearRampToValueAtTime(0.08, now + 0.08);
+            pGain.gain.exponentialRampToValueAtTime(0.001, now + 0.35);
+            pad.connect(pGain);
+            pGain.connect(audioCtx.destination);
+            pad.start(now);
+            pad.stop(now + 0.36);
+          }
+        }
+
+        step++;
+      }, 115); // Fast 130 BPM 16th-note Brazilian Phonk groove!
     }
 
     // ================= TIKTOK LIVE & GAME LOGIC =================
@@ -284,7 +361,7 @@
     const comboTracker = new Map();
 
     function connectLive() {
-      unlockAndPlayAudio();
+      ensureAudio();
       const apiKey = document.getElementById('apiKeyInput').value.trim();
       const user = document.getElementById('usernameInput').value.replace('@', '').trim();
       const statusEl = document.getElementById('status');
