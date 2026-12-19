@@ -494,7 +494,7 @@
     }
 
     const loopPath = buildHorizontalLoop();
-    const targetWinLength = loopPath.length - 1; // 311 tiles = abot na ng ulo ang likod ng buntot
+    const targetWinLength = loopPath.length; // 312 full tiles = sagad na sagad ang buntot bago ang bunganga!
     let boyWins = 0;
     let girlWins = 0;
     let isRoundEnding = false;
@@ -609,7 +609,6 @@
       const qCount = persistentQueue[g.teamKey];
       if (qCount <= 0 || isRoundEnding) return;
 
-      // Bawat 1 pagkain = +1 tile haba (1:1 instant growth, walang delayed tail growth!)
       const totalFoodsNeededToWin = Math.max(0, targetWinLength - g.snake.length);
       const slotsStillNeeded = Math.max(0, totalFoodsNeededToWin - g.foods.length);
 
@@ -656,14 +655,12 @@
 
       let ateIndex = g.foods.findIndex(f => f.x === newHead.x && f.y === newHead.y);
       if (ateIndex !== -1) {
-        // Kumain ng pagkain -> hahaba agad ng 1 tile sa mismong frame na ito (walang delayed buffer!)
         g.foods.splice(ateIndex, 1);
         g.score++;
         g.scoreEl.innerText = g.score;
         g.wasGrowing = true;
         playEatSound(teamName);
       } else {
-        // Walang kinain -> hindi hahaba ang buntot!
         g.snake.pop();
         g.wasGrowing = false;
       }
@@ -672,7 +669,6 @@
         flushFoodQueue(g);
       }
 
-      // Panalo na kapag napuno na ang buong arena at naabot na ng bunganga ang likod ng buntot!
       if (g.snake.length >= targetWinLength) {
         triggerAutoWin(teamName);
       }
