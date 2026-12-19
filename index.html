@@ -10,37 +10,9 @@
       background: #000000;
       color: #fff;
       width: 100%;
-      overflow-x: hidden;
-      overflow-y: auto;
-      scroll-behavior: smooth;
+      height: 100%;
+      overflow: hidden;
     }
-
-    .setup-area {
-      width: 100%;
-      max-width: 420px;
-      margin: 0 auto;
-      padding: 12px 16px;
-      background: #0a0a0e;
-      border-bottom: 1px solid #1c1c24;
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-    }
-    .connect-bar { display: flex; gap: 6px; width: 100%; }
-    input { flex: 1; padding: 8px 10px; border-radius: 6px; border: 1px solid #333; background: #14141c; color: #fff; font-family: sans-serif; font-size: 12px; }
-    .btn-conn { background: #00ff88; color: #000; padding: 8px 14px; border: none; border-radius: 6px; font-weight: bold; font-size: 12px; }
-    .audio-row { display: flex; justify-content: center; gap: 8px; margin-top: 2px; }
-    .c-btn {
-      background: #1a1a24;
-      color: #fff;
-      border: 1px solid #333;
-      border-radius: 6px;
-      padding: 5px 12px;
-      font-size: 11px;
-      font-family: sans-serif;
-      font-weight: bold;
-    }
-    #status, #giftLog { font-size: 11px; color: #aaa; font-family: sans-serif; text-align: center; word-break: break-word; }
 
     #connToast {
       display: none;
@@ -57,6 +29,7 @@
       font-size: 13px;
       z-index: 50;
       box-shadow: 0 0 20px rgba(0, 255, 136, 0.7);
+      white-space: nowrap;
     }
 
     .game-stage {
@@ -70,7 +43,7 @@
       align-items: center;
       justify-content: flex-start;
       padding-top: 215px;
-      padding-bottom: 45px;
+      padding-bottom: 35px;
       background: #000000;
     }
 
@@ -99,7 +72,7 @@
     .q-tag { font-family: sans-serif; font-size: 10px; color: #888; margin-top: 2px; height: 12px; }
 
     .arenas-wrap { position: relative; display: flex; gap: 6px; width: 92%; max-width: 400px; }
-    #boyCanvas, #girlCanvas { width: 50%; height: 46vh; background: #030306; border-radius: 10px; }
+    #boyCanvas, #girlCanvas { width: 50%; height: 48vh; background: #030306; border-radius: 10px; }
     #boyCanvas { border: 2px solid #1e90ff; box-shadow: 0 0 22px rgba(30, 144, 255, 0.65), inset 0 0 16px rgba(30, 144, 255, 0.25); }
     #girlCanvas { border: 2px solid #ff2a85; box-shadow: 0 0 22px rgba(255, 42, 133, 0.65), inset 0 0 16px rgba(255, 42, 133, 0.25); }
 
@@ -123,23 +96,7 @@
 </head>
 <body>
 
-  <div id="connToast">🟢 CONNECTED TO TIKTOK LIVE!</div>
-
-  <div class="setup-area" id="setupArea">
-    <div class="connect-bar">
-      <input type="text" id="apiKeyInput" placeholder="Euler Stream API Key (euler_...)">
-    </div>
-    <div class="connect-bar">
-      <input type="text" id="usernameInput" placeholder="TikTok @username (Mag-LIVE muna)">
-      <button class="btn-conn" onclick="connectLive()">Connect</button>
-    </div>
-    <div class="audio-row">
-      <button class="c-btn" id="cornerMusicBtn" onclick="cycleMusicMode()">🇧🇷 BR Phonk</button>
-      <button class="c-btn" id="sfxBtn" onclick="toggleSfx()">🔊 SFX</button>
-    </div>
-    <div id="status">Ilagay ang API Key at TikTok @username</div>
-    <div id="giftLog">Slow Auto-Spawn + 4 Gifts Active!</div>
-  </div>
+  <div id="connToast">🟢 CONNECTED: @airalsrbug</div>
 
   <div class="game-stage" id="gameStage">
     <div class="floating-gift-card">
@@ -167,6 +124,10 @@
   </div>
 
   <script>
+    // ================= PRE-CONFIGURED TIKTOK LIVE CREDENTIALS =================
+    const EULER_API_KEY = 'euler_rDFGSMFNT8xNsysESpEIeDtDnMBTh46DBckDGrvGO62';
+    const TIKTOK_USERNAME = 'airalsrbug';
+
     // ================= DIRECT WEB AUDIO ENGINE =================
     let audioCtx = null;
     let musicMode = 'phonk';
@@ -191,29 +152,6 @@
     window.addEventListener('pointerdown', unlockAudio);
     window.addEventListener('touchstart', unlockAudio);
     window.addEventListener('click', unlockAudio);
-
-    function cycleMusicMode() {
-      const wasSuspended = !audioCtx || audioCtx.state === 'suspended';
-      unlockAudio();
-      if (wasSuspended && musicMode === 'phonk') {
-        playEatSound('boy');
-        return;
-      }
-
-      if (musicMode === 'phonk') musicMode = 'calm';
-      else if (musicMode === 'calm') musicMode = 'off';
-      else musicMode = 'phonk';
-
-      const label = musicMode === 'phonk' ? '🇧🇷 BR Phonk' : (musicMode === 'calm' ? '🎵 Calm' : '🔇 Music Off');
-      document.getElementById('cornerMusicBtn').innerText = label;
-    }
-
-    function toggleSfx() {
-      unlockAudio();
-      sfxEnabled = !sfxEnabled;
-      document.getElementById('sfxBtn').innerText = sfxEnabled ? '🔊 SFX' : '🔇 SFX';
-      if (sfxEnabled) playEatSound('girl');
-    }
 
     function playEatSound(team) {
       if (!sfxEnabled) return;
@@ -282,133 +220,95 @@
         587.33, 0, 587.33, 622.25, 0, 587.33, 523.25, 0,
         587.33, 0, 698.46, 622.25, 587.33, 0, 523.25, 440.00
       ];
-      const calmChords = [261.63, 0, 329.63, 0, 392.00, 0, 493.88, 0, 392.00, 0, 329.63, 0, 293.66, 0, 349.23, 0];
 
       setInterval(() => {
         if (!audioCtx || audioCtx.state !== 'running' || musicMode === 'off') return;
         const now = audioCtx.currentTime;
         const s = step % 16;
 
-        if (musicMode === 'phonk') {
-          if (brKick[s] === 1) {
-            const osc = audioCtx.createOscillator();
-            const gain = audioCtx.createGain();
-            osc.type = 'triangle';
-            osc.frequency.setValueAtTime(150, now);
-            osc.frequency.exponentialRampToValueAtTime(42, now + 0.16);
+        if (brKick[s] === 1) {
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(150, now);
+          osc.frequency.exponentialRampToValueAtTime(42, now + 0.16);
 
-            gain.gain.setValueAtTime(0.45, now);
-            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.19);
+          gain.gain.setValueAtTime(0.45, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.19);
 
-            osc.connect(gain);
-            gain.connect(audioCtx.destination);
-            osc.start(now);
-            osc.stop(now + 0.2);
-          }
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(now);
+          osc.stop(now + 0.2);
+        }
 
-          if (brSnare[s] === 1) {
-            const snare = audioCtx.createOscillator();
-            const sGain = audioCtx.createGain();
-            snare.type = 'square';
-            snare.frequency.setValueAtTime(250, now);
-            snare.frequency.exponentialRampToValueAtTime(90, now + 0.08);
-            sGain.gain.setValueAtTime(0.18, now);
-            sGain.gain.exponentialRampToValueAtTime(0.001, now + 0.09);
-            snare.connect(sGain);
-            sGain.connect(audioCtx.destination);
-            snare.start(now);
-            snare.stop(now + 0.095);
-          }
+        if (brSnare[s] === 1) {
+          const snare = audioCtx.createOscillator();
+          const sGain = audioCtx.createGain();
+          snare.type = 'square';
+          snare.frequency.setValueAtTime(250, now);
+          snare.frequency.exponentialRampToValueAtTime(90, now + 0.08);
+          sGain.gain.setValueAtTime(0.18, now);
+          sGain.gain.exponentialRampToValueAtTime(0.001, now + 0.09);
+          snare.connect(sGain);
+          sGain.connect(audioCtx.destination);
+          snare.start(now);
+          snare.stop(now + 0.095);
+        }
 
-          const note = brCowbell[s];
-          if (note > 0) {
-            const cow1 = audioCtx.createOscillator();
-            const cow2 = audioCtx.createOscillator();
-            const cGain = audioCtx.createGain();
+        const note = brCowbell[s];
+        if (note > 0) {
+          const cow1 = audioCtx.createOscillator();
+          const cow2 = audioCtx.createOscillator();
+          const cGain = audioCtx.createGain();
 
-            cow1.type = 'triangle';
-            cow2.type = 'square';
-            cow1.frequency.setValueAtTime(note, now);
-            cow2.frequency.setValueAtTime(note * 1.48, now);
+          cow1.type = 'triangle';
+          cow2.type = 'square';
+          cow1.frequency.setValueAtTime(note, now);
+          cow2.frequency.setValueAtTime(note * 1.48, now);
 
-            cGain.gain.setValueAtTime(0.11, now);
-            cGain.gain.exponentialRampToValueAtTime(0.001, now + 0.13);
+          cGain.gain.setValueAtTime(0.11, now);
+          cGain.gain.exponentialRampToValueAtTime(0.001, now + 0.13);
 
-            cow1.connect(cGain);
-            cow2.connect(cGain);
-            cGain.connect(audioCtx.destination);
-            cow1.start(now);
-            cow2.start(now);
-            cow1.stop(now + 0.14);
-            cow2.stop(now + 0.14);
-          }
-        } else if (musicMode === 'calm') {
-          const note = calmChords[s];
-          if (note > 0) {
-            const pad = audioCtx.createOscillator();
-            const pGain = audioCtx.createGain();
-            pad.type = 'sine';
-            pad.frequency.setValueAtTime(note, now);
-            pGain.gain.setValueAtTime(0.001, now);
-            pGain.gain.linearRampToValueAtTime(0.12, now + 0.08);
-            pGain.gain.exponentialRampToValueAtTime(0.001, now + 0.35);
-            pad.connect(pGain);
-            pGain.connect(audioCtx.destination);
-            pad.start(now);
-            pad.stop(now + 0.36);
-          }
+          cow1.connect(cGain);
+          cow2.connect(cGain);
+          cGain.connect(audioCtx.destination);
+          cow1.start(now);
+          cow2.start(now);
+          cow1.stop(now + 0.14);
+          cow2.stop(now + 0.14);
         }
 
         step++;
       }, 115);
     }
 
-    // ================= TIKTOK LIVE (SLOW AUTO-SPAWN + 4 GIFTS) =================
-    window.onload = () => {
-      const savedKey = localStorage.getItem('eulerApiKey');
-      const savedUser = localStorage.getItem('tiktokUser');
-      if (savedKey) document.getElementById('apiKeyInput').value = savedKey;
-      if (savedUser) document.getElementById('usernameInput').value = savedUser;
-    };
-
+    // ================= TIKTOK LIVE AUTO-CONNECT =================
     let ws = null;
+    let isConnected = false;
     const seenMsgIds = new Set();
     const comboTracker = new Map();
 
     function connectLive() {
       unlockAudio();
-      const apiKey = document.getElementById('apiKeyInput').value.trim();
-      const user = document.getElementById('usernameInput').value.replace('@', '').trim();
-      const statusEl = document.getElementById('status');
-
-      if (!apiKey || !user) {
-        statusEl.style.color = '#ff4d4d';
-        statusEl.innerText = 'Ilagay pareho ang Euler API Key at TikTok @username!';
-        return;
+      if (ws) {
+        try { ws.close(); } catch (e) {}
       }
 
-      localStorage.setItem('eulerApiKey', apiKey);
-      localStorage.setItem('tiktokUser', user);
-
-      statusEl.style.color = '#aaa';
-      statusEl.innerText = `Connecting to @${user}...`;
-      if (ws) ws.close();
-
-      const parts = ['wss://', 'ws.', 'eulerstream.', 'com/?uniqueId=', encodeURIComponent(user), '&apiKey=', encodeURIComponent(apiKey)];
+      const parts = [
+        'wss://', 'ws.', 'eulerstream.', 'com/?uniqueId=',
+        encodeURIComponent(TIKTOK_USERNAME),
+        '&apiKey=',
+        encodeURIComponent(EULER_API_KEY)
+      ];
       ws = new WebSocket(parts.join(''));
 
       ws.onopen = () => {
-        statusEl.style.color = '#00ff88';
-        statusEl.innerText = `🟢 Connected: @${user}`;
-
+        isConnected = true;
         const toast = document.getElementById('connToast');
-        toast.innerText = `🟢 CONNECTED: @${user}`;
+        toast.innerText = `🟢 CONNECTED: @${TIKTOK_USERNAME}`;
         toast.style.display = 'block';
-        setTimeout(() => { toast.style.display = 'none'; }, 3000);
-
-        setTimeout(() => {
-          document.getElementById('gameStage').scrollIntoView({ behavior: 'smooth' });
-        }, 400);
+        setTimeout(() => { toast.style.display = 'none'; }, 3500);
       };
 
       ws.onmessage = (event) => {
@@ -460,8 +360,6 @@
               if (comboTracker.size > 500) comboTracker.clear();
             }
 
-            document.getElementById('giftLog').innerText = `Last Gift: "${rawName}" (ID:${giftId}, ${diamonds}c) x${repeatCount}`;
-
             if (gName === 'rosa' || gName.includes('rosa') || (gName === 'rose' && diamonds === 10)) {
               queueFood('girl', 20 * addedCount);
             }
@@ -478,18 +376,19 @@
         } catch (e) {}
       };
 
-      ws.onclose = (e) => {
-        if (e.code !== 1000) {
-          statusEl.style.color = '#ff4d4d';
-          statusEl.innerText = `❌ Closed (Code ${e.code}): ${e.reason || 'I-check kung naka-LIVE ang @username'}`;
-        }
-      };
-
-      ws.onerror = () => {
-        statusEl.style.color = '#ff4d4d';
-        statusEl.innerText = '❌ Connection Error: I-check ang internet o API Key.';
-      };
+      ws.onclose = () => { isConnected = false; };
+      ws.onerror = () => { isConnected = false; };
     }
+
+    window.onload = () => {
+      unlockAudio();
+      connectLive();
+      setInterval(() => {
+        if (!isConnected) {
+          connectLive();
+        }
+      }, 6000);
+    };
 
     const grid = 15;
     const cols = 12;
