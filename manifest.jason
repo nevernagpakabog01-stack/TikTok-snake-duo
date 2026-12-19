@@ -1,17 +1,22 @@
 {
   "name": "Neon Snake Duo LIVE",
   "short_name": "Snake Duo",
-  "start_url": "./index.html",
+  "start_url": "/TikTok-snake-duo/index.html",
+  "scope": "/TikTok-snake-duo/",
   "display": "standalone",
   "background_color": "#000000",
   "theme_color": "#000000",
   "orientation": "portrait",
   "icons": [
     {
-      "src": "data:image/svg+xml,<svg xmlns='http://w3.org' viewBox='0 0 512 512'><rect width='512' height='512' rx='100' fill='%2305050a'/><path d='M120 350 L120 180 L250 180 L250 350 L390 350 L390 150' fill='none' stroke='%2300d2ff' stroke-width='45' stroke-linecap='round' stroke-linejoin='round'/><circle cx='390' cy='150' r='28' fill='%23ff2a85'/></svg>",
+      "src": "https://githubusercontent.com",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "https://githubusercontent.com",
       "sizes": "512x512",
-      "type": "image/svg+xml",
-      "purpose": "any"
+      "type": "image/png"
     }
   ]
 }
