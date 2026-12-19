@@ -6,26 +6,57 @@
   <title>Neon Snake Duo</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Arial Black', Impact, sans-serif; }
-    body { background: #000000; color: #fff; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; height: 100vh; overflow: hidden; padding-bottom: 18px; }
-    
-    /* Connect bar (mawawala kapag connected na) */
-    .connect-bar { position: absolute; top: 14px; display: flex; gap: 6px; width: 92%; max-width: 400px; z-index: 30; }
-    input { flex: 1; padding: 8px 10px; border-radius: 6px; border: 1px solid #333; background: #111; color: #fff; font-family: sans-serif; font-size: 12px; }
-    .btn-conn { background: #00ff88; color: #000; padding: 8px 14px; border: none; border-radius: 6px; font-weight: bold; font-size: 12px; }
-    #status { position: absolute; top: 52px; font-size: 11px; color: #888; font-family: sans-serif; z-index: 30; }
+    html, body {
+      background: #000000;
+      color: #fff;
+      width: 100%;
+      overflow-x: hidden;
+      overflow-y: auto; /* Pwede i-scroll pababa para itago ang connect bar */
+      scroll-behavior: smooth;
+    }
 
-    /* Scoreboard (nakababa nang kaunti para may space sa floating TikTok gift goal sa itaas) */
-    .header { display: flex; width: 92%; max-width: 400px; justify-content: space-around; margin-bottom: 8px; text-align: center; }
-    .boy-sub { color: #1e90ff; text-shadow: 0 0 8px #1e90ff; font-size: 14px; letter-spacing: 1px; }
-    .boy-main { color: #1e90ff; text-shadow: 0 0 20px #1e90ff; font-size: 52px; line-height: 1; margin-top: 2px; }
-    .girl-sub { color: #ff2a85; text-shadow: 0 0 8px #ff2a85; font-size: 14px; letter-spacing: 1px; }
-    .girl-main { color: #ff2a85; text-shadow: 0 0 20px #ff2a85; font-size: 52px; line-height: 1; margin-top: 2px; }
+    /* Setup area sa pinakataas (i-scroll lang pababa pag connected na!) */
+    .setup-area {
+      width: 100%;
+      max-width: 420px;
+      margin: 0 auto;
+      padding: 14px 16px 10px 16px;
+      background: #0b0b0f;
+      border-bottom: 1px solid #1f1f26;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .connect-bar { display: flex; gap: 6px; width: 100%; }
+    input { flex: 1; padding: 8px 10px; border-radius: 6px; border: 1px solid #333; background: #14141c; color: #fff; font-family: sans-serif; font-size: 12px; }
+    .btn-conn { background: #00ff88; color: #000; padding: 8px 14px; border: none; border-radius: 6px; font-weight: bold; font-size: 12px; }
+    #status { font-size: 11px; color: #aaa; font-family: sans-serif; text-align: center; }
+    .test-row { display: flex; justify-content: center; gap: 6px; margin-top: 2px; }
+    .t-btn { padding: 5px 8px; border: none; border-radius: 5px; font-weight: bold; font-size: 10px; font-family: sans-serif; }
+
+    /* Full Screen Game Stage (100vh para sakto sa screen pag na-scroll pababa) */
+    .game-stage {
+      min-height: 100vh;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-end;
+      padding-bottom: 22px;
+    }
+
+    /* Scoreboard */
+    .header { display: flex; width: 92%; max-width: 400px; justify-content: space-around; margin-bottom: 10px; text-align: center; }
+    .boy-sub { color: #1e90ff; text-shadow: 0 0 10px #1e90ff; font-size: 14px; letter-spacing: 1px; }
+    .boy-main { color: #1e90ff; text-shadow: 0 0 24px #1e90ff; font-size: 54px; line-height: 1; margin-top: 2px; }
+    .girl-sub { color: #ff2a85; text-shadow: 0 0 10px #ff2a85; font-size: 14px; letter-spacing: 1px; }
+    .girl-main { color: #ff2a85; text-shadow: 0 0 24px #ff2a85; font-size: 54px; line-height: 1; margin-top: 2px; }
 
     /* Neon Boxes */
     .arenas-wrap { position: relative; display: flex; gap: 6px; width: 92%; max-width: 400px; }
-    canvas { width: 50%; height: 54vh; background: #030305; border-radius: 10px; }
-    #boyCanvas { border: 2px solid #1e90ff; box-shadow: 0 0 18px rgba(30, 144, 255, 0.55); }
-    #girlCanvas { border: 2px solid #ff2a85; box-shadow: 0 0 18px rgba(255, 42, 133, 0.55); }
+    canvas { width: 50%; height: 55vh; background: #030306; border-radius: 10px; }
+    #boyCanvas { border: 2px solid #1e90ff; box-shadow: 0 0 20px rgba(30, 144, 255, 0.6), inset 0 0 14px rgba(30, 144, 255, 0.2); }
+    #girlCanvas { border: 2px solid #ff2a85; box-shadow: 0 0 20px rgba(255, 42, 133, 0.6), inset 0 0 14px rgba(255, 42, 133, 0.2); }
 
     /* Winner Popup */
     #winOverlay {
@@ -34,53 +65,53 @@
       top: 50%;
       left: 50%;
       transform: translate(-50%, -50%);
-      background: rgba(5, 5, 10, 0.94);
+      background: rgba(5, 5, 10, 0.95);
       border: 2px solid #fff;
       padding: 16px 26px;
       border-radius: 12px;
       text-align: center;
       font-size: 22px;
       z-index: 20;
-      box-shadow: 0 0 25px rgba(255,255,255,0.4);
+      box-shadow: 0 0 28px rgba(255,255,255,0.5);
       white-space: nowrap;
     }
-
-    /* Discrete Test Buttons (mawawala kapag connected na) */
-    .controls { margin-top: 10px; display: flex; gap: 6px; opacity: 0.75; }
-    .t-btn { padding: 5px 8px; border: none; border-radius: 5px; font-weight: bold; font-size: 10px; font-family: sans-serif; }
   </style>
 </head>
 <body>
 
-  <div class="connect-bar" id="connectBox">
-    <input type="text" id="usernameInput" placeholder="TikTok @username (Mag-LIVE muna)">
-    <button class="btn-conn" onclick="connectLive()">Connect</button>
-  </div>
-  <div id="status">Mag-GO LIVE muna sa TikTok bago i-tap ang Connect</div>
-
-  <div class="header">
-    <div>
-      <div class="boy-sub">BOY: <span id="boyWins">0</span></div>
-      <div class="boy-main" id="boyScore">0</div>
+  <!-- 1. Setup Bar sa itaas (I-scroll lang pababa pag connected na!) -->
+  <div class="setup-area" id="setupArea">
+    <div class="connect-bar">
+      <input type="text" id="usernameInput" placeholder="TikTok @username (Mag-LIVE muna)">
+      <button class="btn-conn" onclick="connectLive()">Connect</button>
     </div>
-    <div>
-      <div class="girl-sub">GIRL: <span id="girlWins">0</span></div>
-      <div class="girl-main" id="girlScore">0</div>
+    <div id="status">1. Mag-GO LIVE sa TikTok → 2. Connect → 3. Scroll pababa</div>
+    <div class="test-row">
+      <button class="t-btn" style="background:#ff2a85; color:#fff;" onclick="spawnFood('girl', 2)">Rose +2</button>
+      <button class="t-btn" style="background:#1e90ff; color:#000;" onclick="spawnFood('boy', 2)">TikTok +2</button>
+      <button class="t-btn" style="background:#ff2a85; color:#fff;" onclick="spawnFood('girl', 20)">Rosa +20</button>
+      <button class="t-btn" style="background:#1e90ff; color:#000;" onclick="spawnFood('boy', 20)">Necklace +20</button>
     </div>
   </div>
 
-  <div class="arenas-wrap">
-    <div id="winOverlay"></div>
-    <canvas id="boyCanvas" width="180" height="330"></canvas>
-    <canvas id="girlCanvas" width="180" height="330"></canvas>
-  </div>
+  <!-- 2. Main Full-Screen Game Stage -->
+  <div class="game-stage" id="gameStage">
+    <div class="header">
+      <div>
+        <div class="boy-sub">BOY: <span id="boyWins">0</span></div>
+        <div class="boy-main" id="boyScore">0</div>
+      </div>
+      <div>
+        <div class="girl-sub">GIRL: <span id="girlWins">0</span></div>
+        <div class="girl-main" id="girlScore">0</div>
+      </div>
+    </div>
 
-  <!-- Optional test buttons habang hindi pa naka-live (kusang nawawala pag connected na) -->
-  <div class="controls" id="testBar">
-    <button class="t-btn" style="background:#ff2a85; color:#fff;" onclick="spawnFood('girl', 2)">Rose +2</button>
-    <button class="t-btn" style="background:#1e90ff; color:#000;" onclick="spawnFood('boy', 2)">TikTok +2</button>
-    <button class="t-btn" style="background:#ff2a85; color:#fff;" onclick="spawnFood('girl', 20)">Rosa +20</button>
-    <button class="t-btn" style="background:#1e90ff; color:#000;" onclick="spawnFood('boy', 20)">Necklace +20</button>
+    <div class="arenas-wrap">
+      <div id="winOverlay"></div>
+      <canvas id="boyCanvas" width="180" height="330"></canvas>
+      <canvas id="girlCanvas" width="180" height="330"></canvas>
+    </div>
   </div>
 
   <script>
@@ -94,9 +125,11 @@
       ws = new WebSocket(`wss://eulerstream.com{user}`);
 
       ws.onopen = () => {
-        document.getElementById('connectBox').style.display = 'none';
-        document.getElementById('status').style.display = 'none';
-        document.getElementById('testBar').style.display = 'none';
+        document.getElementById('status').innerText = `Connected: @${user} (Scrolling down...)`;
+        // Automatic i-scroll pababa para maitago ang connect bar!
+        setTimeout(() => {
+          document.getElementById('gameStage').scrollIntoView({ behavior: 'smooth' });
+        }, 400);
       };
 
       ws.onmessage = (event) => {
@@ -127,7 +160,7 @@
               else if (gName.includes('friendship') || gName.includes('necklace') || gName.includes('bear') || diamonds >= 10) {
                 spawnFood('boy', 20 * count);
               }
-              // Ibang 1-coin gifts
+              // Ibang gifts
               else if (gName.includes('heart') || gName.includes('love')) {
                 spawnFood('girl', 2 * count);
               } else {
@@ -168,15 +201,16 @@
     let girlWins = 0;
     let isRoundEnding = false;
 
-    function createGame(canvasId, color, glowColor, scoreId) {
+    function createGame(canvasId, color, coreColor, glowColor, scoreId) {
       const canvas = document.getElementById(canvasId);
       return {
         pathIndex: 10,
-        length: 12,
+        length: 14,
         snake: [],
         foods: [],
         score: 0,
         color: color,
+        coreColor: coreColor,
         glowColor: glowColor,
         scoreEl: document.getElementById(scoreId),
         ctx: canvas.getContext('2d'),
@@ -184,12 +218,12 @@
       };
     }
 
-    let boyGame = createGame('boyCanvas', '#1e90ff', '#0077ff', 'boyScore');
-    let girlGame = createGame('girlCanvas', '#ff2a85', '#ff0066', 'girlScore');
+    let boyGame = createGame('boyCanvas', '#1e90ff', '#7cc4ff', '#0077ff', 'boyScore');
+    let girlGame = createGame('girlCanvas', '#ff2a85', '#ff85b8', '#ff0066', 'girlScore');
 
     function startNewRound() {
-      boyGame = createGame('boyCanvas', '#1e90ff', '#0077ff', 'boyScore');
-      girlGame = createGame('girlCanvas', '#ff2a85', '#ff0066', 'girlScore');
+      boyGame = createGame('boyCanvas', '#1e90ff', '#7cc4ff', '#0077ff', 'boyScore');
+      girlGame = createGame('girlCanvas', '#ff2a85', '#ff85b8', '#ff0066', 'girlScore');
       boyGame.scoreEl.innerText = '0';
       girlGame.scoreEl.innerText = '0';
       document.getElementById('winOverlay').style.display = 'none';
@@ -269,30 +303,38 @@
       }
 
       const ctx = g.ctx;
-      ctx.fillStyle = '#030305';
+      ctx.fillStyle = '#030306';
       ctx.fillRect(0, 0, g.canvas.width, g.canvas.height);
 
-      // Draw Glowing Dots (Food)
+      // Draw Glowing Neon Food Orbs (gaya ng nasa picture)
       g.foods.forEach(f => {
         const cx = f.x * grid + grid / 2;
         const cy = f.y * grid + grid / 2;
-        ctx.shadowBlur = 12;
+        ctx.shadowBlur = 14;
         ctx.shadowColor = g.glowColor;
         ctx.fillStyle = g.color;
         ctx.beginPath();
-        ctx.arc(cx, cy, grid / 3.1, 0, Math.PI * 2);
+        ctx.arc(cx, cy, grid / 2.8, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Bright center highlight dot sa pagkain
+        ctx.shadowBlur = 0;
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath();
+        ctx.arc(cx - 1.5, cy - 1.5, 1.6, 0, Math.PI * 2);
         ctx.fill();
       });
 
-      // Draw Continuous Smooth Neon Tube Snake
+      // Draw 3D Multi-Layer Neon Tube Snake
       ctx.save();
       ctx.lineCap = 'round';
       ctx.lineJoin = 'round';
-      ctx.lineWidth = grid - 2;
-      ctx.strokeStyle = g.color;
-      ctx.shadowBlur = 14;
-      ctx.shadowColor = g.glowColor;
 
+      // Outer Neon Glow Tube
+      ctx.lineWidth = grid - 1.5;
+      ctx.strokeStyle = g.color;
+      ctx.shadowBlur = 16;
+      ctx.shadowColor = g.glowColor;
       ctx.beginPath();
       for (let i = 0; i < g.snake.length; i++) {
         const part = g.snake[i];
@@ -302,28 +344,40 @@
         else ctx.lineTo(cx, cy);
       }
       ctx.stroke();
+
+      // Inner Neon Core Highlight (para magmukhang makinis na 3D tube)
+      ctx.shadowBlur = 0;
+      ctx.lineWidth = grid - 8;
+      ctx.strokeStyle = g.coreColor;
+      ctx.stroke();
       ctx.restore();
 
-      // Draw Cartoon Eyes sa Ulo ng Ahas
+      // Draw Cool Expressive Eyes sa Ulo ng Ahas
       const hCx = head.x * grid + grid / 2;
       const hCy = head.y * grid + grid / 2;
+      const neck = g.snake[1] || head;
+      const dirX = Math.sign(head.x - neck.x);
+      const dirY = Math.sign(head.y - neck.y);
+
       ctx.fillStyle = '#ffffff';
       ctx.beginPath();
-      ctx.arc(hCx - 2.5, hCy, 2.3, 0, Math.PI * 2);
-      ctx.arc(hCx + 2.5, hCy, 2.3, 0, Math.PI * 2);
+      ctx.arc(hCx - 2.6, hCy - 0.5, 2.5, 0, Math.PI * 2);
+      ctx.arc(hCx + 2.6, hCy - 0.5, 2.5, 0, Math.PI * 2);
       ctx.fill();
 
-      ctx.fillStyle = '#000000';
+      // Pupils nakatingin sa direksyon ng ahas
+      ctx.fillStyle = '#05050a';
       ctx.beginPath();
-      ctx.arc(hCx - 2.5, hCy, 1.1, 0, Math.PI * 2);
-      ctx.arc(hCx + 2.5, hCy, 1.1, 0, Math.PI * 2);
+      ctx.arc(hCx - 2.6 + dirX * 0.9, hCy - 0.5 + dirY * 0.9, 1.2, 0, Math.PI * 2);
+      ctx.arc(hCx + 2.6 + dirX * 0.9, hCy - 0.5 + dirY * 0.9, 1.2, 0, Math.PI * 2);
       ctx.fill();
     }
 
+    // Mas mabilis na galaw (50ms)
     setInterval(() => {
       updateGame(boyGame, 'boy');
       updateGame(girlGame, 'girl');
-    }, 85);
+    }, 50);
   </script>
 </body>
 </html>
