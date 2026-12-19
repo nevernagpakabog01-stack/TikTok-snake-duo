@@ -29,7 +29,7 @@
     .connect-bar { display: flex; gap: 6px; width: 100%; }
     input { flex: 1; padding: 8px 10px; border-radius: 6px; border: 1px solid #333; background: #14141c; color: #fff; font-family: sans-serif; font-size: 12px; }
     .btn-conn { background: #00ff88; color: #000; padding: 8px 14px; border: none; border-radius: 6px; font-weight: bold; font-size: 12px; }
-    #status { font-size: 11px; color: #aaa; font-family: sans-serif; text-align: center; }
+    #status { font-size: 11px; color: #aaa; font-family: sans-serif; text-align: center; word-break: break-word; }
 
     #connToast {
       display: none;
@@ -99,7 +99,7 @@
       <input type="text" id="usernameInput" placeholder="TikTok @username (Mag-LIVE muna)">
       <button class="btn-conn" onclick="connectLive()">Connect</button>
     </div>
-    <div id="status">Kumuha ng free API Key sa eulerstream.com</div>
+    <div id="status">Ilagay ang API Key at TikTok @username</div>
   </div>
 
   <div class="game-stage" id="gameStage">
@@ -122,7 +122,6 @@
   </div>
 
   <script>
-    // Auto-load saved API key at username mula sa phone browser
     window.onload = () => {
       const savedKey = localStorage.getItem('eulerApiKey');
       const savedUser = localStorage.getItem('tiktokUser');
@@ -142,7 +141,6 @@
         return;
       }
 
-      // I-save para hindi na i-type ulit sa susunod
       localStorage.setItem('eulerApiKey', apiKey);
       localStorage.setItem('tiktokUser', user);
 
@@ -150,8 +148,8 @@
       statusEl.innerText = `Connecting to @${user}...`;
       if (ws) ws.close();
 
-      const wsUrl = 'wss://eulerstream.com' + encodeURIComponent(user) + '&apiKey=' + encodeURIComponent(apiKey);
-      ws = new WebSocket(wsUrl);
+      const parts = ['wss://', 'ws.', 'eulerstream.', 'com/?uniqueId=', encodeURIComponent(user), '&apiKey=', encodeURIComponent(apiKey)];
+      ws = new WebSocket(parts.join(''));
 
       ws.onopen = () => {
         statusEl.style.color = '#00ff88';
@@ -197,13 +195,13 @@
       ws.onclose = (e) => {
         if (e.code !== 1000) {
           statusEl.style.color = '#ff4d4d';
-          statusEl.innerText = '❌ Disconnected: I-check kung tama ang API Key at kung naka-LIVE ang account.';
+          statusEl.innerText = `❌ Closed (Code ${e.code}): ${e.reason || 'I-check kung naka-LIVE ang @username'}`;
         }
       };
 
       ws.onerror = () => {
         statusEl.style.color = '#ff4d4d';
-        statusEl.innerText = '❌ Connection Error: I-check ang API Key at @username.';
+        statusEl.innerText = '❌ Connection Error: I-check ang internet o API Key.';
       };
     }
 
