@@ -59,7 +59,6 @@
       box-shadow: 0 0 20px rgba(0, 255, 136, 0.7);
     }
 
-    /* Space sa itaas para sa Floating Gift Window + mas mahabang boxes */
     .game-stage {
       position: relative;
       min-height: 100vh;
@@ -158,7 +157,6 @@
       const buffer = ctx.createBuffer(1, length, ctx.sampleRate);
       const data = buffer.getChannelData(0);
       for (let i = 0; i < length; i++) {
-        // Crispy textured bite noise (parang kumakagat ng apple!)
         const env = Math.pow(1 - i / length, 1.8);
         data[i] = (Math.random() * 2 - 1) * env;
       }
@@ -207,7 +205,6 @@
       if (sfxEnabled) playEatSound('girl');
     }
 
-    // Realistic "Chomp / Crunchy Apple Bite" Eat Sound (parang kumakain talaga!)
     function playEatSound(team) {
       if (!sfxEnabled) return;
       unlockAudio();
@@ -216,11 +213,9 @@
 
       const now = audioCtx.currentTime;
 
-      // Dalawang mabilis na kagat ("Kagat - Nguya")
       [0, 0.065].forEach((offset, idx) => {
         const start = now + offset;
 
-        // 1. Crispy apple crunch texture
         const noise = audioCtx.createBufferSource();
         noise.buffer = crunchBuffer;
 
@@ -239,7 +234,6 @@
         noise.start(start);
         noise.stop(start + 0.08);
 
-        // 2. Soft "gulp / chomp" jaw thump
         const jaw = audioCtx.createOscillator();
         const jGain = audioCtx.createGain();
         jaw.type = 'sine';
@@ -381,7 +375,7 @@
       }, 115);
     }
 
-    // ================= TIKTOK LIVE & SMOOTH 60FPS GAME ENGINE =================
+    // ================= TIKTOK LIVE & FAST ANTI-LAG 60FPS GAME ENGINE =================
     window.onload = () => {
       const savedKey = localStorage.getItem('eulerApiKey');
       const savedUser = localStorage.getItem('tiktokUser');
@@ -477,19 +471,15 @@
             const gName = rawName.toLowerCase().trim();
             document.getElementById('giftLog').innerText = `Last Gift: "${rawName}" (ID:${giftId}, ${diamonds}c) x${repeatCount}`;
 
-            // 1. Rosa (10 coins) -> 20 FOOD GIRL per send
             if (gName.includes('rosa') || (gName.includes('rose') && diamonds === 10)) {
               queueFood('girl', 20 * addedCount);
             }
-            // 2. Rose (1 coin, ID 5655) -> 2 FOOD GIRL per send
             else if ((gName.includes('rose') || giftId === 5655) && (diamonds === 1 || diamonds === 0)) {
               queueFood('girl', 2 * addedCount);
             }
-            // 3. TikTok (1 coin, ID 5269) -> 2 FOOD BOY per send
             else if ((gName.includes('tiktok') || giftId === 5269) && (diamonds === 1 || diamonds === 0)) {
               queueFood('boy', 2 * addedCount);
             }
-            // 4. Friendship Necklace / Bear / Drink (10 coins) -> 20 FOOD BOY per send
             else if ((gName.includes('friendship') || gName.includes('necklace') || gName.includes('bear')) && (diamonds === 10 || diamonds === 0)) {
               queueFood('boy', 20 * addedCount);
             }
@@ -546,20 +536,20 @@
 
     function createAmbientParticles(width, height) {
       let arr = [];
-      for (let i = 0; i < 28; i++) {
+      for (let i = 0; i < 20; i++) {
         arr.push({
           x: Math.random() * width,
           y: Math.random() * height,
-          r: 0.6 + Math.random() * 1.1,
-          vy: -(0.12 + Math.random() * 0.25),
-          vx: (Math.random() - 0.5) * 0.15,
+          r: 0.7 + Math.random() * 0.9,
+          vy: -(0.14 + Math.random() * 0.22),
+          vx: (Math.random() - 0.5) * 0.14,
           phase: Math.random() * Math.PI * 2
         });
       }
       return arr;
     }
 
-    function createGame(teamKey, canvasId, color, coreColor, glowColor, scoreId) {
+    function createGame(teamKey, canvasId, color, coreColor, glowColor, auraRgba, scoreId) {
       const canvas = document.getElementById(canvasId);
       let initialSnake = [];
       for (let i = 14; i >= 1; i--) {
@@ -579,18 +569,19 @@
         color: color,
         coreColor: coreColor,
         glowColor: glowColor,
+        auraRgba: auraRgba,
         scoreEl: document.getElementById(scoreId),
-        ctx: canvas.getContext('2d'),
+        ctx: canvas.getContext('2d', { alpha: false }),
         canvas: canvas
       };
     }
 
-    let boyGame = createGame('boy', 'boyCanvas', '#1e90ff', '#7cc4ff', '#0077ff', 'boyScore');
-    let girlGame = createGame('girl', 'girlCanvas', '#ff2a85', '#ff85b8', '#ff0066', 'girlScore');
+    let boyGame = createGame('boy', 'boyCanvas', '#1e90ff', '#7cc4ff', '#0077ff', 'rgba(30, 144, 255, 0.26)', 'boyScore');
+    let girlGame = createGame('girl', 'girlCanvas', '#ff2a85', '#ff85b8', '#ff0066', 'rgba(255, 42, 133, 0.26)', 'girlScore');
 
     function startNewRound() {
-      boyGame = createGame('boy', 'boyCanvas', '#1e90ff', '#7cc4ff', '#0077ff', 'boyScore');
-      girlGame = createGame('girl', 'girlCanvas', '#ff2a85', '#ff85b8', '#ff0066', 'girlScore');
+      boyGame = createGame('boy', 'boyCanvas', '#1e90ff', '#7cc4ff', '#0077ff', 'rgba(30, 144, 255, 0.26)', 'boyScore');
+      girlGame = createGame('girl', 'girlCanvas', '#ff2a85', '#ff85b8', '#ff0066', 'rgba(255, 42, 133, 0.26)', 'girlScore');
       boyGame.scoreEl.innerText = '0';
       girlGame.scoreEl.innerText = '0';
       document.getElementById('winOverlay').style.display = 'none';
@@ -713,61 +704,46 @@
       }
     }
 
-    // Mas malaking Neon Apple na kakulay ng ahas (Blue para sa Boy, Pink para sa Girl!)
-    function drawBreathingApple(ctx, cx, cy, scale, appleColor, glowColor) {
-      ctx.save();
-      ctx.translate(cx, cy);
-      ctx.scale(scale, scale);
-
-      // Soft pulsing neon aura sa likod ng apple
-      ctx.save();
-      ctx.globalAlpha = 0.28;
-      ctx.fillStyle = appleColor;
+    // Fast Anti-Lag Apple Renderer (no heavy per-apple shadowBlur = 0% lag!)
+    function drawBreathingApple(ctx, cx, cy, scale, appleColor, auraRgba) {
+      // Soft glowing aura halo (zero GPU lag)
+      ctx.fillStyle = auraRgba;
       ctx.beginPath();
-      ctx.arc(0, 0.8, 7.8, 0, Math.PI * 2);
+      ctx.arc(cx, cy + 0.8 * scale, 6.8 * scale, 0, Math.PI * 2);
       ctx.fill();
-      ctx.restore();
 
       // Apple Body
-      ctx.shadowBlur = 14;
-      ctx.shadowColor = glowColor;
       ctx.fillStyle = appleColor;
-
       ctx.beginPath();
-      ctx.arc(-2.0, 0.8, 4.0, 0, Math.PI * 2);
-      ctx.arc(2.0, 0.8, 4.0, 0, Math.PI * 2);
+      ctx.arc(cx - 1.8 * scale, cy + 0.7 * scale, 3.6 * scale, 0, Math.PI * 2);
+      ctx.arc(cx + 1.8 * scale, cy + 0.7 * scale, 3.6 * scale, 0, Math.PI * 2);
       ctx.fill();
 
-      // Bottom dip ng apple
       ctx.beginPath();
-      ctx.moveTo(-5.3, 1.5);
-      ctx.quadraticCurveTo(0, 6.0, 5.3, 1.5);
+      ctx.moveTo(cx - 4.7 * scale, cy + 1.3 * scale);
+      ctx.quadraticCurveTo(cx, cy + 5.3 * scale, cx + 4.7 * scale, cy + 1.3 * scale);
       ctx.fill();
 
-      ctx.shadowBlur = 0;
-
-      // Brown Stem (Tangkay)
+      // Brown Stem
       ctx.strokeStyle = '#a86432';
-      ctx.lineWidth = 1.4;
+      ctx.lineWidth = 1.3 * scale;
       ctx.lineCap = 'round';
       ctx.beginPath();
-      ctx.moveTo(0, -2.4);
-      ctx.quadraticCurveTo(0.4, -5.0, 1.6, -5.7);
+      ctx.moveTo(cx, cy - 2.1 * scale);
+      ctx.quadraticCurveTo(cx + 0.4 * scale, cy - 4.4 * scale, cx + 1.4 * scale, cy - 5.0 * scale);
       ctx.stroke();
 
-      // Green Leaf (Dahon)
+      // Green Leaf
       ctx.fillStyle = '#00ff88';
       ctx.beginPath();
-      ctx.ellipse(2.5, -3.9, 2.5, 1.25, -0.45, 0, Math.PI * 2);
+      ctx.ellipse(cx + 2.2 * scale, cy - 3.4 * scale, 2.2 * scale, 1.1 * scale, -0.45, 0, Math.PI * 2);
       ctx.fill();
 
       // Cute Shine Highlight
-      ctx.fillStyle = 'rgba(255, 255, 255, 0.82)';
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.8)';
       ctx.beginPath();
-      ctx.ellipse(-2.9, -0.3, 0.95, 1.65, -0.35, 0, Math.PI * 2);
+      ctx.ellipse(cx - 2.6 * scale, cy - 0.3 * scale, 0.8 * scale, 1.4 * scale, -0.35, 0, Math.PI * 2);
       ctx.fill();
-
-      ctx.restore();
     }
 
     function renderGame(g, alpha) {
@@ -777,7 +753,8 @@
       ctx.fillRect(0, 0, g.canvas.width, g.canvas.height);
 
       // 1. Maliliit na White Ambient Particles sa Loob ng Box
-      g.particles.forEach(p => {
+      for (let i = 0; i < g.particles.length; i++) {
+        const p = g.particles[i];
         p.x += p.vx;
         p.y += p.vy;
         if (p.y < -4) {
@@ -785,27 +762,28 @@
           p.x = Math.random() * g.canvas.width;
         }
         if (p.x < 0) p.x = g.canvas.width;
-        if (p.x > g.canvas.width) p.x = 0;
+        else if (p.x > g.canvas.width) p.x = 0;
 
         const twinkle = 0.25 + 0.55 * ((Math.sin(now / 350 + p.phase) + 1) / 2);
         ctx.fillStyle = `rgba(255, 255, 255, ${twinkle.toFixed(2)})`;
         ctx.beginPath();
         ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
         ctx.fill();
-      });
+      }
 
-      // 2. Mas Malaking Apple Food (~1.62x size) + Breathing Spawn Animation
-      g.foods.forEach((f, idx) => {
+      // 2. Tamang Laki ng Apple Food (~1.22x scale, hindi siksikan at walang lag!)
+      for (let idx = 0; idx < g.foods.length; idx++) {
+        const f = g.foods[idx];
         const cx = f.x * grid + grid / 2;
         const cy = f.y * grid + grid / 2;
         const age = now - (f.spawnedAt || 0);
 
-        const popIn = Math.min(1, age / 240);
+        const popIn = age >= 240 ? 1 : age / 240;
         const breathWave = Math.sin((now / 260) + idx * 0.7);
-        const scale = popIn * (1.62 + breathWave * 0.22);
+        const scale = popIn * (1.22 + breathWave * 0.16);
 
-        drawBreathingApple(ctx, cx, cy, scale, g.color, g.glowColor);
-      });
+        drawBreathingApple(ctx, cx, cy, scale, g.color, g.auraRgba);
+      }
 
       // 3. Smooth 60fps Corner-Anchored Snake Points
       const t = isRoundEnding ? 1 : alpha;
@@ -835,15 +813,14 @@
         }
       }
 
-      // 4. Original Neon Tube Style (Outer Glow + Bright Neon Core!)
-      ctx.save();
+      // 4. Original Neon Tube Style
       ctx.lineCap = 'round';
       ctx.lineJoin = 'round';
 
       traceCleanSnakePath(ctx, pts);
       ctx.lineWidth = grid - 1.5;
       ctx.strokeStyle = g.color;
-      ctx.shadowBlur = 16;
+      ctx.shadowBlur = 14;
       ctx.shadowColor = g.glowColor;
       ctx.stroke();
 
@@ -852,7 +829,6 @@
       ctx.lineWidth = grid - 8;
       ctx.strokeStyle = g.coreColor;
       ctx.stroke();
-      ctx.restore();
 
       // 5. Clean Mukha ng Ahas (Walang outline sa mata + cute sparkle + forked tongue!)
       const neck = g.snake[1] || headCurr;
@@ -892,7 +868,7 @@
       ctx.arc(rightEyeX, eyeY, 2.55, 0, Math.PI * 2);
       ctx.fill();
 
-      // Dark Pupils na nakatingin sa dinadaanan
+      // Dark Pupils
       const pupOffsetX = dirX * 0.95;
       const pupOffsetY = dirY * 0.95;
       ctx.fillStyle = '#05050a';
@@ -901,7 +877,7 @@
       ctx.arc(rightEyeX + pupOffsetX, eyeY + pupOffsetY, 1.25, 0, Math.PI * 2);
       ctx.fill();
 
-      // Cute white sparkle dot sa bawat mata
+      // Cute white sparkle dot
       ctx.fillStyle = '#ffffff';
       ctx.beginPath();
       ctx.arc(leftEyeX + pupOffsetX - 0.35, eyeY + pupOffsetY - 0.4, 0.45, 0, Math.PI * 2);
