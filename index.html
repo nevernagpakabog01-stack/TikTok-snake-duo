@@ -11,30 +11,44 @@
       color: #fff;
       width: 100%;
       overflow-x: hidden;
-      overflow-y: auto; /* Pwede i-scroll pababa para itago ang connect bar */
+      overflow-y: auto;
       scroll-behavior: smooth;
     }
 
-    /* Setup area sa pinakataas (i-scroll lang pababa pag connected na!) */
     .setup-area {
       width: 100%;
       max-width: 420px;
       margin: 0 auto;
-      padding: 14px 16px 10px 16px;
-      background: #0b0b0f;
-      border-bottom: 1px solid #1f1f26;
+      padding: 14px 16px;
+      background: #0a0a0e;
+      border-bottom: 1px solid #1c1c24;
       display: flex;
       flex-direction: column;
       gap: 6px;
     }
     .connect-bar { display: flex; gap: 6px; width: 100%; }
-    input { flex: 1; padding: 8px 10px; border-radius: 6px; border: 1px solid #333; background: #14141c; color: #fff; font-family: sans-serif; font-size: 12px; }
-    .btn-conn { background: #00ff88; color: #000; padding: 8px 14px; border: none; border-radius: 6px; font-weight: bold; font-size: 12px; }
+    input { flex: 1; padding: 9px 12px; border-radius: 6px; border: 1px solid #333; background: #14141c; color: #fff; font-family: sans-serif; font-size: 13px; }
+    .btn-conn { background: #00ff88; color: #000; padding: 9px 16px; border: none; border-radius: 6px; font-weight: bold; font-size: 13px; }
     #status { font-size: 11px; color: #aaa; font-family: sans-serif; text-align: center; }
-    .test-row { display: flex; justify-content: center; gap: 6px; margin-top: 2px; }
-    .t-btn { padding: 5px 8px; border: none; border-radius: 5px; font-weight: bold; font-size: 10px; font-family: sans-serif; }
 
-    /* Full Screen Game Stage (100vh para sakto sa screen pag na-scroll pababa) */
+    /* Green Connected Toast Banner */
+    #connToast {
+      display: none;
+      position: fixed;
+      top: 18px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #00ff88;
+      color: #000;
+      padding: 8px 18px;
+      border-radius: 20px;
+      font-family: 'Arial', sans-serif;
+      font-weight: 900;
+      font-size: 13px;
+      z-index: 50;
+      box-shadow: 0 0 20px rgba(0, 255, 136, 0.7);
+    }
+
     .game-stage {
       min-height: 100vh;
       width: 100%;
@@ -42,23 +56,20 @@
       flex-direction: column;
       align-items: center;
       justify-content: flex-end;
-      padding-bottom: 22px;
+      padding-bottom: 24px;
     }
 
-    /* Scoreboard */
     .header { display: flex; width: 92%; max-width: 400px; justify-content: space-around; margin-bottom: 10px; text-align: center; }
     .boy-sub { color: #1e90ff; text-shadow: 0 0 10px #1e90ff; font-size: 14px; letter-spacing: 1px; }
     .boy-main { color: #1e90ff; text-shadow: 0 0 24px #1e90ff; font-size: 54px; line-height: 1; margin-top: 2px; }
     .girl-sub { color: #ff2a85; text-shadow: 0 0 10px #ff2a85; font-size: 14px; letter-spacing: 1px; }
     .girl-main { color: #ff2a85; text-shadow: 0 0 24px #ff2a85; font-size: 54px; line-height: 1; margin-top: 2px; }
 
-    /* Neon Boxes */
     .arenas-wrap { position: relative; display: flex; gap: 6px; width: 92%; max-width: 400px; }
     canvas { width: 50%; height: 55vh; background: #030306; border-radius: 10px; }
     #boyCanvas { border: 2px solid #1e90ff; box-shadow: 0 0 20px rgba(30, 144, 255, 0.6), inset 0 0 14px rgba(30, 144, 255, 0.2); }
     #girlCanvas { border: 2px solid #ff2a85; box-shadow: 0 0 20px rgba(255, 42, 133, 0.6), inset 0 0 14px rgba(255, 42, 133, 0.2); }
 
-    /* Winner Popup */
     #winOverlay {
       display: none;
       position: absolute;
@@ -79,22 +90,16 @@
 </head>
 <body>
 
-  <!-- 1. Setup Bar sa itaas (I-scroll lang pababa pag connected na!) -->
+  <div id="connToast">🟢 CONNECTED TO TIKTOK LIVE!</div>
+
   <div class="setup-area" id="setupArea">
     <div class="connect-bar">
       <input type="text" id="usernameInput" placeholder="TikTok @username (Mag-LIVE muna)">
       <button class="btn-conn" onclick="connectLive()">Connect</button>
     </div>
-    <div id="status">1. Mag-GO LIVE sa TikTok → 2. Connect → 3. Scroll pababa</div>
-    <div class="test-row">
-      <button class="t-btn" style="background:#ff2a85; color:#fff;" onclick="spawnFood('girl', 2)">Rose +2</button>
-      <button class="t-btn" style="background:#1e90ff; color:#000;" onclick="spawnFood('boy', 2)">TikTok +2</button>
-      <button class="t-btn" style="background:#ff2a85; color:#fff;" onclick="spawnFood('girl', 20)">Rosa +20</button>
-      <button class="t-btn" style="background:#1e90ff; color:#000;" onclick="spawnFood('boy', 20)">Necklace +20</button>
-    </div>
+    <div id="status">Mag-GO LIVE sa TikTok → Connect → Scroll pababa</div>
   </div>
 
-  <!-- 2. Main Full-Screen Game Stage -->
   <div class="game-stage" id="gameStage">
     <div class="header">
       <div>
@@ -119,14 +124,25 @@
     function connectLive() {
       const user = document.getElementById('usernameInput').value.replace('@', '').trim();
       if (!user) return;
-      document.getElementById('status').innerText = `Connecting to @${user}...`;
+      const statusEl = document.getElementById('status');
+      statusEl.style.color = '#aaa';
+      statusEl.innerText = `Connecting to @${user}...`;
       if (ws) ws.close();
 
-      ws = new WebSocket(`wss://eulerstream.com{user}`);
+      const host = 'eulerstream.com';
+      ws = new WebSocket('wss://' + host + '/?uniqueId=' + encodeURIComponent(user));
 
       ws.onopen = () => {
-        document.getElementById('status').innerText = `Connected: @${user} (Scrolling down...)`;
-        // Automatic i-scroll pababa para maitago ang connect bar!
+        statusEl.style.color = '#00ff88';
+        statusEl.innerText = `🟢 Connected: @${user}`;
+
+        // Magpapakita ng green banner nang 3 seconds
+        const toast = document.getElementById('connToast');
+        toast.innerText = `🟢 CONNECTED: @${user}`;
+        toast.style.display = 'block';
+        setTimeout(() => { toast.style.display = 'none'; }, 3000);
+
+        // Automatic scroll pababa sa laro
         setTimeout(() => {
           document.getElementById('gameStage').scrollIntoView({ behavior: 'smooth' });
         }, 400);
@@ -144,27 +160,15 @@
               const count = msg.repeatCount || msg.data?.repeatCount || 1;
               const diamonds = msg.diamondCount || msg.data?.diamondCount || 1;
 
-              // 1. Rosa (10 coins) -> 20 FOOD GIRL
-              if (gName.includes('rosa') || (gName.includes('rose') && diamonds >= 10)) {
+              // Strictly 4 gifts lang (ibabalewala ang ibang gifts):
+              if (gName === 'rosa' || (gName.includes('rose') && diamonds === 10)) {
                 spawnFood('girl', 20 * count);
-              }
-              // 2. Rose (1 coin) -> 2 FOOD GIRL
-              else if (gName.includes('rose')) {
+              } else if (gName === 'rose' && diamonds === 1) {
                 spawnFood('girl', 2 * count);
-              }
-              // 3. TikTok (1 coin) -> 2 FOOD BOY
-              else if (gName.includes('tiktok')) {
+              } else if (gName === 'tiktok' && diamonds === 1) {
                 spawnFood('boy', 2 * count);
-              }
-              // 4. Friendship Necklace / Bear / 10-coin gifts -> 20 FOOD BOY
-              else if (gName.includes('friendship') || gName.includes('necklace') || gName.includes('bear') || diamonds >= 10) {
+              } else if ((gName.includes('friendship') || gName.includes('necklace')) && diamonds === 10) {
                 spawnFood('boy', 20 * count);
-              }
-              // Ibang gifts
-              else if (gName.includes('heart') || gName.includes('love')) {
-                spawnFood('girl', 2 * count);
-              } else {
-                spawnFood('boy', 2 * count);
               }
             }
           });
@@ -172,15 +176,15 @@
       };
 
       ws.onerror = () => {
-        document.getElementById('status').innerText = 'Error: Siguraduhing naka-LIVE ka na at tama ang @username.';
+        statusEl.style.color = '#ff4d4d';
+        statusEl.innerText = '❌ Error: Siguraduhing naka-LIVE ka na at public ang account.';
       };
     }
 
     const grid = 15;
-    const cols = 12; // 180 / 15
-    const rows = 22; // 330 / 15
+    const cols = 12;
+    const rows = 22;
 
-    // HORIZONTAL ZIG-ZAG CLOSED LOOP (Kaliwa-pakanan)
     function buildHorizontalLoop() {
       let path = [];
       for (let r = rows - 1; r >= 0; r--) {
@@ -203,10 +207,15 @@
 
     function createGame(canvasId, color, coreColor, glowColor, scoreId) {
       const canvas = document.getElementById(canvasId);
+      let initialSnake = [];
+      for (let i = 14; i >= 1; i--) {
+        initialSnake.push(loopPath[i]);
+      }
+
       return {
-        pathIndex: 10,
-        length: 14,
-        snake: [],
+        pathIndex: 14,
+        snake: initialSnake,
+        growPending: 0,
         foods: [],
         score: 0,
         color: color,
@@ -251,7 +260,6 @@
       setTimeout(startNewRound, 2200);
     }
 
-    // Zero-duplicate spawner: sa bakanteng tile lang naglalagay
     function spawnFood(team, count) {
       if (isRoundEnding) return;
       const g = team === 'boy' ? boyGame : girlGame;
@@ -279,34 +287,33 @@
     function updateGame(g, teamName) {
       if (!isRoundEnding) {
         g.pathIndex = (g.pathIndex + 1) % loopPath.length;
-      }
-      const head = loopPath[g.pathIndex];
+        const newHead = loopPath[g.pathIndex];
+        g.snake.unshift(newHead);
 
-      g.snake = [];
-      for (let i = 0; i < g.length; i++) {
-        const idx = (g.pathIndex - i + loopPath.length) % loopPath.length;
-        g.snake.push(loopPath[idx]);
-      }
-
-      if (!isRoundEnding) {
-        let ateIndex = g.foods.findIndex(f => f.x === head.x && f.y === head.y);
+        let ateIndex = g.foods.findIndex(f => f.x === newHead.x && f.y === newHead.y);
         if (ateIndex !== -1) {
           g.foods.splice(ateIndex, 1);
           g.score++;
-          g.length += 2;
+          g.growPending += 2;
           g.scoreEl.innerText = g.score;
+        }
 
-          if (g.length >= loopPath.length - 1) {
-            triggerAutoWin(teamName);
-          }
+        if (g.growPending > 0) {
+          g.growPending--;
+        } else {
+          g.snake.pop();
+        }
+
+        if (g.snake.length >= loopPath.length - 1) {
+          triggerAutoWin(teamName);
         }
       }
 
+      const head = g.snake[0];
       const ctx = g.ctx;
       ctx.fillStyle = '#030306';
       ctx.fillRect(0, 0, g.canvas.width, g.canvas.height);
 
-      // Draw Glowing Neon Food Orbs (gaya ng nasa picture)
       g.foods.forEach(f => {
         const cx = f.x * grid + grid / 2;
         const cy = f.y * grid + grid / 2;
@@ -317,7 +324,6 @@
         ctx.arc(cx, cy, grid / 2.8, 0, Math.PI * 2);
         ctx.fill();
 
-        // Bright center highlight dot sa pagkain
         ctx.shadowBlur = 0;
         ctx.fillStyle = '#ffffff';
         ctx.beginPath();
@@ -325,12 +331,10 @@
         ctx.fill();
       });
 
-      // Draw 3D Multi-Layer Neon Tube Snake
       ctx.save();
       ctx.lineCap = 'round';
       ctx.lineJoin = 'round';
 
-      // Outer Neon Glow Tube
       ctx.lineWidth = grid - 1.5;
       ctx.strokeStyle = g.color;
       ctx.shadowBlur = 16;
@@ -345,14 +349,12 @@
       }
       ctx.stroke();
 
-      // Inner Neon Core Highlight (para magmukhang makinis na 3D tube)
       ctx.shadowBlur = 0;
       ctx.lineWidth = grid - 8;
       ctx.strokeStyle = g.coreColor;
       ctx.stroke();
       ctx.restore();
 
-      // Draw Cool Expressive Eyes sa Ulo ng Ahas
       const hCx = head.x * grid + grid / 2;
       const hCy = head.y * grid + grid / 2;
       const neck = g.snake[1] || head;
@@ -365,7 +367,6 @@
       ctx.arc(hCx + 2.6, hCy - 0.5, 2.5, 0, Math.PI * 2);
       ctx.fill();
 
-      // Pupils nakatingin sa direksyon ng ahas
       ctx.fillStyle = '#05050a';
       ctx.beginPath();
       ctx.arc(hCx - 2.6 + dirX * 0.9, hCy - 0.5 + dirY * 0.9, 1.2, 0, Math.PI * 2);
@@ -373,7 +374,6 @@
       ctx.fill();
     }
 
-    // Mas mabilis na galaw (50ms)
     setInterval(() => {
       updateGame(boyGame, 'boy');
       updateGame(girlGame, 'girl');
