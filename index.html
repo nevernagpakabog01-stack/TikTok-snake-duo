@@ -488,9 +488,11 @@
     }
 
     const loopPath = buildHorizontalLoop();
+    const targetWinLength = loopPath.length - 1;
     let boyWins = 0;
     let girlWins = 0;
     let isRoundEnding = false;
+    let winningTeam = null;
 
     let persistentQueue = {
       boy: 0,
@@ -554,6 +556,7 @@
       girlGame.scoreEl.innerText = '0';
       document.getElementById('winOverlay').style.display = 'none';
       isRoundEnding = false;
+      winningTeam = null;
 
       flushFoodQueue(boyGame);
       flushFoodQueue(girlGame);
@@ -562,14 +565,18 @@
     function triggerAutoWin(winnerTeam) {
       if (isRoundEnding) return;
       isRoundEnding = true;
+      winningTeam = winnerTeam;
       playWinSound();
 
-      const winGame = winnerTeam === 'boy' ? boyGame : girlGame;
-      if (winGame.foods.length > 0) {
-        persistentQueue[winnerTeam] += winGame.foods.length;
-        winGame.foods = [];
-        updateQueueBadges();
+      if (boyGame.foods.length > 0) {
+        persistentQueue.boy += boyGame.foods.length;
+        boyGame.foods = [];
       }
+      if (girlGame.foods.length > 0) {
+        persistentQueue.girl += girlGame.foods.length;
+        girlGame.foods = [];
+      }
+      updateQueueBadges();
 
       const overlay = document.getElementById('winOverlay');
       if (winnerTeam === 'boy') {
@@ -600,6 +607,12 @@
       const qCount = persistentQueue[g.teamKey];
       if (qCount <= 0 || isRoundEnding) return;
 
+      const projectedLength = g.snake.length + g.growPending + (g.foods.length * 2);
+      const remainingTilesToWin = targetWinLength - projectedLength;
+      const maxFoodsNeeded = Math.max(0, Math.ceil(remainingTilesToWin / 2));
+
+      if (maxFoodsNeeded <= 0) return;
+
       let emptyTiles = [];
       for (let x = 0; x < cols; x++) {
         for (let y = 0; y < rows; y++) {
@@ -616,7 +629,7 @@
         [emptyTiles[i], emptyTiles[j]] = [emptyTiles[j], emptyTiles[i]];
       }
 
-      const spawnNow = Math.min(qCount, emptyTiles.length);
+      const spawnNow = Math.min(qCount, maxFoodsNeeded, emptyTiles.length);
       const now = performance.now();
       for (let i = 0; i < spawnNow; i++) {
         g.foods.push({
@@ -658,8 +671,7 @@
         flushFoodQueue(g);
       }
 
-      // Huminto nang may ~0.5 cm na malinis na gap sa pagitan ng buntot at bunganga!
-      if (g.snake.length >= loopPath.length - 1) {
+      if (g.snake.length >= targetWinLength) {
         triggerAutoWin(teamName);
       }
     }
@@ -762,7 +774,12 @@
         });
       }
 
-      if (!g.wasGrowing && !isRoundEnding && g.prevSnake.length > 0) {
+      // Pag nanalo, iusog nang bahagya (38%) ang dulo ng buntot papalapit sa bunganga nang hindi nagdidikit!
+      if (isRoundEnding && winningTeam === g.teamKey && pts.length > 1) {
+        const tailPt = pts[pts.length - 1];
+        tailPt.x += (smoothHead.x - tailPt.x) * 0.38;
+        tailPt.y += (smoothHead.y - tailPt.y) * 0.38;
+      } else if (!g.wasGrowing && !isRoundEnding && g.prevSnake.length > 0) {
         const oldTail = g.prevSnake[g.prevSnake.length - 1];
         const currTail = g.snake[g.snake.length - 1];
         if (oldTail && currTail && (oldTail.x !== currTail.x || oldTail.y !== currTail.y)) {
