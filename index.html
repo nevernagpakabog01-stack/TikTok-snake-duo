@@ -504,7 +504,7 @@
       document.getElementById('girlQueueTag').innerText = persistentQueue.girl > 0 ? `Queue: +${persistentQueue.girl}` : '';
     }
 
-    function createGame(teamKey, canvasId, color, lightColor, glowColor, scoreId) {
+    function createGame(teamKey, canvasId, color, lightColor, outlineColor, glowColor, scoreId) {
       const canvas = document.getElementById(canvasId);
       let initialSnake = [];
       for (let i = 14; i >= 1; i--) {
@@ -522,6 +522,7 @@
         score: 0,
         color: color,
         lightColor: lightColor,
+        outlineColor: outlineColor,
         glowColor: glowColor,
         scoreEl: document.getElementById(scoreId),
         ctx: canvas.getContext('2d'),
@@ -529,12 +530,12 @@
       };
     }
 
-    let boyGame = createGame('boy', 'boyCanvas', '#1e90ff', '#66b8ff', '#0088ff', 'boyScore');
-    let girlGame = createGame('girl', 'girlCanvas', '#ff2a85', '#ff77b3', '#ff0066', 'girlScore');
+    let boyGame = createGame('boy', 'boyCanvas', '#1e90ff', '#7ac5ff', '#99d6ff', '#0088ff', 'boyScore');
+    let girlGame = createGame('girl', 'girlCanvas', '#ff2a85', '#ff85b8', '#ffb3d6', '#ff0066', 'girlScore');
 
     function startNewRound() {
-      boyGame = createGame('boy', 'boyCanvas', '#1e90ff', '#66b8ff', '#0088ff', 'boyScore');
-      girlGame = createGame('girl', 'girlCanvas', '#ff2a85', '#ff77b3', '#ff0066', 'girlScore');
+      boyGame = createGame('boy', 'boyCanvas', '#1e90ff', '#7ac5ff', '#99d6ff', '#0088ff', 'boyScore');
+      girlGame = createGame('girl', 'girlCanvas', '#ff2a85', '#ff85b8', '#ffb3d6', '#ff0066', 'girlScore');
       boyGame.scoreEl.innerText = '0';
       girlGame.scoreEl.innerText = '0';
       document.getElementById('winOverlay').style.display = 'none';
@@ -643,15 +644,35 @@
       }
     }
 
-    // Helper para gumuhit ng 4-pointed glowing neon star/diamond food orb
-    function drawStarOrb(ctx, cx, cy, outerR, innerR, angle) {
+    // Gumuhit ng smooth curved spline path para hindi pumapangit ang buntot sa pa-curve!
+    function traceSmoothSpline(ctx, pts) {
+      if (pts.length === 0) return;
+      ctx.beginPath();
+      ctx.moveTo(pts[0].x, pts[0].y);
+      if (pts.length === 1) return;
+      if (pts.length === 2) {
+        ctx.lineTo(pts[1].x, pts[1].y);
+        return;
+      }
+      for (let i = 1; i < pts.length - 1; i++) {
+        const xc = (pts[i].x + pts[i + 1].x) / 2;
+        const yc = (pts[i].y + pts[i + 1].y) / 2;
+        ctx.quadraticCurveTo(pts[i].x, pts[i].y, xc, yc);
+      }
+      const last = pts[pts.length - 1];
+      ctx.lineTo(last.x, last.y);
+    }
+
+    // Gumuhit ng 8-petal Neon Lotus Gem Food
+    function drawLotusGem(ctx, cx, cy, outerR, innerR, angle) {
       ctx.save();
       ctx.translate(cx, cy);
       ctx.rotate(angle);
       ctx.beginPath();
-      for (let i = 0; i < 8; i++) {
+      const spikes = 12;
+      for (let i = 0; i < spikes; i++) {
         const r = i % 2 === 0 ? outerR : innerR;
-        const a = (i * Math.PI) / 4;
+        const a = (i * Math.PI * 2) / spikes;
         if (i === 0) ctx.moveTo(Math.cos(a) * r, Math.sin(a) * r);
         else ctx.lineTo(Math.cos(a) * r, Math.sin(a) * r);
       }
@@ -665,39 +686,49 @@
       ctx.fillStyle = '#030306';
       ctx.fillRect(0, 0, g.canvas.width, g.canvas.height);
 
-      // 1. Pinagandang Umiilaw, Humihinga at Umiikot na Neon Star-Crystal Food!
+      // 1. Mas Magandang Neon Lotus Energy Gem Food (may orbiting ring + pulsing aura!)
       const now = Date.now();
-      const pulse = (Math.sin(now / 200) + 1) / 2; // 0 to 1 breathing wave
-      const spinAngle = (now / 900) % (Math.PI * 2);
-      const outerR = (grid * 0.36) + pulse * 1.9;
-      const innerR = outerR * 0.42;
+      const pulse = (Math.sin(now / 190) + 1) / 2;
+      const spinAngle = (now / 850) % (Math.PI * 2);
+      const outerR = (grid * 0.35) + pulse * 1.7;
+      const innerR = outerR * 0.48;
 
       g.foods.forEach((f, idx) => {
         const cx = f.x * grid + grid / 2;
         const cy = f.y * grid + grid / 2;
 
-        // Soft pulsing circular energy halo sa likod
+        // Soft pulsing outer glow halo
         ctx.save();
-        ctx.globalAlpha = 0.22 + pulse * 0.26;
+        ctx.globalAlpha = 0.2 + pulse * 0.25;
         ctx.fillStyle = g.color;
         ctx.beginPath();
-        ctx.arc(cx, cy, outerR + 2.5, 0, Math.PI * 2);
+        ctx.arc(cx, cy, outerR + 3, 0, Math.PI * 2);
         ctx.fill();
         ctx.restore();
 
-        // Main glowing 4-point neon star crystal
+        // Thin orbiting neon energy ring
+        ctx.save();
+        ctx.strokeStyle = g.outlineColor;
+        ctx.lineWidth = 0.9;
+        ctx.globalAlpha = 0.55 + pulse * 0.35;
+        ctx.beginPath();
+        ctx.arc(cx, cy, outerR + 1.3, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.restore();
+
+        // Glowing 6-point Neon Lotus Gem
         ctx.shadowBlur = 14 + pulse * 14;
         ctx.shadowColor = g.glowColor;
         ctx.fillStyle = g.color;
-        drawStarOrb(ctx, cx, cy, outerR, innerR, spinAngle + idx * 0.5);
+        drawLotusGem(ctx, cx, cy, outerR, innerR, spinAngle + idx * 0.6);
 
-        // Bright inner neon star core (walang white dots sa gitna, pure neon!)
+        // Bright inner neon core
         ctx.shadowBlur = 0;
         ctx.fillStyle = g.lightColor;
-        drawStarOrb(ctx, cx, cy, outerR * 0.58, innerR * 0.58, -spinAngle);
+        drawLotusGem(ctx, cx, cy, outerR * 0.55, innerR * 0.55, -spinAngle);
       });
 
-      // 2. Smooth 60fps Interpolated Snake Path Points
+      // 2. Smooth 60fps Interpolated Snake Points
       const t = isRoundEnding ? 1 : alpha;
       const headCurr = g.snake[0];
       const headPrev = g.prevSnake[0] || headCurr;
@@ -724,24 +755,28 @@
         });
       }
 
-      // 3. Solid Single-Color Smooth Neon Snake Body (Walang bilog-bilog sa katawan!)
+      // 3. Solid Single-Color Neon Snake Body na may Crisp Outline at Smooth Curves!
       ctx.save();
       ctx.lineCap = 'round';
       ctx.lineJoin = 'round';
-      ctx.lineWidth = grid - 2.5;
-      ctx.strokeStyle = g.color;
-      ctx.shadowBlur = 18;
-      ctx.shadowColor = g.glowColor;
 
-      ctx.beginPath();
-      for (let i = 0; i < pts.length; i++) {
-        if (i === 0) ctx.moveTo(pts[i].x, pts[i].y);
-        else ctx.lineTo(pts[i].x, pts[i].y);
-      }
+      // Layer A: Crisp Glowing Neon Outline Border
+      traceSmoothSpline(ctx, pts);
+      ctx.lineWidth = grid - 1.2;
+      ctx.strokeStyle = g.outlineColor;
+      ctx.shadowBlur = 16;
+      ctx.shadowColor = g.glowColor;
+      ctx.stroke();
+
+      // Layer B: Solid Single-Color Neon Fill (walang bilog-bilog sa katawan!)
+      ctx.shadowBlur = 0;
+      traceSmoothSpline(ctx, pts);
+      ctx.lineWidth = grid - 3.6;
+      ctx.strokeStyle = g.color;
       ctx.stroke();
       ctx.restore();
 
-      // 4. Mukha ng Ahas (Head + Glowing Eyes + Forked Tongue)
+      // 4. Mukha ng Ahas (Outlined Head + Glowing Eyes + Forked Tongue)
       const neck = g.snake[1] || headCurr;
       const dirX = Math.sign(headCurr.x - neck.x);
       const dirY = Math.sign(headCurr.y - neck.y);
@@ -765,14 +800,17 @@
         ctx.stroke();
       }
 
-      // Snake Head Base (same single solid neon color)
+      // Outlined Head Circle
       ctx.save();
       ctx.shadowBlur = 14;
       ctx.shadowColor = g.glowColor;
       ctx.fillStyle = g.color;
+      ctx.strokeStyle = g.outlineColor;
+      ctx.lineWidth = 1.4;
       ctx.beginPath();
-      ctx.arc(smoothHead.x, smoothHead.y, (grid - 2.2) / 2, 0, Math.PI * 2);
+      ctx.arc(smoothHead.x, smoothHead.y, (grid - 1.6) / 2, 0, Math.PI * 2);
       ctx.fill();
+      ctx.stroke();
       ctx.restore();
 
       // Eyes ng Ahas
