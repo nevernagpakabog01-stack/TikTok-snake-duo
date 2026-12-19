@@ -227,8 +227,8 @@
             else if (gName === 'rose' && (diamonds === 1 || diamonds === 0)) {
               queueFood('girl', 2 * addedCount);
             }
-            // 3. Live Fest 26 (1 coin) -> 2 FOOD BOY per send
-            else if (gName.includes('live fest') && (diamonds === 1 || diamonds === 0)) {
+            // 3. TikTok (1 coin) -> 2 FOOD BOY per send
+            else if (gName === 'tiktok' && (diamonds === 1 || diamonds === 0)) {
               queueFood('boy', 2 * addedCount);
             }
             // 4. Friendship Necklace (10 coins) -> 20 FOOD BOY per send
@@ -276,7 +276,6 @@
     let girlWins = 0;
     let isRoundEnding = false;
 
-    // Hiwalay na persistent queue para kahit mag-reset ang round, buo pa rin ang pila!
     let persistentQueue = {
       boy: 0,
       girl: 0
@@ -314,7 +313,6 @@
     let girlGame = createGame('girl', 'girlCanvas', '#ff2a85', '#ff85b8', '#ff0066', 'girlScore');
 
     function startNewRound() {
-      // Hindi ginagalaw ang persistentQueue — tuloy-tuloy pa rin ang nakapilang pagkain sa next round!
       boyGame = createGame('boy', 'boyCanvas', '#1e90ff', '#7cc4ff', '#0077ff', 'boyScore');
       girlGame = createGame('girl', 'girlCanvas', '#ff2a85', '#ff85b8', '#ff0066', 'girlScore');
       boyGame.scoreEl.innerText = '0';
@@ -330,7 +328,6 @@
       if (isRoundEnding) return;
       isRoundEnding = true;
 
-      // Kung may natitira pang foods sa screen ng nanalong team na hindi pa nakakain, ibalik sa queue para sa next round!
       const winGame = winnerTeam === 'boy' ? boyGame : girlGame;
       if (winGame.foods.length > 0) {
         persistentQueue[winnerTeam] += winGame.foods.length;
@@ -367,7 +364,6 @@
       const qCount = persistentQueue[g.teamKey];
       if (qCount <= 0 || isRoundEnding) return;
 
-      // Hanapin lahat ng bakanteng tiles (kasama ang bagong bakanteng pwesto sa likod ng buntot!)
       let emptyTiles = [];
       for (let x = 0; x < cols; x++) {
         for (let y = 0; y < rows; y++) {
@@ -379,7 +375,6 @@
 
       if (emptyTiles.length === 0) return;
 
-      // I-shuffle ang bakanteng tiles (kung isa na lang ang bakante sa dulo ng buntot, doon mismo ilalagay!)
       for (let i = emptyTiles.length - 1; i > 0; i--) {
         const j = Math.floor(Math.random() * (i + 1));
         [emptyTiles[i], emptyTiles[j]] = [emptyTiles[j], emptyTiles[i]];
@@ -410,11 +405,9 @@
         if (g.growPending > 0) {
           g.growPending--;
         } else {
-          // Pag-alis ng buntot, nagkakaroon ng bagong bakanteng tile sa likod
           g.snake.pop();
         }
 
-        // Kada hakbang ng ahas, kung may nakapila sa persistentQueue at may bakanteng space (gaya sa likod ng buntot), ilalagay agad!
         if (persistentQueue[g.teamKey] > 0) {
           flushFoodQueue(g);
         }
