@@ -59,6 +59,7 @@
       box-shadow: 0 0 20px rgba(0, 255, 136, 0.7);
     }
 
+    /* May maluwag na black space sa taas (padding-top: 195px) para sa Floating Gift Window! */
     .game-stage {
       position: relative;
       min-height: 100vh;
@@ -67,20 +68,20 @@
       flex-direction: column;
       align-items: center;
       justify-content: flex-start;
-      padding-top: 64px;
-      padding-bottom: 90px;
+      padding-top: 195px;
+      padding-bottom: 85px;
       background: #000000;
     }
 
     .header { display: flex; width: 92%; max-width: 400px; justify-content: space-around; margin-bottom: 8px; text-align: center; }
-    .boy-sub { color: #1e90ff; text-shadow: 0 0 10px #1e90ff; font-size: 14px; letter-spacing: 1px; }
-    .boy-main { color: #1e90ff; text-shadow: 0 0 24px #1e90ff; font-size: 50px; line-height: 1; margin-top: 2px; }
-    .girl-sub { color: #ff2a85; text-shadow: 0 0 10px #ff2a85; font-size: 14px; letter-spacing: 1px; }
-    .girl-main { color: #ff2a85; text-shadow: 0 0 24px #ff2a85; font-size: 50px; line-height: 1; margin-top: 2px; }
+    .boy-sub { color: #1e90ff; text-shadow: 0 0 10px #1e90ff; font-size: 13px; letter-spacing: 1px; }
+    .boy-main { color: #1e90ff; text-shadow: 0 0 24px #1e90ff; font-size: 46px; line-height: 1; margin-top: 2px; }
+    .girl-sub { color: #ff2a85; text-shadow: 0 0 10px #ff2a85; font-size: 13px; letter-spacing: 1px; }
+    .girl-main { color: #ff2a85; text-shadow: 0 0 24px #ff2a85; font-size: 46px; line-height: 1; margin-top: 2px; }
     .q-tag { font-family: sans-serif; font-size: 10px; color: #888; margin-top: 2px; height: 12px; }
 
     .arenas-wrap { position: relative; display: flex; gap: 6px; width: 92%; max-width: 400px; }
-    canvas { width: 50%; height: 48vh; background: #030306; border-radius: 10px; }
+    canvas { width: 50%; height: 41vh; background: #030306; border-radius: 10px; }
     #boyCanvas { border: 2px solid #1e90ff; box-shadow: 0 0 22px rgba(30, 144, 255, 0.65), inset 0 0 16px rgba(30, 144, 255, 0.25); }
     #girlCanvas { border: 2px solid #ff2a85; box-shadow: 0 0 22px rgba(255, 42, 133, 0.65), inset 0 0 16px rgba(255, 42, 133, 0.25); }
 
@@ -527,7 +528,6 @@
       };
     }
 
-    // Eksaktong kulay mula sa screenshot mo: Outer Neon Glow (#1e90ff / #ff2a85) + Bright Core (#7cc4ff / #ff85b8)
     let boyGame = createGame('boy', 'boyCanvas', '#1e90ff', '#7cc4ff', '#0077ff', 'boyScore');
     let girlGame = createGame('girl', 'girlCanvas', '#ff2a85', '#ff85b8', '#ff0066', 'girlScore');
 
@@ -735,12 +735,11 @@
         }
       }
 
-      // 3. Eksaktong Neon Tube Style mula sa Screenshot Mo (Outer Glow + Bright Neon Core!)
+      // 3. Original Neon Tube Style (Outer Glow + Bright Neon Core!)
       ctx.save();
       ctx.lineCap = 'round';
       ctx.lineJoin = 'round';
 
-      // Outer Neon Glow Layer (#1e90ff / #ff2a85)
       traceCleanSnakePath(ctx, pts);
       ctx.lineWidth = grid - 1.5;
       ctx.strokeStyle = g.color;
@@ -748,7 +747,6 @@
       ctx.shadowColor = g.glowColor;
       ctx.stroke();
 
-      // Bright Pastel-Neon Inner Core Layer (#7cc4ff / #ff85b8)
       ctx.shadowBlur = 0;
       traceCleanSnakePath(ctx, pts);
       ctx.lineWidth = grid - 8;
@@ -756,34 +754,21 @@
       ctx.stroke();
       ctx.restore();
 
-      // 4. Mukha ng Ahas (Eyes + Pupils)
+      // 4. Original Mukha ng Ahas (2 mata sa gitna ng ulo + pupils na sumusunod sa liko!)
       const neck = g.snake[1] || headCurr;
       const dirX = Math.sign(headCurr.x - neck.x);
       const dirY = Math.sign(headCurr.y - neck.y);
 
-      const eyeOffsetX = dirY !== 0 ? 2.6 : dirX * 1.2;
-      const eyeOffsetY = dirX !== 0 ? 2.6 : dirY * 1.2;
-
       ctx.fillStyle = '#ffffff';
       ctx.beginPath();
-      if (dirX !== 0) {
-        ctx.arc(smoothHead.x + eyeOffsetX, smoothHead.y - 2.6, 2.5, 0, Math.PI * 2);
-        ctx.arc(smoothHead.x + eyeOffsetX, smoothHead.y + 2.6, 2.5, 0, Math.PI * 2);
-      } else {
-        ctx.arc(smoothHead.x - 2.6, smoothHead.y + eyeOffsetY, 2.5, 0, Math.PI * 2);
-        ctx.arc(smoothHead.x + 2.6, smoothHead.y + eyeOffsetY, 2.5, 0, Math.PI * 2);
-      }
+      ctx.arc(smoothHead.x - 2.6, smoothHead.y - 0.5, 2.5, 0, Math.PI * 2);
+      ctx.arc(smoothHead.x + 2.6, smoothHead.y - 0.5, 2.5, 0, Math.PI * 2);
       ctx.fill();
 
       ctx.fillStyle = '#05050a';
       ctx.beginPath();
-      if (dirX !== 0) {
-        ctx.arc(smoothHead.x + eyeOffsetX + dirX * 0.9, smoothHead.y - 2.6, 1.2, 0, Math.PI * 2);
-        ctx.arc(smoothHead.x + eyeOffsetX + dirX * 0.9, smoothHead.y + 2.6, 1.2, 0, Math.PI * 2);
-      } else {
-        ctx.arc(smoothHead.x - 2.6, smoothHead.y + eyeOffsetY + dirY * 0.9, 1.2, 0, Math.PI * 2);
-        ctx.arc(smoothHead.x + 2.6, smoothHead.y + eyeOffsetY + dirY * 0.9, 1.2, 0, Math.PI * 2);
-      }
+      ctx.arc(smoothHead.x - 2.6 + dirX * 0.9, smoothHead.y - 0.5 + dirY * 0.9, 1.2, 0, Math.PI * 2);
+      ctx.arc(smoothHead.x + 2.6 + dirX * 0.9, smoothHead.y - 0.5 + dirY * 0.9, 1.2, 0, Math.PI * 2);
       ctx.fill();
     }
 
