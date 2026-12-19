@@ -343,7 +343,7 @@
       }, 115);
     }
 
-    // ================= TIKTOK LIVE & FAST ANTI-LAG 60FPS GAME ENGINE =================
+    // ================= TIKTOK LIVE & STRICT 4-GIFT ENGINE =================
     window.onload = () => {
       const savedKey = localStorage.getItem('eulerApiKey');
       const savedUser = localStorage.getItem('tiktokUser');
@@ -406,22 +406,18 @@
             const giftId = Number(msg.giftId || details.id || 0);
             const repeatCount = Math.max(1, Number(msg.repeatCount || msg.comboCount || 1));
             const repeatEnd = Boolean(msg.repeatEnd);
-            const groupId = msg.groupId || msg.comboId || '';
-            const senderId = msg.user?.userId || msg.userId || '';
-            const msgId = msg.common?.msgId || msg.msgId || item.id;
+            const groupId = String(msg.groupId || msg.comboId || '');
+            const senderId = String(msg.user?.userId || msg.userId || msg.user?.uniqueId || '');
+            const msgId = String(msg.common?.msgId || msg.msgId || item.id || '');
 
             const isGift = rawType.includes('gift') || rawName !== '' || giftId > 0;
             if (!isGift) return;
 
-            if (msgId) {
-              if (seenMsgIds.has(msgId)) return;
-              seenMsgIds.add(msgId);
-              if (seenMsgIds.size > 800) seenMsgIds.clear();
-            }
-
+            const gName = rawName.toLowerCase().trim();
             let addedCount = repeatCount;
-            if (groupId) {
-              const comboKey = `${senderId}_${groupId}_${rawName}_${giftId}`;
+
+            if (groupId && groupId !== '0') {
+              const comboKey = `${senderId}_${groupId}_${giftId || gName}`;
               const prevCount = comboTracker.get(comboKey) || 0;
               if (repeatCount > prevCount) {
                 addedCount = repeatCount - prevCount;
@@ -433,22 +429,30 @@
                 return;
               }
               if (repeatEnd) comboTracker.delete(comboKey);
-              if (comboTracker.size > 400) comboTracker.clear();
+              if (comboTracker.size > 500) comboTracker.clear();
+            } else if (msgId) {
+              if (seenMsgIds.has(msgId)) return;
+              seenMsgIds.add(msgId);
+              if (seenMsgIds.size > 1000) seenMsgIds.clear();
             }
 
-            const gName = rawName.toLowerCase().trim();
             document.getElementById('giftLog').innerText = `Last Gift: "${rawName}" (ID:${giftId}, ${diamonds}c) x${repeatCount}`;
 
-            if (gName.includes('rosa') || (gName.includes('rose') && diamonds === 10)) {
+            // STRICTLY YUNG APAT (4) NA GIFTS LANG SA CHART MO:
+            // 1. Rosa (10 coins) -> 20 FOOD GIRL
+            if (gName === 'rosa' || gName.includes('rosa') || (gName === 'rose' && diamonds === 10)) {
               queueFood('girl', 20 * addedCount);
             }
-            else if ((gName.includes('rose') || giftId === 5655) && (diamonds === 1 || diamonds === 0)) {
+            // 2. Rose (1 coin, ID 5655) -> 2 FOOD GIRL
+            else if ((gName === 'rose' || giftId === 5655) && (diamonds === 1 || diamonds === 0)) {
               queueFood('girl', 2 * addedCount);
             }
-            else if ((gName.includes('tiktok') || giftId === 5269) && (diamonds === 1 || diamonds === 0)) {
+            // 3. TikTok (1 coin, ID 5269) -> 2 FOOD BOY
+            else if ((gName === 'tiktok' || giftId === 5269) && (diamonds === 1 || diamonds === 0)) {
               queueFood('boy', 2 * addedCount);
             }
-            else if ((gName.includes('friendship') || gName.includes('necklace') || gName.includes('bear')) && (diamonds === 10 || diamonds === 0)) {
+            // 4. Friendship Necklace (10 coins) -> 20 FOOD BOY
+            else if ((gName.includes('friendship') || gName.includes('necklace')) && (diamonds === 10 || diamonds === 0)) {
               queueFood('boy', 20 * addedCount);
             }
           });
@@ -607,11 +611,11 @@
       const qCount = persistentQueue[g.teamKey];
       if (qCount <= 0 || isRoundEnding) return;
 
-      const projectedLength = g.snake.length + g.growPending + (g.foods.length * 2);
-      const remainingTilesToWin = targetWinLength - projectedLength;
-      const maxFoodsNeeded = Math.max(0, Math.ceil(remainingTilesToWin / 2));
+      const currentTotalLength = g.snake.length + g.growPending;
+      const totalFoodsNeededToWin = Math.max(0, Math.ceil((targetWinLength - currentTotalLength) / 2));
+      const slotsStillNeeded = Math.max(0, totalFoodsNeededToWin - g.foods.length);
 
-      if (maxFoodsNeeded <= 0) return;
+      if (slotsStillNeeded <= 0) return;
 
       let emptyTiles = [];
       for (let x = 0; x < cols; x++) {
@@ -629,7 +633,9 @@
         [emptyTiles[i], emptyTiles[j]] = [emptyTiles[j], emptyTiles[i]];
       }
 
-      const spawnNow = Math.min(qCount, maxFoodsNeeded, emptyTiles.length);
+      const spawnNow = Math.min(qCount, slotsStillNeeded, emptyTiles.length);
+      if (spawnNow <= 0) return;
+
       const now = performance.now();
       for (let i = 0; i < spawnNow; i++) {
         g.foods.push({
@@ -774,7 +780,6 @@
         });
       }
 
-      // Pag nanalo, iusog nang bahagya (38%) ang dulo ng buntot papalapit sa bunganga nang hindi nagdidikit!
       if (isRoundEnding && winningTeam === g.teamKey && pts.length > 1) {
         const tailPt = pts[pts.length - 1];
         tailPt.x += (smoothHead.x - tailPt.x) * 0.38;
