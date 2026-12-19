@@ -502,7 +502,7 @@
       document.getElementById('girlQueueTag').innerText = persistentQueue.girl > 0 ? `Queue: +${persistentQueue.girl}` : '';
     }
 
-    function createGame(teamKey, canvasId, fillColor, outlineColor, glowColor, scoreId) {
+    function createGame(teamKey, canvasId, color, coreColor, glowColor, scoreId) {
       const canvas = document.getElementById(canvasId);
       let initialSnake = [];
       for (let i = 14; i >= 1; i--) {
@@ -518,8 +518,8 @@
         wasGrowing: false,
         foods: [],
         score: 0,
-        fillColor: fillColor,
-        outlineColor: outlineColor,
+        color: color,
+        coreColor: coreColor,
         glowColor: glowColor,
         scoreEl: document.getElementById(scoreId),
         ctx: canvas.getContext('2d'),
@@ -527,12 +527,12 @@
       };
     }
 
-    // Matingkad at buong kulay sa loob (#1e90ff / #ff2a85) + maliwanag na neon outline (#80c8ff / #ff85b8)!
-    let boyGame = createGame('boy', 'boyCanvas', '#1e90ff', '#80c8ff', '#0088ff', 'boyScore');
+    // Eksaktong kulay mula sa screenshot mo: Outer Neon Glow (#1e90ff / #ff2a85) + Bright Core (#7cc4ff / #ff85b8)
+    let boyGame = createGame('boy', 'boyCanvas', '#1e90ff', '#7cc4ff', '#0077ff', 'boyScore');
     let girlGame = createGame('girl', 'girlCanvas', '#ff2a85', '#ff85b8', '#ff0066', 'girlScore');
 
     function startNewRound() {
-      boyGame = createGame('boy', 'boyCanvas', '#1e90ff', '#80c8ff', '#0088ff', 'boyScore');
+      boyGame = createGame('boy', 'boyCanvas', '#1e90ff', '#7cc4ff', '#0077ff', 'boyScore');
       girlGame = createGame('girl', 'girlCanvas', '#ff2a85', '#ff85b8', '#ff0066', 'girlScore');
       boyGame.scoreEl.innerText = '0';
       girlGame.scoreEl.innerText = '0';
@@ -682,14 +682,14 @@
 
         ctx.save();
         ctx.globalAlpha = 0.22 + pulse * 0.25;
-        ctx.fillStyle = g.fillColor;
+        ctx.fillStyle = g.color;
         ctx.beginPath();
         ctx.arc(cx, cy, gemSize + 2.8, 0, Math.PI * 2);
         ctx.fill();
         ctx.restore();
 
         ctx.save();
-        ctx.strokeStyle = g.outlineColor;
+        ctx.strokeStyle = g.coreColor;
         ctx.lineWidth = 1.1;
         ctx.globalAlpha = 0.65 + pulse * 0.3;
         ctx.beginPath();
@@ -699,11 +699,11 @@
 
         ctx.shadowBlur = 14 + pulse * 12;
         ctx.shadowColor = g.glowColor;
-        ctx.fillStyle = g.fillColor;
+        ctx.fillStyle = g.color;
         drawDiamondGem(ctx, cx, cy, gemSize, spinAngle + idx * 0.6);
 
         ctx.shadowBlur = 0;
-        ctx.fillStyle = g.outlineColor;
+        ctx.fillStyle = g.coreColor;
         drawDiamondGem(ctx, cx, cy, gemSize * 0.45, -spinAngle);
       });
 
@@ -735,88 +735,54 @@
         }
       }
 
-      // 3. Full Vibrant Colored Snake Body + Crisp Neon Outline!
+      // 3. Eksaktong Neon Tube Style mula sa Screenshot Mo (Outer Glow + Bright Neon Core!)
       ctx.save();
       ctx.lineCap = 'round';
       ctx.lineJoin = 'round';
 
-      // Layer A: Bright Crisp Neon Outline Border sa Labas
+      // Outer Neon Glow Layer (#1e90ff / #ff2a85)
       traceCleanSnakePath(ctx, pts);
-      ctx.lineWidth = grid - 1.2;
-      ctx.strokeStyle = g.outlineColor;
-      ctx.shadowBlur = 18;
+      ctx.lineWidth = grid - 1.5;
+      ctx.strokeStyle = g.color;
+      ctx.shadowBlur = 16;
       ctx.shadowColor = g.glowColor;
       ctx.stroke();
 
-      // Layer B: Matingkad at Buong Kulay sa Loob (walang bilog-bilog!)
+      // Bright Pastel-Neon Inner Core Layer (#7cc4ff / #ff85b8)
       ctx.shadowBlur = 0;
       traceCleanSnakePath(ctx, pts);
-      ctx.lineWidth = grid - 4.2;
-      ctx.strokeStyle = g.fillColor;
+      ctx.lineWidth = grid - 8;
+      ctx.strokeStyle = g.coreColor;
       ctx.stroke();
       ctx.restore();
 
-      // 4. Mukha ng Ahas (Outlined Head na may Full Color sa Loob + Eyes + Forked Tongue)
+      // 4. Mukha ng Ahas (Eyes + Pupils)
       const neck = g.snake[1] || headCurr;
       const dirX = Math.sign(headCurr.x - neck.x);
       const dirY = Math.sign(headCurr.y - neck.y);
 
-      const tongueWave = Math.sin(now / 160);
-      if (tongueWave > 0.35 && !isRoundEnding) {
-        const tongueLen = 4 + (tongueWave - 0.35) * 7;
-        const tx = smoothHead.x + dirX * (grid * 0.44);
-        const ty = smoothHead.y + dirY * (grid * 0.44);
-        const tipX = tx + dirX * tongueLen;
-        const tipY = ty + dirY * tongueLen;
-
-        ctx.strokeStyle = '#ff2a55';
-        ctx.lineWidth = 1.4;
-        ctx.beginPath();
-        ctx.moveTo(tx, ty);
-        ctx.lineTo(tipX, tipY);
-        ctx.lineTo(tipX + (dirY !== 0 ? -2 : dirX * 2), tipY + (dirX !== 0 ? -2 : dirY * 2));
-        ctx.moveTo(tipX, tipY);
-        ctx.lineTo(tipX + (dirY !== 0 ? 2 : dirX * 2), tipY + (dirX !== 0 ? 2 : dirY * 2));
-        ctx.stroke();
-      }
-
-      // Outlined Head na puno ng kulay sa loob
-      ctx.save();
-      ctx.shadowBlur = 14;
-      ctx.shadowColor = g.glowColor;
-      ctx.fillStyle = g.fillColor;
-      ctx.strokeStyle = g.outlineColor;
-      ctx.lineWidth = 1.8;
-      ctx.beginPath();
-      ctx.arc(smoothHead.x, smoothHead.y, (grid - 1.6) / 2, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.stroke();
-      ctx.restore();
-
-      // Eyes ng Ahas
-      const eyeOffsetX = dirY !== 0 ? 2.9 : dirX * 1.3;
-      const eyeOffsetY = dirX !== 0 ? 2.9 : dirY * 1.3;
+      const eyeOffsetX = dirY !== 0 ? 2.6 : dirX * 1.2;
+      const eyeOffsetY = dirX !== 0 ? 2.6 : dirY * 1.2;
 
       ctx.fillStyle = '#ffffff';
       ctx.beginPath();
       if (dirX !== 0) {
-        ctx.arc(smoothHead.x + eyeOffsetX, smoothHead.y - 2.6, 2.3, 0, Math.PI * 2);
-        ctx.arc(smoothHead.x + eyeOffsetX, smoothHead.y + 2.6, 2.3, 0, Math.PI * 2);
+        ctx.arc(smoothHead.x + eyeOffsetX, smoothHead.y - 2.6, 2.5, 0, Math.PI * 2);
+        ctx.arc(smoothHead.x + eyeOffsetX, smoothHead.y + 2.6, 2.5, 0, Math.PI * 2);
       } else {
-        ctx.arc(smoothHead.x - 2.6, smoothHead.y + eyeOffsetY, 2.3, 0, Math.PI * 2);
-        ctx.arc(smoothHead.x + 2.6, smoothHead.y + eyeOffsetY, 2.3, 0, Math.PI * 2);
+        ctx.arc(smoothHead.x - 2.6, smoothHead.y + eyeOffsetY, 2.5, 0, Math.PI * 2);
+        ctx.arc(smoothHead.x + 2.6, smoothHead.y + eyeOffsetY, 2.5, 0, Math.PI * 2);
       }
       ctx.fill();
 
-      // Pupils ng Ahas
       ctx.fillStyle = '#05050a';
       ctx.beginPath();
       if (dirX !== 0) {
-        ctx.arc(smoothHead.x + eyeOffsetX + dirX * 0.9, smoothHead.y - 2.6, 1.15, 0, Math.PI * 2);
-        ctx.arc(smoothHead.x + eyeOffsetX + dirX * 0.9, smoothHead.y + 2.6, 1.15, 0, Math.PI * 2);
+        ctx.arc(smoothHead.x + eyeOffsetX + dirX * 0.9, smoothHead.y - 2.6, 1.2, 0, Math.PI * 2);
+        ctx.arc(smoothHead.x + eyeOffsetX + dirX * 0.9, smoothHead.y + 2.6, 1.2, 0, Math.PI * 2);
       } else {
-        ctx.arc(smoothHead.x - 2.6, smoothHead.y + eyeOffsetY + dirY * 0.9, 1.15, 0, Math.PI * 2);
-        ctx.arc(smoothHead.x + 2.6, smoothHead.y + eyeOffsetY + dirY * 0.9, 1.15, 0, Math.PI * 2);
+        ctx.arc(smoothHead.x - 2.6, smoothHead.y + eyeOffsetY + dirY * 0.9, 1.2, 0, Math.PI * 2);
+        ctx.arc(smoothHead.x + 2.6, smoothHead.y + eyeOffsetY + dirY * 0.9, 1.2, 0, Math.PI * 2);
       }
       ctx.fill();
     }
