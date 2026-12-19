@@ -69,9 +69,27 @@
       flex-direction: column;
       align-items: center;
       justify-content: flex-start;
-      padding-top: 190px;
+      padding-top: 175px;
       padding-bottom: 50px;
       background: #000000;
+    }
+
+    /* MISMONG IMAGE MO (image_b38882e0.jpg) SA KANANG ITAAS */
+    .floating-gift-card {
+      position: absolute;
+      top: 16px;
+      right: 12px;
+      width: 132px;
+      border-radius: 12px;
+      overflow: hidden;
+      z-index: 25;
+      pointer-events: none;
+      box-shadow: 0 4px 18px rgba(0, 0, 0, 0.9);
+    }
+    .floating-gift-card img {
+      width: 100%;
+      height: auto;
+      display: block;
     }
 
     .header { display: flex; width: 92%; max-width: 400px; justify-content: space-around; margin-bottom: 8px; text-align: center; }
@@ -125,6 +143,11 @@
   </div>
 
   <div class="game-stage" id="gameStage">
+    <!-- MISMONG IMAGE MO SA KANANG ITAAS -->
+    <div class="floating-gift-card">
+      <img src="image_b38882e0.jpg" alt="Gift Guide">
+    </div>
+
     <div class="header">
       <div>
         <div class="boy-sub">BOY: <span id="boyWins">0</span></div>
@@ -494,7 +517,7 @@
     }
 
     const loopPath = buildHorizontalLoop();
-    const targetWinLength = loopPath.length; // 312 full tiles = sagad na sagad ang buntot bago ang bunganga!
+    const targetWinLength = loopPath.length;
     let boyWins = 0;
     let girlWins = 0;
     let isRoundEnding = false;
