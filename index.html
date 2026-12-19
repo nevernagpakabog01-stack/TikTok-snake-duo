@@ -63,6 +63,7 @@
     .boy-main { color: #1e90ff; text-shadow: 0 0 24px #1e90ff; font-size: 54px; line-height: 1; margin-top: 2px; }
     .girl-sub { color: #ff2a85; text-shadow: 0 0 10px #ff2a85; font-size: 14px; letter-spacing: 1px; }
     .girl-main { color: #ff2a85; text-shadow: 0 0 24px #ff2a85; font-size: 54px; line-height: 1; margin-top: 2px; }
+    .q-tag { font-family: sans-serif; font-size: 10px; color: #888; margin-top: 2px; height: 12px; }
 
     .arenas-wrap { position: relative; display: flex; gap: 6px; width: 92%; max-width: 400px; }
     canvas { width: 50%; height: 55vh; background: #030306; border-radius: 10px; }
@@ -108,10 +109,12 @@
       <div>
         <div class="boy-sub">BOY: <span id="boyWins">0</span></div>
         <div class="boy-main" id="boyScore">0</div>
+        <div class="q-tag" id="boyQueueTag"></div>
       </div>
       <div>
         <div class="girl-sub">GIRL: <span id="girlWins">0</span></div>
         <div class="girl-main" id="girlScore">0</div>
+        <div class="q-tag" id="girlQueueTag"></div>
       </div>
     </div>
 
@@ -204,7 +207,6 @@
                 addedCount = repeatCount - prevCount;
                 comboTracker.set(comboKey, repeatCount);
               } else if (repeatEnd) {
-                // Kapag natapos na ang combo at nag-send ulit ang viewer, i-reset ang tracker
                 comboTracker.delete(comboKey);
                 return;
               } else {
@@ -274,7 +276,18 @@
     let girlWins = 0;
     let isRoundEnding = false;
 
-    function createGame(canvasId, color, coreColor, glowColor, scoreId, carryOverQueue = 0) {
+    // Hiwalay na persistent queue para kahit mag-reset ang round, buo pa rin ang pila!
+    let persistentQueue = {
+      boy: 0,
+      girl: 0
+    };
+
+    function updateQueueBadges() {
+      document.getElementById('boyQueueTag').innerText = persistentQueue.boy > 0 ? `Queue: +${persistentQueue.boy}` : '';
+      document.getElementById('girlQueueTag').innerText = persistentQueue.girl > 0 ? `Queue: +${persistentQueue.girl}` : '';
+    }
+
+    function createGame(teamKey, canvasId, color, coreColor, glowColor, scoreId) {
       const canvas = document.getElementById(canvasId);
       let initialSnake = [];
       for (let i = 14; i >= 1; i--) {
@@ -282,11 +295,11 @@
       }
 
       return {
+        teamKey: teamKey,
         pathIndex: 14,
         snake: initialSnake,
         growPending: 0,
         foods: [],
-        foodQueue: carryOverQueue, // Dala pa rin ang natirang pagkain mula sa naunang round!
         score: 0,
         color: color,
         coreColor: coreColor,
@@ -297,16 +310,13 @@
       };
     }
 
-    let boyGame = createGame('boyCanvas', '#1e90ff', '#7cc4ff', '#0077ff', 'boyScore', 0);
-    let girlGame = createGame('girlCanvas', '#ff2a85', '#ff85b8', '#ff0066', 'girlScore', 0);
+    let boyGame = createGame('boy', 'boyCanvas', '#1e90ff', '#7cc4ff', '#0077ff', 'boyScore');
+    let girlGame = createGame('girl', 'girlCanvas', '#ff2a85', '#ff85b8', '#ff0066', 'girlScore');
 
     function startNewRound() {
-      // I-carry over ang sobrang foodQueue sa bagong round para walang sayang na Rose!
-      const boyLeftover = boyGame.foodQueue;
-      const girlLeftover = girlGame.foodQueue;
-
-      boyGame = createGame('boyCanvas', '#1e90ff', '#7cc4ff', '#0077ff', 'boyScore', boyLeftover);
-      girlGame = createGame('girlCanvas', '#ff2a85', '#ff85b8', '#ff0066', 'girlScore', girlLeftover);
+      // Hindi ginagalaw ang persistentQueue — tuloy-tuloy pa rin ang nakapilang pagkain sa next round!
+      boyGame = createGame('boy', 'boyCanvas', '#1e90ff', '#7cc4ff', '#0077ff', 'boyScore');
+      girlGame = createGame('girl', 'girlCanvas', '#ff2a85', '#ff85b8', '#ff0066', 'girlScore');
       boyGame.scoreEl.innerText = '0';
       girlGame.scoreEl.innerText = '0';
       document.getElementById('winOverlay').style.display = 'none';
@@ -319,6 +329,14 @@
     function triggerAutoWin(winnerTeam) {
       if (isRoundEnding) return;
       isRoundEnding = true;
+
+      // Kung may natitira pang foods sa screen ng nanalong team na hindi pa nakakain, ibalik sa queue para sa next round!
+      const winGame = winnerTeam === 'boy' ? boyGame : girlGame;
+      if (winGame.foods.length > 0) {
+        persistentQueue[winnerTeam] += winGame.foods.length;
+        winGame.foods = [];
+        updateQueueBadges();
+      }
 
       const overlay = document.getElementById('winOverlay');
       if (winnerTeam === 'boy') {
@@ -338,14 +356,18 @@
     }
 
     function queueFood(team, count) {
-      const g = team === 'boy' ? boyGame : girlGame;
-      g.foodQueue += count;
-      if (!isRoundEnding) flushFoodQueue(g);
+      persistentQueue[team] += count;
+      updateQueueBadges();
+      if (!isRoundEnding) {
+        flushFoodQueue(team === 'boy' ? boyGame : girlGame);
+      }
     }
 
     function flushFoodQueue(g) {
-      if (g.foodQueue <= 0 || isRoundEnding) return;
+      const qCount = persistentQueue[g.teamKey];
+      if (qCount <= 0 || isRoundEnding) return;
 
+      // Hanapin lahat ng bakanteng tiles (kasama ang bagong bakanteng pwesto sa likod ng buntot!)
       let emptyTiles = [];
       for (let x = 0; x < cols; x++) {
         for (let y = 0; y < rows; y++) {
@@ -357,16 +379,18 @@
 
       if (emptyTiles.length === 0) return;
 
+      // I-shuffle ang bakanteng tiles (kung isa na lang ang bakante sa dulo ng buntot, doon mismo ilalagay!)
       for (let i = emptyTiles.length - 1; i > 0; i--) {
         const j = Math.floor(Math.random() * (i + 1));
         [emptyTiles[i], emptyTiles[j]] = [emptyTiles[j], emptyTiles[i]];
       }
 
-      const spawnNow = Math.min(g.foodQueue, emptyTiles.length);
+      const spawnNow = Math.min(qCount, emptyTiles.length);
       for (let i = 0; i < spawnNow; i++) {
         g.foods.push({x: emptyTiles[i].x, y: emptyTiles[i].y});
       }
-      g.foodQueue -= spawnNow;
+      persistentQueue[g.teamKey] -= spawnNow;
+      updateQueueBadges();
     }
 
     function updateGame(g, teamName) {
@@ -386,11 +410,14 @@
         if (g.growPending > 0) {
           g.growPending--;
         } else {
+          // Pag-alis ng buntot, nagkakaroon ng bagong bakanteng tile sa likod
           g.snake.pop();
         }
 
-        // Tuloy-tuloy na ilabas ang nakapilang pagkain sa bawat galaw hangga't may bakanteng pwesto!
-        if (g.foodQueue > 0) flushFoodQueue(g);
+        // Kada hakbang ng ahas, kung may nakapila sa persistentQueue at may bakanteng space (gaya sa likod ng buntot), ilalagay agad!
+        if (persistentQueue[g.teamKey] > 0) {
+          flushFoodQueue(g);
+        }
 
         if (g.snake.length >= loopPath.length - 1) {
           triggerAutoWin(teamName);
