@@ -131,7 +131,7 @@
     };
 
     let ws = null;
-    const seenMsgIds = new Set(); // Para hindi ma-doble ang parehong packet pero instant bawat tap!
+    const seenMsgIds = new Set();
 
     function connectLive() {
       const apiKey = document.getElementById('apiKeyInput').value.trim();
@@ -185,7 +185,6 @@
             const isGift = rawType.includes('gift') || rawName !== '' || msg.giftId !== undefined;
             if (!isGift) return;
 
-            // Iwasan lang ma-process nang dalawang beses ang eksaktong parehong message ID
             if (msgId) {
               if (seenMsgIds.has(msgId)) return;
               seenMsgIds.add(msgId);
@@ -195,7 +194,6 @@
             const gName = rawName.toLowerCase().trim();
             document.getElementById('giftLog').innerText = `Last Gift: "${rawName}" (${diamonds} coins)`;
 
-            // INSTANT SPAWN KADA SEND / KADA TAP (hindi na naghihintay matapos ang combo!):
             // 1. Rosa (10 coins) -> 20 FOOD GIRL
             if (gName === 'rosa' || (gName.includes('rose') && diamonds === 10)) {
               spawnFood('girl', 20);
@@ -352,10 +350,8 @@
           g.snake.pop();
         }
 
-        // Eksaktong pagdikit ng ulo sa dulo ng buntot -> WIN AGAD!
-        const tail = g.snake[g.snake.length - 1];
-        const isTouchingTail = Math.abs(newHead.x - tail.x) + Math.abs(newHead.y - tail.y) === 1;
-        if (g.snake.length >= loopPath.length - 2 || (g.snake.length > 20 && isTouchingTail)) {
+        // Mananalo lang kapag napuno na talaga ang buong box at umikot ang ulo hanggang likod ng buntot!
+        if (g.snake.length >= loopPath.length - 1) {
           triggerAutoWin(teamName);
         }
       }
