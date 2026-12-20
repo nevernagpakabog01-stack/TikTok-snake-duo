@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
+  <meta name="referrer" content="no-referrer">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <title>Neon Snake Duo</title>
   <style>
@@ -93,17 +94,17 @@
       display: block;
     }
 
-    /* LIVE GIFT ALERT WITH SENDER PROFILE PICTURE */
+    /* LIVE GIFT ALERT WITH SENDER REAL TIKTOK PROFILE PICTURE */
     #liveGiftAlert {
       position: absolute;
-      top: 158px;
+      top: 152px;
       left: 50%;
       transform: translateX(-50%);
       background: rgba(12, 12, 20, 0.95);
       border: 2px solid #00ff88;
       color: #fff;
       padding: 5px 14px 5px 6px;
-      border-radius: 26px;
+      border-radius: 28px;
       font-family: 'Arial', sans-serif;
       font-size: 12px;
       font-weight: bold;
@@ -118,24 +119,26 @@
       pointer-events: none;
     }
     #senderAvatar {
-      width: 32px;
-      height: 32px;
+      width: 36px;
+      height: 36px;
       border-radius: 50%;
       object-fit: cover;
       border: 2px solid #fff;
       background: #1c1c28;
       flex-shrink: 0;
     }
-    #senderFallback {
-      width: 32px;
-      height: 32px;
+    #senderInitials {
+      width: 36px;
+      height: 36px;
       border-radius: 50%;
       background: #1c1c28;
       border: 2px solid #fff;
+      color: #fff;
+      font-weight: 900;
+      font-size: 14px;
       display: none;
       align-items: center;
       justify-content: center;
-      font-size: 15px;
       flex-shrink: 0;
     }
 
@@ -186,7 +189,7 @@
       <button class="c-btn" id="sfxBtn" onclick="toggleSfx()">🔊 SFX: ON</button>
     </div>
     <div id="status">Ilagay ang API Key at TikTok @username</div>
-    <div id="giftLog">Sender Profile Photo + Exact Gift Counter Ready!</div>
+    <div id="giftLog">Real TikTok Sender Avatar + Exact Counter Ready!</div>
   </div>
 
   <div class="game-stage" id="gameStage">
@@ -195,8 +198,8 @@
     </div>
 
     <div id="liveGiftAlert">
-      <img id="senderAvatar" src="" alt="" onerror="this.style.display='none'; document.getElementById('senderFallback').style.display='flex';">
-      <div id="senderFallback">🎁</div>
+      <img id="senderAvatar" referrerpolicy="no-referrer" src="" alt="">
+      <div id="senderInitials"></div>
       <div id="liveGiftText"></div>
     </div>
 
@@ -345,7 +348,7 @@
       });
     }
 
-    // ================= BULLETPROOF GIFT & SENDER AVATAR DISPLAY =================
+    // ================= DEEP TIKTOK AVATAR EXTRACTOR & DISPLAY =================
     window.onload = () => {
       const savedKey = localStorage.getItem('eulerApiKey');
       const savedUser = localStorage.getItem('tiktokUser');
@@ -363,46 +366,68 @@
     }
 
     function extractSenderAvatar(msg) {
-      const u = msg.user || msg.sender || {};
-      return (
+      const u = msg.user || msg.sender || msg.data?.user || {};
+      const direct =
         u.profilePictureUrl ||
+        u.avatarUrl ||
         u.avatarThumb?.urlList?.[0] ||
         u.avatarThumb?.urls?.[0] ||
         u.avatarMedium?.urlList?.[0] ||
+        u.avatarMedium?.urls?.[0] ||
         u.avatarLarge?.urlList?.[0] ||
+        u.avatarLarger?.urlList?.[0] ||
         msg.profilePictureUrl ||
-        ''
-      );
+        '';
+
+      if (direct && typeof direct === 'string' && direct.startsWith('http')) {
+        return direct;
+      }
+
+      // Fallback deep scan inside user object for any https image URL
+      try {
+        const rawStr = JSON.stringify(u);
+        const match = rawStr.match(/https:\/\/[^"\\]+(?:tiktokcdn|ibytedtos|muscdn)[^"\\]+/i);
+        if (match && match[0]) return match[0];
+      } catch (e) {}
+
+      return '';
     }
 
     function showLiveGiftBanner(sender, avatarUrl, giftName, team, foodAmount) {
       const el = document.getElementById('liveGiftAlert');
       const imgEl = document.getElementById('senderAvatar');
-      const fbEl = document.getElementById('senderFallback');
+      const initEl = document.getElementById('senderInitials');
       const textEl = document.getElementById('liveGiftText');
 
       const color = team === 'boy' ? '#1e90ff' : '#ff2a85';
       const label = team === 'boy' ? 'BOY' : 'GIRL';
+      const initials = (sender || 'V').trim().slice(0, 2).toUpperCase();
 
       el.style.borderColor = color;
       el.style.boxShadow = `0 0 18px ${team === 'boy' ? 'rgba(30, 144, 255, 0.55)' : 'rgba(255, 42, 133, 0.55)'}`;
+      imgEl.style.borderColor = color;
+      initEl.style.borderColor = color;
+      initEl.innerText = initials;
 
       if (avatarUrl) {
-        fbEl.style.display = 'none';
-        imgEl.style.borderColor = color;
+        initEl.style.display = 'none';
         imgEl.style.display = 'block';
+        imgEl.referrerPolicy = 'no-referrer';
+        imgEl.onerror = () => {
+          imgEl.style.display = 'none';
+          initEl.style.display = 'flex';
+        };
         imgEl.src = avatarUrl;
       } else {
         imgEl.style.display = 'none';
-        fbEl.style.borderColor = color;
-        fbEl.style.display = 'flex';
+        initEl.style.display = 'flex';
       }
 
       textEl.innerHTML = `<span style="color:${color};">${escapeHtml(sender)}</span>: ${escapeHtml(giftName)} <span style="color:#00ff88;">+${foodAmount} ${label}</span>`;
       el.style.opacity = '1';
 
       if (alertTimer) clearTimeout(alertTimer);
-      alertTimer = setTimeout(() => { el.style.opacity = '0'; }, 3000);
+      alertTimer = setTimeout(() => { el.style.opacity = '0'; }, 3200);
     }
 
     function connectLive() {
