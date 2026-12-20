@@ -93,24 +93,50 @@
       display: block;
     }
 
+    /* LIVE GIFT ALERT WITH SENDER PROFILE PICTURE */
     #liveGiftAlert {
       position: absolute;
-      top: 168px;
+      top: 158px;
       left: 50%;
       transform: translateX(-50%);
-      background: rgba(15, 15, 24, 0.92);
-      border: 1.5px solid #00ff88;
+      background: rgba(12, 12, 20, 0.95);
+      border: 2px solid #00ff88;
       color: #fff;
-      padding: 4px 12px;
-      border-radius: 14px;
+      padding: 5px 14px 5px 6px;
+      border-radius: 26px;
       font-family: 'Arial', sans-serif;
-      font-size: 11px;
+      font-size: 12px;
       font-weight: bold;
       white-space: nowrap;
       z-index: 30;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      box-shadow: 0 4px 18px rgba(0, 0, 0, 0.85);
       opacity: 0;
       transition: opacity 0.2s ease;
       pointer-events: none;
+    }
+    #senderAvatar {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 2px solid #fff;
+      background: #1c1c28;
+      flex-shrink: 0;
+    }
+    #senderFallback {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: #1c1c28;
+      border: 2px solid #fff;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      font-size: 15px;
+      flex-shrink: 0;
     }
 
     .header { display: flex; width: 92%; max-width: 400px; justify-content: space-around; margin-bottom: 8px; text-align: center; }
@@ -160,7 +186,7 @@
       <button class="c-btn" id="sfxBtn" onclick="toggleSfx()">🔊 SFX: ON</button>
     </div>
     <div id="status">Ilagay ang API Key at TikTok @username</div>
-    <div id="giftLog">100% Exact Gift & Combo Counter Ready!</div>
+    <div id="giftLog">Sender Profile Photo + Exact Gift Counter Ready!</div>
   </div>
 
   <div class="game-stage" id="gameStage">
@@ -168,7 +194,11 @@
       <img src="image_b38882e0.jpg" alt="Gift Guide">
     </div>
 
-    <div id="liveGiftAlert"></div>
+    <div id="liveGiftAlert">
+      <img id="senderAvatar" src="" alt="" onerror="this.style.display='none'; document.getElementById('senderFallback').style.display='flex';">
+      <div id="senderFallback">🎁</div>
+      <div id="liveGiftText"></div>
+    </div>
 
     <div class="header">
       <div>
@@ -315,7 +345,7 @@
       });
     }
 
-    // ================= BULLETPROOF GIFT & COMBO COUNTER =================
+    // ================= BULLETPROOF GIFT & SENDER AVATAR DISPLAY =================
     window.onload = () => {
       const savedKey = localStorage.getItem('eulerApiKey');
       const savedUser = localStorage.getItem('tiktokUser');
@@ -328,15 +358,51 @@
     const comboTracker = new Map();
     let alertTimer = null;
 
-    function showLiveGiftBanner(sender, giftName, team, foodAmount) {
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+    }
+
+    function extractSenderAvatar(msg) {
+      const u = msg.user || msg.sender || {};
+      return (
+        u.profilePictureUrl ||
+        u.avatarThumb?.urlList?.[0] ||
+        u.avatarThumb?.urls?.[0] ||
+        u.avatarMedium?.urlList?.[0] ||
+        u.avatarLarge?.urlList?.[0] ||
+        msg.profilePictureUrl ||
+        ''
+      );
+    }
+
+    function showLiveGiftBanner(sender, avatarUrl, giftName, team, foodAmount) {
       const el = document.getElementById('liveGiftAlert');
+      const imgEl = document.getElementById('senderAvatar');
+      const fbEl = document.getElementById('senderFallback');
+      const textEl = document.getElementById('liveGiftText');
+
       const color = team === 'boy' ? '#1e90ff' : '#ff2a85';
       const label = team === 'boy' ? 'BOY' : 'GIRL';
+
       el.style.borderColor = color;
-      el.innerHTML = `🎁 <span style="color:${color};">${sender}</span>: ${giftName} <span style="color:#00ff88;">+${foodAmount} ${label}</span>`;
+      el.style.boxShadow = `0 0 18px ${team === 'boy' ? 'rgba(30, 144, 255, 0.55)' : 'rgba(255, 42, 133, 0.55)'}`;
+
+      if (avatarUrl) {
+        fbEl.style.display = 'none';
+        imgEl.style.borderColor = color;
+        imgEl.style.display = 'block';
+        imgEl.src = avatarUrl;
+      } else {
+        imgEl.style.display = 'none';
+        fbEl.style.borderColor = color;
+        fbEl.style.display = 'flex';
+      }
+
+      textEl.innerHTML = `<span style="color:${color};">${escapeHtml(sender)}</span>: ${escapeHtml(giftName)} <span style="color:#00ff88;">+${foodAmount} ${label}</span>`;
       el.style.opacity = '1';
+
       if (alertTimer) clearTimeout(alertTimer);
-      alertTimer = setTimeout(() => { el.style.opacity = '0'; }, 2400);
+      alertTimer = setTimeout(() => { el.style.opacity = '0'; }, 3000);
     }
 
     function connectLive() {
@@ -392,13 +458,13 @@
             const repeatEnd = Boolean(msg.repeatEnd);
             const groupId = String(msg.groupId || msg.comboId || '');
             const senderName = String(msg.user?.nickname || msg.user?.uniqueId || msg.nickname || 'Viewer');
+            const senderAvatar = extractSenderAvatar(msg);
             const senderId = String(msg.user?.userId || msg.userId || msg.user?.uniqueId || senderName);
             const msgId = String(msg.common?.msgId || msg.msgId || item.id || '');
 
             const isGift = rawType.includes('gift') || rawName !== '' || giftId > 0;
             if (!isGift) return;
 
-            // Prevent exact duplicate network packet only
             if (msgId) {
               const dedupKey = `${msgId}_${repeatCount}_${repeatEnd ? 1 : 0}`;
               if (seenMsgIds.has(dedupKey)) return;
@@ -416,7 +482,6 @@
                 addedCount = repeatCount - prevCount;
                 comboTracker.set(comboKey, repeatCount);
               } else {
-                // Already counted up to this repeatCount
                 if (repeatEnd) comboTracker.delete(comboKey);
                 return;
               }
@@ -425,7 +490,6 @@
               }
               if (comboTracker.size > 800) comboTracker.clear();
             } else {
-              // Non-combo single gift: always count full repeatCount
               addedCount = repeatCount;
             }
 
@@ -437,25 +501,25 @@
             if (gName === 'rosa' || gName.includes('rosa') || (gName === 'rose' && diamonds === 10)) {
               const totalFood = 20 * addedCount;
               queueFood('girl', totalFood);
-              showLiveGiftBanner(senderName, `${rawName || 'Rosa'} x${addedCount}`, 'girl', totalFood);
+              showLiveGiftBanner(senderName, senderAvatar, `${rawName || 'Rosa'} x${repeatCount}`, 'girl', totalFood);
             }
             // 2. ROSE (1 coin) -> 2 FOOD GIRL
             else if (gName === 'rose' || giftId === 5655) {
               const totalFood = 2 * addedCount;
               queueFood('girl', totalFood);
-              showLiveGiftBanner(senderName, `${rawName || 'Rose'} x${addedCount}`, 'girl', totalFood);
+              showLiveGiftBanner(senderName, senderAvatar, `${rawName || 'Rose'} x${repeatCount}`, 'girl', totalFood);
             }
             // 3. TIKTOK (1 coin) -> 2 FOOD BOY
             else if (gName === 'tiktok' || giftId === 5269) {
               const totalFood = 2 * addedCount;
               queueFood('boy', totalFood);
-              showLiveGiftBanner(senderName, `${rawName || 'TikTok'} x${addedCount}`, 'boy', totalFood);
+              showLiveGiftBanner(senderName, senderAvatar, `${rawName || 'TikTok'} x${repeatCount}`, 'boy', totalFood);
             }
             // 4. FRIENDSHIP NECKLACE (10 coins) -> 20 FOOD BOY
             else if (gName.includes('friendship') || gName.includes('necklace')) {
               const totalFood = 20 * addedCount;
               queueFood('boy', totalFood);
-              showLiveGiftBanner(senderName, `${rawName || 'Necklace'} x${addedCount}`, 'boy', totalFood);
+              showLiveGiftBanner(senderName, senderAvatar, `${rawName || 'Necklace'} x${repeatCount}`, 'boy', totalFood);
             }
           });
         } catch (e) {}
