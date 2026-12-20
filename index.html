@@ -140,7 +140,7 @@
       <button class="c-btn" id="sfxBtn" onclick="toggleSfx()">🔊 SFX: ON</button>
     </div>
     <div id="status">Ilagay ang API Key at TikTok @username</div>
-    <div id="giftLog">Upload bgm.mp3 or bgm.m4a in GitHub for custom music!</div>
+    <div id="giftLog">5-Second Auto-Spawn + Custom BGM Ready!</div>
   </div>
 
   <div class="game-stage" id="gameStage">
@@ -500,16 +500,16 @@
     let boyGame = createGame('boy', 'boyCanvas', '#1e90ff', '#7cc4ff', '#0077ff', 'rgba(30, 144, 255, 0.26)', 'boyScore');
     let girlGame = createGame('girl', 'girlCanvas', '#ff2a85', '#ff85b8', '#ff0066', 'rgba(255, 42, 133, 0.26)', 'girlScore');
 
-    // SLOW AUTO-SPAWN: 1 random apple every 8 seconds (max 1 free apple at a time per arena)
+    // AUTO-SPAWN EVERY 5 SECONDS: 1 random apple every 5s (max 2 free apples at a time per arena)
     setInterval(() => {
       if (isRoundEnding) return;
-      if (boyGame.foods.length < 1 && persistentQueue.boy === 0) {
+      if (boyGame.foods.length < 2 && persistentQueue.boy === 0) {
         queueFood('boy', 1);
       }
-      if (girlGame.foods.length < 1 && persistentQueue.girl === 0) {
+      if (girlGame.foods.length < 2 && persistentQueue.girl === 0) {
         queueFood('girl', 1);
       }
-    }, 8000);
+    }, 5000);
 
     function startNewRound() {
       boyGame = createGame('boy', 'boyCanvas', '#1e90ff', '#7cc4ff', '#0077ff', 'rgba(30, 144, 255, 0.26)', 'boyScore');
