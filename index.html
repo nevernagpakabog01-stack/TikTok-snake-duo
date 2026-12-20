@@ -94,12 +94,13 @@
       display: block;
     }
 
+    /* INSTANT ZERO-DELAY GIFT NOTIFICATION */
     #liveGiftAlert {
       position: absolute;
       top: 152px;
       left: 50%;
       transform: translateX(-50%);
-      background: rgba(12, 12, 20, 0.95);
+      background: rgba(12, 12, 20, 0.96);
       border: 2px solid #00ff88;
       color: #fff;
       padding: 5px 14px 5px 6px;
@@ -109,12 +110,10 @@
       font-weight: bold;
       white-space: nowrap;
       z-index: 30;
-      display: flex;
+      display: none;
       align-items: center;
       gap: 8px;
       box-shadow: 0 4px 18px rgba(0, 0, 0, 0.85);
-      opacity: 0;
-      transition: opacity 0.2s ease;
       pointer-events: none;
     }
     #senderAvatar {
@@ -188,7 +187,7 @@
       <button class="c-btn" id="sfxBtn" onclick="toggleSfx()">🔊 SFX: BOOSTED</button>
     </div>
     <div id="status">Ilagay ang API Key at TikTok @username</div>
-    <div id="giftLog">Boosted Eat SFX + Sender Profile Photo Ready!</div>
+    <div id="giftLog">Zero-Delay Food + Profile Notification Ready!</div>
   </div>
 
   <div class="game-stage" id="gameStage">
@@ -295,7 +294,6 @@
       if (sfxEnabled) playEatSound('girl');
     }
 
-    // LOUD & PUNCHY DUAL-LAYER EAT SFX ("POP + SPARKLE")
     function playEatSound(team) {
       if (!sfxEnabled) return;
       unlockAudio();
@@ -304,7 +302,6 @@
       const now = audioCtx.currentTime;
       const dest = masterCompressor || audioCtx.destination;
 
-      // Layer 1: Crisp high sparkle sweep
       const osc1 = audioCtx.createOscillator();
       const gain1 = audioCtx.createGain();
       osc1.type = 'sine';
@@ -321,7 +318,6 @@
       osc1.start(now);
       osc1.stop(now + 0.10);
 
-      // Layer 2: Punchy mid-body pop
       const osc2 = audioCtx.createOscillator();
       const gain2 = audioCtx.createGain();
       osc2.type = 'triangle';
@@ -376,7 +372,7 @@
       });
     }
 
-    // ================= DEEP TIKTOK AVATAR EXTRACTOR & DISPLAY =================
+    // ================= ZERO-DELAY SYNCHRONOUS FOOD + NOTIF TRIGGER =================
     window.onload = () => {
       const savedKey = localStorage.getItem('eulerApiKey');
       const savedUser = localStorage.getItem('tiktokUser');
@@ -420,7 +416,11 @@
       return '';
     }
 
-    function showLiveGiftBanner(sender, avatarUrl, giftName, team, foodAmount) {
+    function triggerGiftSimultaneous(sender, avatarUrl, giftName, team, addedFood, displayRepeat) {
+      // 1. Spawn food immediately on the exact same tick
+      queueFood(team, addedFood);
+
+      // 2. Render notification immediately with zero transition lag
       const el = document.getElementById('liveGiftAlert');
       const imgEl = document.getElementById('senderAvatar');
       const initEl = document.getElementById('senderInitials');
@@ -450,11 +450,11 @@
         initEl.style.display = 'flex';
       }
 
-      textEl.innerHTML = `<span style="color:${color};">${escapeHtml(sender)}</span>: ${escapeHtml(giftName)} <span style="color:#00ff88;">+${foodAmount} ${label}</span>`;
-      el.style.opacity = '1';
+      textEl.innerHTML = `<span style="color:${color};">${escapeHtml(sender)}</span>: ${escapeHtml(giftName)} x${displayRepeat} <span style="color:#00ff88;">+${addedFood} ${label}</span>`;
+      el.style.display = 'flex';
 
       if (alertTimer) clearTimeout(alertTimer);
-      alertTimer = setTimeout(() => { el.style.opacity = '0'; }, 3200);
+      alertTimer = setTimeout(() => { el.style.display = 'none'; }, 2600);
     }
 
     function connectLive() {
@@ -551,27 +551,19 @@
 
             // 1. ROSA (10 coins) -> 20 FOOD GIRL
             if (gName === 'rosa' || gName.includes('rosa') || (gName === 'rose' && diamonds === 10)) {
-              const totalFood = 20 * addedCount;
-              queueFood('girl', totalFood);
-              showLiveGiftBanner(senderName, senderAvatar, `${rawName || 'Rosa'} x${repeatCount}`, 'girl', totalFood);
+              triggerGiftSimultaneous(senderName, senderAvatar, rawName || 'Rosa', 'girl', 20 * addedCount, repeatCount);
             }
             // 2. ROSE (1 coin) -> 2 FOOD GIRL
             else if (gName === 'rose' || giftId === 5655) {
-              const totalFood = 2 * addedCount;
-              queueFood('girl', totalFood);
-              showLiveGiftBanner(senderName, senderAvatar, `${rawName || 'Rose'} x${repeatCount}`, 'girl', totalFood);
+              triggerGiftSimultaneous(senderName, senderAvatar, rawName || 'Rose', 'girl', 2 * addedCount, repeatCount);
             }
             // 3. TIKTOK (1 coin) -> 2 FOOD BOY
             else if (gName === 'tiktok' || giftId === 5269) {
-              const totalFood = 2 * addedCount;
-              queueFood('boy', totalFood);
-              showLiveGiftBanner(senderName, senderAvatar, `${rawName || 'TikTok'} x${repeatCount}`, 'boy', totalFood);
+              triggerGiftSimultaneous(senderName, senderAvatar, rawName || 'TikTok', 'boy', 2 * addedCount, repeatCount);
             }
             // 4. FRIENDSHIP NECKLACE (10 coins) -> 20 FOOD BOY
             else if (gName.includes('friendship') || gName.includes('necklace')) {
-              const totalFood = 20 * addedCount;
-              queueFood('boy', totalFood);
-              showLiveGiftBanner(senderName, senderAvatar, `${rawName || 'Necklace'} x${repeatCount}`, 'boy', totalFood);
+              triggerGiftSimultaneous(senderName, senderAvatar, rawName || 'Necklace', 'boy', 20 * addedCount, repeatCount);
             }
           });
         } catch (e) {}
@@ -872,7 +864,7 @@
         const cy = f.y * grid + grid / 2;
         const age = now - (f.spawnedAt || 0);
 
-        const popIn = age >= 240 ? 1 : age / 240;
+        const popIn = age >= 80 ? 1 : age / 80;
         const breathWave = Math.sin((now / 260) + idx * 0.7);
         const scale = popIn * (1.22 + breathWave * 0.16);
 
