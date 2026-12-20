@@ -94,7 +94,6 @@
       display: block;
     }
 
-    /* LIVE GIFT ALERT WITH SENDER REAL TIKTOK PROFILE PICTURE */
     #liveGiftAlert {
       position: absolute;
       top: 152px;
@@ -186,10 +185,10 @@
     </div>
     <div class="audio-row">
       <button class="c-btn" id="bgmBtn" onclick="toggleBgm()">🎵 BG Music: ON</button>
-      <button class="c-btn" id="sfxBtn" onclick="toggleSfx()">🔊 SFX: ON</button>
+      <button class="c-btn" id="sfxBtn" onclick="toggleSfx()">🔊 SFX: BOOSTED</button>
     </div>
     <div id="status">Ilagay ang API Key at TikTok @username</div>
-    <div id="giftLog">Real TikTok Sender Avatar + Exact Counter Ready!</div>
+    <div id="giftLog">Boosted Eat SFX + Sender Profile Photo Ready!</div>
   </div>
 
   <div class="game-stage" id="gameStage">
@@ -224,8 +223,9 @@
   </div>
 
   <script>
-    // ================= CUSTOM AUDIO FILE (bgm.mp3 / bgm.m4a) + SFX =================
+    // ================= CUSTOM AUDIO FILE + BOOSTED EAT SFX =================
     let audioCtx = null;
+    let masterCompressor = null;
     let bgmEnabled = true;
     let sfxEnabled = true;
     let customBgm = null;
@@ -237,7 +237,7 @@
 
       const mp3 = new Audio('bgm.mp3');
       mp3.loop = true;
-      mp3.volume = 0.5;
+      mp3.volume = 0.45;
       mp3.oncanplaythrough = () => {
         customBgm = mp3;
         if (bgmEnabled) customBgm.play().catch(() => {});
@@ -245,7 +245,7 @@
       mp3.onerror = () => {
         const m4a = new Audio('bgm.m4a');
         m4a.loop = true;
-        m4a.volume = 0.5;
+        m4a.volume = 0.45;
         m4a.oncanplaythrough = () => {
           customBgm = m4a;
           if (bgmEnabled) customBgm.play().catch(() => {});
@@ -257,6 +257,13 @@
       if (!audioCtx) {
         const AC = window.AudioContext || window.webkitAudioContext;
         audioCtx = new AC();
+        masterCompressor = audioCtx.createDynamicsCompressor();
+        masterCompressor.threshold.setValueAtTime(-16, audioCtx.currentTime);
+        masterCompressor.knee.setValueAtTime(12, audioCtx.currentTime);
+        masterCompressor.ratio.setValueAtTime(6, audioCtx.currentTime);
+        masterCompressor.attack.setValueAtTime(0.002, audioCtx.currentTime);
+        masterCompressor.release.setValueAtTime(0.12, audioCtx.currentTime);
+        masterCompressor.connect(audioCtx.destination);
       }
       if (audioCtx.state === 'suspended') {
         audioCtx.resume();
@@ -284,32 +291,52 @@
     function toggleSfx() {
       unlockAudio();
       sfxEnabled = !sfxEnabled;
-      document.getElementById('sfxBtn').innerText = sfxEnabled ? '🔊 SFX: ON' : '🔇 SFX: OFF';
+      document.getElementById('sfxBtn').innerText = sfxEnabled ? '🔊 SFX: BOOSTED' : '🔇 SFX: OFF';
       if (sfxEnabled) playEatSound('girl');
     }
 
+    // LOUD & PUNCHY DUAL-LAYER EAT SFX ("POP + SPARKLE")
     function playEatSound(team) {
       if (!sfxEnabled) return;
       unlockAudio();
       if (!audioCtx || audioCtx.state !== 'running') return;
 
       const now = audioCtx.currentTime;
-      const osc = audioCtx.createOscillator();
-      const gain = audioCtx.createGain();
+      const dest = masterCompressor || audioCtx.destination;
 
-      osc.type = 'sine';
-      const startFreq = team === 'boy' ? 420 : 500;
-      osc.frequency.setValueAtTime(startFreq, now);
-      osc.frequency.exponentialRampToValueAtTime(startFreq * 2.15, now + 0.065);
+      // Layer 1: Crisp high sparkle sweep
+      const osc1 = audioCtx.createOscillator();
+      const gain1 = audioCtx.createGain();
+      osc1.type = 'sine';
+      const baseFreq = team === 'boy' ? 460 : 540;
+      osc1.frequency.setValueAtTime(baseFreq, now);
+      osc1.frequency.exponentialRampToValueAtTime(baseFreq * 2.35, now + 0.085);
 
-      gain.gain.setValueAtTime(0.001, now);
-      gain.gain.linearRampToValueAtTime(0.42, now + 0.008);
-      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.075);
+      gain1.gain.setValueAtTime(0.001, now);
+      gain1.gain.linearRampToValueAtTime(0.95, now + 0.006);
+      gain1.gain.exponentialRampToValueAtTime(0.001, now + 0.095);
 
-      osc.connect(gain);
-      gain.connect(audioCtx.destination);
-      osc.start(now);
-      osc.stop(now + 0.08);
+      osc1.connect(gain1);
+      gain1.connect(dest);
+      osc1.start(now);
+      osc1.stop(now + 0.10);
+
+      // Layer 2: Punchy mid-body pop
+      const osc2 = audioCtx.createOscillator();
+      const gain2 = audioCtx.createGain();
+      osc2.type = 'triangle';
+      const popFreq = team === 'boy' ? 230 : 270;
+      osc2.frequency.setValueAtTime(popFreq, now);
+      osc2.frequency.exponentialRampToValueAtTime(popFreq * 2.1, now + 0.065);
+
+      gain2.gain.setValueAtTime(0.001, now);
+      gain2.gain.linearRampToValueAtTime(0.85, now + 0.005);
+      gain2.gain.exponentialRampToValueAtTime(0.001, now + 0.075);
+
+      osc2.connect(gain2);
+      gain2.connect(dest);
+      osc2.start(now);
+      osc2.stop(now + 0.08);
     }
 
     function playWinSound() {
@@ -318,16 +345,17 @@
       if (!audioCtx || audioCtx.state !== 'running') return;
 
       const baseTime = audioCtx.currentTime;
+      const dest = masterCompressor || audioCtx.destination;
 
       const bass = audioCtx.createOscillator();
       const bGain = audioCtx.createGain();
       bass.type = 'sine';
       bass.frequency.setValueAtTime(140, baseTime);
       bass.frequency.exponentialRampToValueAtTime(40, baseTime + 0.45);
-      bGain.gain.setValueAtTime(0.55, baseTime);
+      bGain.gain.setValueAtTime(0.85, baseTime);
       bGain.gain.exponentialRampToValueAtTime(0.001, baseTime + 0.5);
       bass.connect(bGain);
-      bGain.connect(audioCtx.destination);
+      bGain.connect(dest);
       bass.start(baseTime);
       bass.stop(baseTime + 0.52);
 
@@ -339,10 +367,10 @@
         const gain = audioCtx.createGain();
         osc.type = 'triangle';
         osc.frequency.setValueAtTime(freq, start);
-        gain.gain.setValueAtTime(0.4, start);
+        gain.gain.setValueAtTime(0.65, start);
         gain.gain.exponentialRampToValueAtTime(0.001, start + dur);
         osc.connect(gain);
-        gain.connect(audioCtx.destination);
+        gain.connect(dest);
         osc.start(start);
         osc.stop(start + dur + 0.02);
       });
@@ -383,7 +411,6 @@
         return direct;
       }
 
-      // Fallback deep scan inside user object for any https image URL
       try {
         const rawStr = JSON.stringify(u);
         const match = rawStr.match(/https:\/\/[^"\\]+(?:tiktokcdn|ibytedtos|muscdn)[^"\\]+/i);
