@@ -93,12 +93,32 @@
       display: block;
     }
 
+    #liveGiftAlert {
+      position: absolute;
+      top: 168px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(15, 15, 24, 0.92);
+      border: 1.5px solid #00ff88;
+      color: #fff;
+      padding: 4px 12px;
+      border-radius: 14px;
+      font-family: 'Arial', sans-serif;
+      font-size: 11px;
+      font-weight: bold;
+      white-space: nowrap;
+      z-index: 30;
+      opacity: 0;
+      transition: opacity 0.2s ease;
+      pointer-events: none;
+    }
+
     .header { display: flex; width: 92%; max-width: 400px; justify-content: space-around; margin-bottom: 8px; text-align: center; }
     .boy-sub { color: #1e90ff; text-shadow: 0 0 10px #1e90ff; font-size: 13px; letter-spacing: 1px; }
     .boy-main { color: #1e90ff; text-shadow: 0 0 24px #1e90ff; font-size: 46px; line-height: 1; margin-top: 2px; }
     .girl-sub { color: #ff2a85; text-shadow: 0 0 10px #ff2a85; font-size: 13px; letter-spacing: 1px; }
     .girl-main { color: #ff2a85; text-shadow: 0 0 24px #ff2a85; font-size: 46px; line-height: 1; margin-top: 2px; }
-    .q-tag { font-family: sans-serif; font-size: 10px; color: #888; margin-top: 2px; height: 12px; }
+    .q-tag { font-family: sans-serif; font-size: 10px; color: #aaa; margin-top: 2px; height: 12px; }
 
     .arenas-wrap { position: relative; display: flex; gap: 6px; width: 92%; max-width: 400px; }
     #boyCanvas, #girlCanvas { width: 50%; height: 46vh; background: #030306; border-radius: 10px; }
@@ -140,13 +160,15 @@
       <button class="c-btn" id="sfxBtn" onclick="toggleSfx()">🔊 SFX: ON</button>
     </div>
     <div id="status">Ilagay ang API Key at TikTok @username</div>
-    <div id="giftLog">Unlimited Non-Stop 5s Spawn Active!</div>
+    <div id="giftLog">100% Exact Gift & Combo Counter Ready!</div>
   </div>
 
   <div class="game-stage" id="gameStage">
     <div class="floating-gift-card">
       <img src="image_b38882e0.jpg" alt="Gift Guide">
     </div>
+
+    <div id="liveGiftAlert"></div>
 
     <div class="header">
       <div>
@@ -293,7 +315,7 @@
       });
     }
 
-    // ================= MANUAL TIKTOK LIVE CONNECT =================
+    // ================= BULLETPROOF GIFT & COMBO COUNTER =================
     window.onload = () => {
       const savedKey = localStorage.getItem('eulerApiKey');
       const savedUser = localStorage.getItem('tiktokUser');
@@ -304,6 +326,18 @@
     let ws = null;
     const seenMsgIds = new Set();
     const comboTracker = new Map();
+    let alertTimer = null;
+
+    function showLiveGiftBanner(sender, giftName, team, foodAmount) {
+      const el = document.getElementById('liveGiftAlert');
+      const color = team === 'boy' ? '#1e90ff' : '#ff2a85';
+      const label = team === 'boy' ? 'BOY' : 'GIRL';
+      el.style.borderColor = color;
+      el.innerHTML = `🎁 <span style="color:${color};">${sender}</span>: ${giftName} <span style="color:#00ff88;">+${foodAmount} ${label}</span>`;
+      el.style.opacity = '1';
+      if (alertTimer) clearTimeout(alertTimer);
+      alertTimer = setTimeout(() => { el.style.opacity = '0'; }, 2400);
+    }
 
     function connectLive() {
       unlockAudio();
@@ -350,29 +384,30 @@
             const msg = item.data || item;
             const rawType = (item.type || item.rawType || msg.type || '').toLowerCase();
 
-            // STRICTLY YUNG APAT (4) NA GIFTS LANG:
             const details = msg.giftDetails || msg.extendedGiftInfo || {};
             const rawName = details.giftName || msg.giftName || details.name || '';
-            const diamonds = Number(details.diamondCount || msg.diamondCount || 0);
+            const diamonds = Number(details.diamondCount ?? msg.diamondCount ?? -1);
             const giftId = Number(msg.giftId || details.id || 0);
             const repeatCount = Math.max(1, Number(msg.repeatCount || msg.comboCount || 1));
             const repeatEnd = Boolean(msg.repeatEnd);
             const groupId = String(msg.groupId || msg.comboId || '');
-            const senderId = String(msg.user?.userId || msg.userId || msg.user?.uniqueId || '');
+            const senderName = String(msg.user?.nickname || msg.user?.uniqueId || msg.nickname || 'Viewer');
+            const senderId = String(msg.user?.userId || msg.userId || msg.user?.uniqueId || senderName);
             const msgId = String(msg.common?.msgId || msg.msgId || item.id || '');
 
             const isGift = rawType.includes('gift') || rawName !== '' || giftId > 0;
             if (!isGift) return;
 
+            // Prevent exact duplicate network packet only
             if (msgId) {
-              const dedupKey = `${msgId}_${repeatCount}`;
+              const dedupKey = `${msgId}_${repeatCount}_${repeatEnd ? 1 : 0}`;
               if (seenMsgIds.has(dedupKey)) return;
               seenMsgIds.add(dedupKey);
-              if (seenMsgIds.size > 1000) seenMsgIds.clear();
+              if (seenMsgIds.size > 1500) seenMsgIds.clear();
             }
 
             const gName = rawName.toLowerCase().trim();
-            let addedCount = repeatCount;
+            let addedCount = 0;
 
             if (groupId && groupId !== '0') {
               const comboKey = `${senderId}_${groupId}_${giftId || gName}`;
@@ -380,29 +415,47 @@
               if (repeatCount > prevCount) {
                 addedCount = repeatCount - prevCount;
                 comboTracker.set(comboKey, repeatCount);
-              } else if (repeatEnd) {
-                comboTracker.delete(comboKey);
-                return;
               } else {
+                // Already counted up to this repeatCount
+                if (repeatEnd) comboTracker.delete(comboKey);
                 return;
               }
-              if (repeatEnd) comboTracker.delete(comboKey);
-              if (comboTracker.size > 500) comboTracker.clear();
+              if (repeatEnd) {
+                comboTracker.delete(comboKey);
+              }
+              if (comboTracker.size > 800) comboTracker.clear();
+            } else {
+              // Non-combo single gift: always count full repeatCount
+              addedCount = repeatCount;
             }
 
-            document.getElementById('giftLog').innerText = `Last Gift: "${rawName}" (ID:${giftId}, ${diamonds}c) x${repeatCount}`;
+            if (addedCount <= 0) return;
 
+            document.getElementById('giftLog').innerText = `Last: ${senderName} -> "${rawName}" (${diamonds}c) +${addedCount}`;
+
+            // 1. ROSA (10 coins) -> 20 FOOD GIRL
             if (gName === 'rosa' || gName.includes('rosa') || (gName === 'rose' && diamonds === 10)) {
-              queueFood('girl', 20 * addedCount);
+              const totalFood = 20 * addedCount;
+              queueFood('girl', totalFood);
+              showLiveGiftBanner(senderName, `${rawName || 'Rosa'} x${addedCount}`, 'girl', totalFood);
             }
-            else if ((gName === 'rose' || giftId === 5655) && (diamonds === 1 || diamonds === 0)) {
-              queueFood('girl', 2 * addedCount);
+            // 2. ROSE (1 coin) -> 2 FOOD GIRL
+            else if (gName === 'rose' || giftId === 5655) {
+              const totalFood = 2 * addedCount;
+              queueFood('girl', totalFood);
+              showLiveGiftBanner(senderName, `${rawName || 'Rose'} x${addedCount}`, 'girl', totalFood);
             }
-            else if ((gName === 'tiktok' || giftId === 5269) && (diamonds === 1 || diamonds === 0)) {
-              queueFood('boy', 2 * addedCount);
+            // 3. TIKTOK (1 coin) -> 2 FOOD BOY
+            else if (gName === 'tiktok' || giftId === 5269) {
+              const totalFood = 2 * addedCount;
+              queueFood('boy', totalFood);
+              showLiveGiftBanner(senderName, `${rawName || 'TikTok'} x${addedCount}`, 'boy', totalFood);
             }
-            else if ((gName.includes('friendship') || gName.includes('necklace')) && (diamonds === 10 || diamonds === 0)) {
-              queueFood('boy', 20 * addedCount);
+            // 4. FRIENDSHIP NECKLACE (10 coins) -> 20 FOOD BOY
+            else if (gName.includes('friendship') || gName.includes('necklace')) {
+              const totalFood = 20 * addedCount;
+              queueFood('boy', totalFood);
+              showLiveGiftBanner(senderName, `${rawName || 'Necklace'} x${addedCount}`, 'boy', totalFood);
             }
           });
         } catch (e) {}
@@ -500,7 +553,7 @@
     let boyGame = createGame('boy', 'boyCanvas', '#1e90ff', '#7cc4ff', '#0077ff', 'rgba(30, 144, 255, 0.26)', 'boyScore');
     let girlGame = createGame('girl', 'girlCanvas', '#ff2a85', '#ff85b8', '#ff0066', 'rgba(255, 42, 133, 0.26)', 'girlScore');
 
-    // NON-STOP AUTO-SPAWN EVERY 5 SECONDS (no waiting, spawns every 5s regardless of board count)
+    // NON-STOP AUTO-SPAWN EVERY 5 SECONDS
     setInterval(() => {
       if (isRoundEnding) return;
       queueFood('boy', 1);
