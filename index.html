@@ -71,35 +71,72 @@
       display: flex;
       flex-direction: column;
       align-items: center;
-      justify-content: flex-start;
-      padding-top: 215px;
+      justify-content: center;
+      padding-top: 56px;
       padding-bottom: 45px;
       background: #000000;
+      overflow: hidden;
     }
 
-    .floating-gift-card {
-      position: absolute;
-      top: 12px;
-      right: 12px;
-      width: 140px;
-      border-radius: 12px;
+    /* CONTINUOUS LOOPING / SWIPING GIFT PILL STRIP AT THE TOP */
+    .gift-marquee-wrap {
+      width: 96%;
+      max-width: 408px;
       overflow: hidden;
-      z-index: 25;
-      pointer-events: none;
-      box-shadow: 0 4px 18px rgba(0, 0, 0, 0.9);
+      margin-bottom: 10px;
+      mask-image: linear-gradient(to right, transparent, black 8%, black 92%, transparent);
+      -webkit-mask-image: linear-gradient(to right, transparent, black 8%, black 92%, transparent);
     }
-    .floating-gift-card img {
-      width: 100%;
-      height: auto;
-      display: block;
+
+    .gift-marquee-track {
+      display: flex;
+      width: max-content;
+      gap: 10px;
+      animation: giftLoopScroll 14s linear infinite;
+    }
+
+    @keyframes giftLoopScroll {
+      0% { transform: translateX(0); }
+      100% { transform: translateX(-50%); }
+    }
+
+    .loop-pill {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 13px;
+      border-radius: 14px;
+      background: rgba(14, 18, 30, 0.92);
+      font-family: 'Arial', sans-serif;
+      font-size: 13px;
+      font-weight: 900;
+      white-space: nowrap;
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.7);
+    }
+
+    .loop-boy {
+      border: 1.5px solid rgba(30, 144, 255, 0.65);
+      color: #7cc4ff;
+    }
+
+    .loop-girl {
+      border: 1.5px solid rgba(255, 42, 133, 0.65);
+      color: #ff85b8;
+    }
+
+    .loop-arrow {
+      color: #ffffff;
+      opacity: 0.85;
+      font-size: 12px;
     }
 
     /* SEPARATE LEFT (BOY) & RIGHT (GIRL) GIFT NOTIFICATIONS */
     .split-alerts-row {
-      position: absolute;
-      top: 156px;
+      position: relative;
       width: 94%;
       max-width: 404px;
+      min-height: 40px;
+      margin-bottom: 6px;
       display: flex;
       justify-content: space-between;
       align-items: center;
@@ -191,7 +228,7 @@
     .q-tag { font-family: sans-serif; font-size: 10px; color: #aaa; margin-top: 2px; height: 12px; }
 
     .arenas-wrap { position: relative; display: flex; gap: 6px; width: 92%; max-width: 400px; }
-    #boyCanvas, #girlCanvas { width: 50%; height: 46vh; background: #030306; border-radius: 10px; }
+    #boyCanvas, #girlCanvas { width: 50%; height: 48vh; background: #030306; border-radius: 10px; }
     #boyCanvas { border: 2px solid #1e90ff; box-shadow: 0 0 22px rgba(30, 144, 255, 0.65), inset 0 0 16px rgba(30, 144, 255, 0.25); }
     #girlCanvas { border: 2px solid #ff2a85; box-shadow: 0 0 22px rgba(255, 42, 133, 0.65), inset 0 0 16px rgba(255, 42, 133, 0.25); }
 
@@ -230,12 +267,24 @@
       <button class="c-btn" id="sfxBtn" onclick="toggleSfx()">🔊 SFX: BOOSTED</button>
     </div>
     <div id="status">Ilagay ang API Key at TikTok @username</div>
-    <div id="giftLog">Separate Boy & Girl Profile Notifications Ready!</div>
+    <div id="giftLog">Looping Top Gift Strip + Split Profile Alerts Ready!</div>
   </div>
 
   <div class="game-stage" id="gameStage">
-    <div class="floating-gift-card">
-      <img src="image_b38882e0.jpg" alt="Gift Guide">
+    <!-- CONTINUOUS LOOPING SWIPE STRIP AT THE TOP -->
+    <div class="gift-marquee-wrap">
+      <div class="gift-marquee-track">
+        <!-- Set 1 -->
+        <div class="loop-pill loop-boy"><span>🎵 TikTok</span><span class="loop-arrow">→</span><span>+2 🍎</span></div>
+        <div class="loop-pill loop-girl"><span>🌹 Rose</span><span class="loop-arrow">→</span><span>+2 🍎</span></div>
+        <div class="loop-pill loop-boy"><span>📿 Necklace</span><span class="loop-arrow">→</span><span>+20 🍎</span></div>
+        <div class="loop-pill loop-girl"><span>🌺 Rosa</span><span class="loop-arrow">→</span><span>+20 🍎</span></div>
+        <!-- Set 2 (Seamless Loop Copy) -->
+        <div class="loop-pill loop-boy"><span>🎵 TikTok</span><span class="loop-arrow">→</span><span>+2 🍎</span></div>
+        <div class="loop-pill loop-girl"><span>🌹 Rose</span><span class="loop-arrow">→</span><span>+2 🍎</span></div>
+        <div class="loop-pill loop-boy"><span>📿 Necklace</span><span class="loop-arrow">→</span><span>+20 🍎</span></div>
+        <div class="loop-pill loop-girl"><span>🌺 Rosa</span><span class="loop-arrow">→</span><span>+20 🍎</span></div>
+      </div>
     </div>
 
     <!-- SEPARATE BOY (LEFT) & GIRL (RIGHT) GIFT NOTIFICATIONS -->
@@ -475,10 +524,8 @@
     }
 
     function triggerGiftSimultaneous(sender, avatarUrl, giftName, team, addedFood, displayRepeat) {
-      // 1. Spawn food immediately on the exact same tick
       queueFood(team, addedFood);
 
-      // 2. Render notification on the specific team's side (Boy = Left, Girl = Right)
       const alertBox = document.getElementById(`${team}GiftAlert`);
       const imgEl = document.getElementById(`${team}Avatar`);
       const initEl = document.getElementById(`${team}Initials`);
