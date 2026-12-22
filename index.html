@@ -233,7 +233,7 @@
     #boyCanvas { border: 2px solid #1e90ff; box-shadow: 0 0 18px rgba(30, 144, 255, 0.55); }
     #girlCanvas { border: 2px solid #ff2a85; box-shadow: 0 0 18px rgba(255, 42, 133, 0.55); }
 
-    /* CLEAN FULL-ARENA WIN + LOADING SCREEN */
+    /* ANIMATED FULL-ARENA WIN + LOADING SCREEN */
     #winScreen {
       display: none;
       position: absolute;
@@ -243,7 +243,7 @@
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      gap: 18px;
+      gap: 20px;
       text-align: center;
     }
 
@@ -252,24 +252,30 @@
       letter-spacing: 2px;
       line-height: 1.1;
       text-transform: uppercase;
-      animation: winPopIn 0.35s cubic-bezier(0.2, 1.3, 0.4, 1);
+      will-change: transform;
+      animation: winPopIn 0.4s cubic-bezier(0.2, 1.35, 0.4, 1) forwards, winFloatPulse 0.95s ease-in-out 0.4s infinite alternate;
     }
 
     .win-boy-glow {
       color: #6bc1ff;
       -webkit-text-stroke: 1.5px #1e90ff;
-      text-shadow: 0 0 14px #1e90ff, 0 0 32px rgba(30, 144, 255, 0.9);
+      text-shadow: 0 0 14px #1e90ff, 0 0 34px rgba(30, 144, 255, 0.95);
     }
 
     .win-girl-glow {
       color: #ff80b8;
       -webkit-text-stroke: 1.5px #ff2a85;
-      text-shadow: 0 0 14px #ff2a85, 0 0 32px rgba(255, 42, 133, 0.9);
+      text-shadow: 0 0 14px #ff2a85, 0 0 34px rgba(255, 42, 133, 0.95);
     }
 
     @keyframes winPopIn {
-      0% { transform: scale(0.7); opacity: 0; }
-      100% { transform: scale(1); opacity: 1; }
+      0% { transform: scale(0.5) translateY(15px); opacity: 0; }
+      100% { transform: scale(1) translateY(0); opacity: 1; }
+    }
+
+    @keyframes winFloatPulse {
+      0% { transform: scale(0.97) translateY(-4px) rotate(-1.5deg); }
+      100% { transform: scale(1.07) translateY(4px) rotate(1.5deg); }
     }
 
     #loadingBox {
@@ -324,7 +330,7 @@
       <button class="c-btn" id="sfxBtn" onclick="toggleSfx()">🔊 SFX: BOOSTED</button>
     </div>
     <div id="status">Ilagay ang API Key at TikTok @username</div>
-    <div id="giftLog">Fast Snake Speed + Win Loading Screen Ready!</div>
+    <div id="giftLog">Zero-Lag Cached Apples + Animated Win Screen Ready!</div>
   </div>
 
   <div class="game-stage" id="gameStage">
@@ -474,7 +480,7 @@
     function playEatSound(team) {
       if (!sfxEnabled) return;
       const nowMs = performance.now();
-      if (nowMs - lastEatSoundTime < 42) return;
+      if (nowMs - lastEatSoundTime < 48) return;
       lastEatSoundTime = nowMs;
 
       unlockAudio();
@@ -579,7 +585,7 @@
         document.getElementById('girlQueueTag').innerText = persistentQueue.girl > 0 ? `Queue: +${persistentQueue.girl}` : '';
         queueBadgeDirty = false;
       }
-    }, 100);
+    }, 120);
 
     function extractSenderAvatar(msg) {
       const u = msg.user || msg.sender || msg.data?.user || {};
@@ -776,6 +782,57 @@
       };
     }
 
+    // ================= PRE-RENDERED APPLE SPRITE CACHE (ZERO LAG EVEN AT 300+ APPLES) =================
+    const appleSpriteCache = {};
+    function getAppleSprite(appleColor, auraRgba) {
+      if (appleSpriteCache[appleColor]) return appleSpriteCache[appleColor];
+
+      const off = document.createElement('canvas');
+      off.width = 24;
+      off.height = 24;
+      const ctx = off.getContext('2d');
+      const cx = 12;
+      const cy = 12;
+      const scale = 1.28;
+
+      ctx.fillStyle = auraRgba;
+      ctx.beginPath();
+      ctx.arc(cx, cy + 0.8 * scale, 6.8 * scale, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = appleColor;
+      ctx.beginPath();
+      ctx.arc(cx - 1.8 * scale, cy + 0.7 * scale, 3.6 * scale, 0, Math.PI * 2);
+      ctx.arc(cx + 1.8 * scale, cy + 0.7 * scale, 3.6 * scale, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.beginPath();
+      ctx.moveTo(cx - 4.7 * scale, cy + 1.3 * scale);
+      ctx.quadraticCurveTo(cx, cy + 5.3 * scale, cx + 4.7 * scale, cy + 1.3 * scale);
+      ctx.fill();
+
+      ctx.strokeStyle = '#a86432';
+      ctx.lineWidth = 1.3 * scale;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(cx, cy - 2.1 * scale);
+      ctx.quadraticCurveTo(cx + 0.4 * scale, cy - 4.4 * scale, cx + 1.4 * scale, cy - 5.0 * scale);
+      ctx.stroke();
+
+      ctx.fillStyle = '#00ff88';
+      ctx.beginPath();
+      ctx.ellipse(cx + 2.2 * scale, cy - 3.4 * scale, 2.2 * scale, 1.1 * scale, -0.45, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.8)';
+      ctx.beginPath();
+      ctx.ellipse(cx - 2.6 * scale, cy - 0.3 * scale, 0.8 * scale, 1.4 * scale, -0.35, 0, Math.PI * 2);
+      ctx.fill();
+
+      appleSpriteCache[appleColor] = off;
+      return off;
+    }
+
     const grid = 15;
     const cols = 12;
     const rows = 26;
@@ -812,7 +869,7 @@
 
     function createAmbientParticles(width, height) {
       let arr = [];
-      for (let i = 0; i < 16; i++) {
+      for (let i = 0; i < 14; i++) {
         arr.push({
           x: Math.random() * width,
           y: Math.random() * height,
@@ -844,6 +901,7 @@
         color: color,
         coreColor: coreColor,
         auraRgba: auraRgba,
+        appleImg: getAppleSprite(color, auraRgba),
         scoreEl: document.getElementById(scoreId),
         ctx: canvas.getContext('2d', { alpha: false }),
         canvas: canvas
@@ -893,7 +951,6 @@
       }
       updateQueueBadges();
 
-      // Hide arenas and show clean full-screen BOY WINS / GIRL WINS
       document.getElementById('boyCanvas').style.opacity = '0';
       document.getElementById('girlCanvas').style.opacity = '0';
 
@@ -919,16 +976,14 @@
 
       winScreen.style.display = 'flex';
 
-      // Step 2: Show LOADING bar before resetting back to start
       setTimeout(() => {
         loadingBox.style.display = 'flex';
         requestAnimationFrame(() => {
           loadingFill.style.width = '100%';
         });
-      }, 1600);
+      }, 1700);
 
-      // Step 3: Reset back to start
-      setTimeout(startNewRound, 3100);
+      setTimeout(startNewRound, 3200);
     }
 
     function queueFood(team, count) {
@@ -1030,42 +1085,6 @@
       }
     }
 
-    function drawBreathingApple(ctx, cx, cy, scale, appleColor, auraRgba) {
-      ctx.fillStyle = auraRgba;
-      ctx.beginPath();
-      ctx.arc(cx, cy + 0.8 * scale, 6.8 * scale, 0, Math.PI * 2);
-      ctx.fill();
-
-      ctx.fillStyle = appleColor;
-      ctx.beginPath();
-      ctx.arc(cx - 1.8 * scale, cy + 0.7 * scale, 3.6 * scale, 0, Math.PI * 2);
-      ctx.arc(cx + 1.8 * scale, cy + 0.7 * scale, 3.6 * scale, 0, Math.PI * 2);
-      ctx.fill();
-
-      ctx.beginPath();
-      ctx.moveTo(cx - 4.7 * scale, cy + 1.3 * scale);
-      ctx.quadraticCurveTo(cx, cy + 5.3 * scale, cx + 4.7 * scale, cy + 1.3 * scale);
-      ctx.fill();
-
-      ctx.strokeStyle = '#a86432';
-      ctx.lineWidth = 1.3 * scale;
-      ctx.lineCap = 'round';
-      ctx.beginPath();
-      ctx.moveTo(cx, cy - 2.1 * scale);
-      ctx.quadraticCurveTo(cx + 0.4 * scale, cy - 4.4 * scale, cx + 1.4 * scale, cy - 5.0 * scale);
-      ctx.stroke();
-
-      ctx.fillStyle = '#00ff88';
-      ctx.beginPath();
-      ctx.ellipse(cx + 2.2 * scale, cy - 3.4 * scale, 2.2 * scale, 1.1 * scale, -0.45, 0, Math.PI * 2);
-      ctx.fill();
-
-      ctx.fillStyle = 'rgba(255, 255, 255, 0.8)';
-      ctx.beginPath();
-      ctx.ellipse(cx - 2.6 * scale, cy - 0.3 * scale, 0.8 * scale, 1.4 * scale, -0.35, 0, Math.PI * 2);
-      ctx.fill();
-    }
-
     function renderGame(g, alpha) {
       if (isRoundEnding) return;
 
@@ -1074,6 +1093,8 @@
       ctx.fillStyle = '#030306';
       ctx.fillRect(0, 0, g.canvas.width, g.canvas.height);
 
+      // Lightweight floating particles
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.45)';
       for (let i = 0; i < g.particles.length; i++) {
         const p = g.particles[i];
         p.x += p.vx;
@@ -1085,39 +1106,35 @@
         if (p.x < 0) p.x = g.canvas.width;
         else if (p.x > g.canvas.width) p.x = 0;
 
-        const twinkle = 0.25 + 0.55 * ((Math.sin(now / 350 + p.phase) + 1) / 2);
-        ctx.fillStyle = `rgba(255, 255, 255, ${twinkle.toFixed(2)})`;
-        ctx.beginPath();
-        ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
-        ctx.fill();
+        ctx.fillRect(p.x, p.y, 1.5, 1.5);
       }
+
+      // Ultra-fast cached sprite blitting for apples (zero lag even at 300+ apples)
+      const pulse = 1 + Math.sin(now * 0.008) * 0.08;
+      const baseSize = 22 * pulse;
+      const halfSize = baseSize * 0.5;
+      const appleImg = g.appleImg;
 
       for (let idx = 0; idx < g.foods.length; idx++) {
         const f = g.foods[idx];
-        const cx = f.x * grid + grid / 2;
-        const cy = f.y * grid + grid / 2;
-        const age = now - (f.spawnedAt || 0);
-
-        const popIn = age >= 80 ? 1 : age / 80;
-        const breathWave = Math.sin((now / 260) + idx * 0.7);
-        const scale = popIn * (1.22 + breathWave * 0.16);
-
-        drawBreathingApple(ctx, cx, cy, scale, g.color, g.auraRgba);
+        const cx = f.x * grid + 7.5;
+        const cy = f.y * grid + 7.5;
+        ctx.drawImage(appleImg, cx - halfSize, cy - halfSize, baseSize, baseSize);
       }
 
       const t = alpha;
       const headCurr = g.snake[0];
       const headPrev = g.prevSnake[0] || headCurr;
       const smoothHead = {
-        x: (headPrev.x + (headCurr.x - headPrev.x) * t) * grid + grid / 2,
-        y: (headPrev.y + (headCurr.y - headPrev.y) * t) * grid + grid / 2
+        x: (headPrev.x + (headCurr.x - headPrev.x) * t) * grid + 7.5,
+        y: (headPrev.y + (headCurr.y - headPrev.y) * t) * grid + 7.5
       };
 
       let pts = [smoothHead];
       for (let i = 1; i < g.snake.length; i++) {
         pts.push({
-          x: g.snake[i].x * grid + grid / 2,
-          y: g.snake[i].y * grid + grid / 2
+          x: g.snake[i].x * grid + 7.5,
+          y: g.snake[i].y * grid + 7.5
         });
       }
 
@@ -1126,8 +1143,8 @@
         const currTail = g.snake[g.snake.length - 1];
         if (oldTail && currTail && (oldTail.x !== currTail.x || oldTail.y !== currTail.y)) {
           pts.push({
-            x: (oldTail.x + (currTail.x - oldTail.x) * t) * grid + grid / 2,
-            y: (oldTail.y + (currTail.y - oldTail.y) * t) * grid + grid / 2
+            x: (oldTail.x + (currTail.x - oldTail.x) * t) * grid + 7.5,
+            y: (oldTail.y + (currTail.y - oldTail.y) * t) * grid + 7.5
           });
         }
       }
@@ -1201,8 +1218,8 @@
       ctx.fill();
     }
 
-    // FASTER SNAKE MOVEMENT (34ms per tile step)
-    const stepDuration = 34;
+    // BALANCED SNAKE SPEED (44ms per step - slightly slower than 34ms, still snappy)
+    const stepDuration = 44;
     let lastStepTime = performance.now();
 
     function gameLoop(now) {
