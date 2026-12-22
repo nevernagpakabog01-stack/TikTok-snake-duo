@@ -78,7 +78,7 @@
       overflow: hidden;
     }
 
-    /* CONTINUOUS LOOPING SWIPE STRIP AT THE TOP */
+    /* CONTINUOUS LOOPING SWIPE STRIP WITH EXACT TIKTOK GIFT VISUALS */
     .gift-marquee-wrap {
       width: 96%;
       max-width: 408px;
@@ -93,7 +93,7 @@
       width: max-content;
       gap: 10px;
       will-change: transform;
-      animation: giftLoopScroll 15s linear infinite;
+      animation: giftLoopScroll 16s linear infinite;
     }
 
     @keyframes giftLoopScroll {
@@ -104,10 +104,10 @@
     .loop-pill {
       display: flex;
       align-items: center;
-      gap: 6px;
-      padding: 6px 13px;
+      gap: 7px;
+      padding: 5px 12px 5px 8px;
       border-radius: 14px;
-      background: rgba(14, 18, 30, 0.92);
+      background: rgba(14, 18, 30, 0.94);
       font-family: 'Arial', sans-serif;
       font-size: 13px;
       font-weight: 900;
@@ -115,13 +115,29 @@
     }
 
     .loop-boy {
-      border: 1.5px solid rgba(30, 144, 255, 0.65);
+      border: 1.5px solid rgba(30, 144, 255, 0.7);
       color: #7cc4ff;
     }
 
     .loop-girl {
-      border: 1.5px solid rgba(255, 42, 133, 0.65);
+      border: 1.5px solid rgba(255, 42, 133, 0.7);
       color: #ff85b8;
+    }
+
+    .gift-art-box {
+      width: 26px;
+      height: 26px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .gift-art-box svg, .gift-art-box img {
+      width: 26px;
+      height: 26px;
+      object-fit: contain;
+      display: block;
     }
 
     .loop-arrow {
@@ -330,23 +346,138 @@
       <button class="c-btn" id="sfxBtn" onclick="toggleSfx()">🔊 SFX: BOOSTED</button>
     </div>
     <div id="status">Ilagay ang API Key at TikTok @username</div>
-    <div id="giftLog">Zero-Lag Cached Apples + Animated Win Screen Ready!</div>
+    <div id="giftLog">TikTok Gift Visual Icons in Looping Strip Ready!</div>
   </div>
 
   <div class="game-stage" id="gameStage">
-    <!-- CONTINUOUS LOOPING SWIPE STRIP AT THE TOP -->
+    <!-- CONTINUOUS LOOPING SWIPE STRIP WITH EXACT TIKTOK GIFT VISUALS -->
     <div class="gift-marquee-wrap">
-      <div class="gift-marquee-track">
-        <!-- Set 1 -->
-        <div class="loop-pill loop-boy"><span>🎵 TikTok</span><span class="loop-arrow">→</span><span>+5 🍎</span></div>
-        <div class="loop-pill loop-girl"><span>🌹 Rose</span><span class="loop-arrow">→</span><span>+5 🍎</span></div>
-        <div class="loop-pill loop-boy"><span>📿 Friendship Necklace</span><span class="loop-arrow">→</span><span>+50 🍎</span></div>
-        <div class="loop-pill loop-girl"><span>🌺 Rosa</span><span class="loop-arrow">→</span><span>+50 🍎</span></div>
-        <!-- Set 2 (Seamless Loop Copy) -->
-        <div class="loop-pill loop-boy"><span>🎵 TikTok</span><span class="loop-arrow">→</span><span>+5 🍎</span></div>
-        <div class="loop-pill loop-girl"><span>🌹 Rose</span><span class="loop-arrow">→</span><span>+5 🍎</span></div>
-        <div class="loop-pill loop-boy"><span>📿 Friendship Necklace</span><span class="loop-arrow">→</span><span>+50 🍎</span></div>
-        <div class="loop-pill loop-girl"><span>🌺 Rosa</span><span class="loop-arrow">→</span><span>+50 🍎</span></div>
+      <div class="gift-marquee-track" id="giftMarqueeTrack">
+        <!-- SET 1 -->
+        <!-- 1. TikTok Gift -->
+        <div class="loop-pill loop-boy">
+          <div class="gift-art-box" data-gift-art="tiktok">
+            <svg viewBox="0 0 36 36">
+              <rect x="2" y="2" width="32" height="32" rx="8" fill="#111" stroke="#333" stroke-width="1.5"/>
+              <path d="M23.5 9v11.2a4.8 4.8 0 1 1-4.8-4.8c.4 0 .8.05 1.2.15v3.1a1.8 1.8 0 1 0 1.2 1.7V9h2.4c.3 2.1 1.9 3.7 4 4v2.5c-1.7-.1-3.1-.8-4-1.9z" fill="#25F4EE" transform="translate(-1.2,-1)"/>
+              <path d="M23.5 9v11.2a4.8 4.8 0 1 1-4.8-4.8c.4 0 .8.05 1.2.15v3.1a1.8 1.8 0 1 0 1.2 1.7V9h2.4c.3 2.1 1.9 3.7 4 4v2.5c-1.7-.1-3.1-.8-4-1.9z" fill="#FE2C55" transform="translate(1.2,1)"/>
+              <path d="M23.5 9v11.2a4.8 4.8 0 1 1-4.8-4.8c.4 0 .8.05 1.2.15v3.1a1.8 1.8 0 1 0 1.2 1.7V9h2.4c.3 2.1 1.9 3.7 4 4v2.5c-1.7-.1-3.1-.8-4-1.9z" fill="#fff"/>
+            </svg>
+          </div>
+          <span>TikTok</span>
+          <span class="loop-arrow">→</span>
+          <span>+5 🍎</span>
+        </div>
+
+        <!-- 2. Rose Gift -->
+        <div class="loop-pill loop-girl">
+          <div class="gift-art-box" data-gift-art="rose">
+            <svg viewBox="0 0 36 36">
+              <path d="M18 19v13" stroke="#2ecc71" stroke-width="2.6" stroke-linecap="round"/>
+              <path d="M18 25c-4-2-7-1-8 2 3 2 6 1 8-2z" fill="#27ae60"/>
+              <path d="M18 23c4-2 7-1 8 2-3 2-6 1-8-2z" fill="#2ecc71"/>
+              <path d="M12 12c0-4 3-7 6-7s6 3 6 7c0 5-3 8-6 8s-6-3-6-8z" fill="#e6194b"/>
+              <path d="M14 11c0-3 2-5 4-5s4 2 4 5-2 5-4 5-4-2-4-5z" fill="#ff3b6b"/>
+              <path d="M15.5 10.5c1.5-2 3.5-2 5 0-1.5 2-3.5 2-5 0z" fill="#ffb3c6"/>
+            </svg>
+          </div>
+          <span>Rose</span>
+          <span class="loop-arrow">→</span>
+          <span>+5 🍎</span>
+        </div>
+
+        <!-- 3. Friendship Necklace Gift -->
+        <div class="loop-pill loop-boy">
+          <div class="gift-art-box" data-gift-art="necklace">
+            <svg viewBox="0 0 36 36">
+              <path d="M8 7c2 8 6 12 10 12s8-4 10-12" fill="none" stroke="#d8e2ec" stroke-width="2" stroke-linecap="round" stroke-dasharray="2 1.5"/>
+              <path d="M15.5 19.5c-1.8-2-4.8-1.5-5.5 1-.7 2.4 1.6 4.8 5.5 7.5 3.9-2.7 6.2-5.1 5.5-7.5-.7-2.5-3.7-3-5.5-1z" fill="#38b6ff"/>
+              <path d="M21 21c-1.6-1.8-4.3-1.3-4.9.9-.6 2.1 1.4 4.3 4.9 6.7 3.5-2.4 5.5-4.6 4.9-6.7-.6-2.2-3.3-2.7-4.9-.9z" fill="#ff5ca8" opacity="0.92"/>
+              <circle cx="13" cy="20" r="1" fill="#fff"/>
+            </svg>
+          </div>
+          <span>Friendship Necklace</span>
+          <span class="loop-arrow">→</span>
+          <span>+50 🍎</span>
+        </div>
+
+        <!-- 4. Rosa Gift -->
+        <div class="loop-pill loop-girl">
+          <div class="gift-art-box" data-gift-art="rosa">
+            <svg viewBox="0 0 36 36">
+              <circle cx="18" cy="18" r="13" fill="#ff1e7a" opacity="0.28"/>
+              <path d="M9 18c0-5 4-9 9-9s9 4 9 9-4 9-9 9-9-4-9-9z" fill="#ff2a85"/>
+              <path d="M11.5 17.5c0-4 3-7 6.5-7s6.5 3 6.5 7-3 7-6.5 7-6.5-3-6.5-7z" fill="#ff5ca8"/>
+              <path d="M14 17c0-2.5 2-4.5 4-4.5s4 2 4 4.5-2 4.5-4 4.5-4-2-4-4.5z" fill="#ff99c8"/>
+              <path d="M16 16.5c1-1.5 3-1.5 4 0-1 1.5-3 1.5-4 0z" fill="#fff0f6"/>
+              <path d="M10 25l3-3M26 25l-3-3" stroke="#2ecc71" stroke-width="2.2" stroke-linecap="round"/>
+            </svg>
+          </div>
+          <span>Rosa</span>
+          <span class="loop-arrow">→</span>
+          <span>+50 🍎</span>
+        </div>
+
+        <!-- SET 2 (Seamless Loop Copy) -->
+        <div class="loop-pill loop-boy">
+          <div class="gift-art-box" data-gift-art="tiktok">
+            <svg viewBox="0 0 36 36">
+              <rect x="2" y="2" width="32" height="32" rx="8" fill="#111" stroke="#333" stroke-width="1.5"/>
+              <path d="M23.5 9v11.2a4.8 4.8 0 1 1-4.8-4.8c.4 0 .8.05 1.2.15v3.1a1.8 1.8 0 1 0 1.2 1.7V9h2.4c.3 2.1 1.9 3.7 4 4v2.5c-1.7-.1-3.1-.8-4-1.9z" fill="#25F4EE" transform="translate(-1.2,-1)"/>
+              <path d="M23.5 9v11.2a4.8 4.8 0 1 1-4.8-4.8c.4 0 .8.05 1.2.15v3.1a1.8 1.8 0 1 0 1.2 1.7V9h2.4c.3 2.1 1.9 3.7 4 4v2.5c-1.7-.1-3.1-.8-4-1.9z" fill="#FE2C55" transform="translate(1.2,1)"/>
+              <path d="M23.5 9v11.2a4.8 4.8 0 1 1-4.8-4.8c.4 0 .8.05 1.2.15v3.1a1.8 1.8 0 1 0 1.2 1.7V9h2.4c.3 2.1 1.9 3.7 4 4v2.5c-1.7-.1-3.1-.8-4-1.9z" fill="#fff"/>
+            </svg>
+          </div>
+          <span>TikTok</span>
+          <span class="loop-arrow">→</span>
+          <span>+5 🍎</span>
+        </div>
+
+        <div class="loop-pill loop-girl">
+          <div class="gift-art-box" data-gift-art="rose">
+            <svg viewBox="0 0 36 36">
+              <path d="M18 19v13" stroke="#2ecc71" stroke-width="2.6" stroke-linecap="round"/>
+              <path d="M18 25c-4-2-7-1-8 2 3 2 6 1 8-2z" fill="#27ae60"/>
+              <path d="M18 23c4-2 7-1 8 2-3 2-6 1-8-2z" fill="#2ecc71"/>
+              <path d="M12 12c0-4 3-7 6-7s6 3 6 7c0 5-3 8-6 8s-6-3-6-8z" fill="#e6194b"/>
+              <path d="M14 11c0-3 2-5 4-5s4 2 4 5-2 5-4 5-4-2-4-5z" fill="#ff3b6b"/>
+              <path d="M15.5 10.5c1.5-2 3.5-2 5 0-1.5 2-3.5 2-5 0z" fill="#ffb3c6"/>
+            </svg>
+          </div>
+          <span>Rose</span>
+          <span class="loop-arrow">→</span>
+          <span>+5 🍎</span>
+        </div>
+
+        <div class="loop-pill loop-boy">
+          <div class="gift-art-box" data-gift-art="necklace">
+            <svg viewBox="0 0 36 36">
+              <path d="M8 7c2 8 6 12 10 12s8-4 10-12" fill="none" stroke="#d8e2ec" stroke-width="2" stroke-linecap="round" stroke-dasharray="2 1.5"/>
+              <path d="M15.5 19.5c-1.8-2-4.8-1.5-5.5 1-.7 2.4 1.6 4.8 5.5 7.5 3.9-2.7 6.2-5.1 5.5-7.5-.7-2.5-3.7-3-5.5-1z" fill="#38b6ff"/>
+              <path d="M21 21c-1.6-1.8-4.3-1.3-4.9.9-.6 2.1 1.4 4.3 4.9 6.7 3.5-2.4 5.5-4.6 4.9-6.7-.6-2.2-3.3-2.7-4.9-.9z" fill="#ff5ca8" opacity="0.92"/>
+              <circle cx="13" cy="20" r="1" fill="#fff"/>
+            </svg>
+          </div>
+          <span>Friendship Necklace</span>
+          <span class="loop-arrow">→</span>
+          <span>+50 🍎</span>
+        </div>
+
+        <div class="loop-pill loop-girl">
+          <div class="gift-art-box" data-gift-art="rosa">
+            <svg viewBox="0 0 36 36">
+              <circle cx="18" cy="18" r="13" fill="#ff1e7a" opacity="0.28"/>
+              <path d="M9 18c0-5 4-9 9-9s9 4 9 9-4 9-9 9-9-4-9-9z" fill="#ff2a85"/>
+              <path d="M11.5 17.5c0-4 3-7 6.5-7s6.5 3 6.5 7-3 7-6.5 7-6.5-3-6.5-7z" fill="#ff5ca8"/>
+              <path d="M14 17c0-2.5 2-4.5 4-4.5s4 2 4 4.5-2 4.5-4 4.5-4-2-4-4.5z" fill="#ff99c8"/>
+              <path d="M16 16.5c1-1.5 3-1.5 4 0-1 1.5-3 1.5-4 0z" fill="#fff0f6"/>
+              <path d="M10 25l3-3M26 25l-3-3" stroke="#2ecc71" stroke-width="2.2" stroke-linecap="round"/>
+            </svg>
+          </div>
+          <span>Rosa</span>
+          <span class="loop-arrow">→</span>
+          <span>+50 🍎</span>
+        </div>
       </div>
     </div>
 
@@ -559,6 +690,31 @@
       });
     }
 
+    // ================= AUTO-UPGRADE GIFT ICON FROM LIVE PACKETS =================
+    const upgradedGiftIcons = {};
+    function upgradeLoopGiftIcon(key, msg) {
+      if (upgradedGiftIcons[key]) return;
+      const d = msg.giftDetails || msg.extendedGiftInfo || {};
+      const url =
+        d.icon?.urlList?.[0] ||
+        d.icon?.urls?.[0] ||
+        d.giftImage?.urlList?.[0] ||
+        msg.giftPictureUrl ||
+        '';
+      if (url && typeof url === 'string' && url.startsWith('http')) {
+        upgradedGiftIcons[key] = url;
+        document.querySelectorAll(`[data-gift-art="${key}"]`).forEach(box => {
+          const img = document.createElement('img');
+          img.referrerPolicy = 'no-referrer';
+          img.src = url;
+          img.onload = () => {
+            box.innerHTML = '';
+            box.appendChild(img);
+          };
+        });
+      }
+    }
+
     // ================= ZERO-LAG GIFT PROCESSOR & SPLIT ALERTS =================
     window.onload = () => {
       const savedKey = localStorage.getItem('eulerApiKey');
@@ -751,18 +907,22 @@
 
             // 1. ROSA (10 coins) -> +50 FOOD GIRL
             if (gName === 'rosa' || gName.includes('rosa') || (gName === 'rose' && diamonds === 10)) {
+              upgradeLoopGiftIcon('rosa', msg);
               triggerGiftSimultaneous(senderName, senderAvatar, 'Rosa', 'girl', 50 * addedCount, repeatCount);
             }
             // 2. ROSE (1 coin) -> +5 FOOD GIRL
             else if (gName === 'rose' || giftId === 5655) {
+              upgradeLoopGiftIcon('rose', msg);
               triggerGiftSimultaneous(senderName, senderAvatar, 'Rose', 'girl', 5 * addedCount, repeatCount);
             }
             // 3. TIKTOK (1 coin) -> +5 FOOD BOY
             else if (gName === 'tiktok' || giftId === 5269) {
+              upgradeLoopGiftIcon('tiktok', msg);
               triggerGiftSimultaneous(senderName, senderAvatar, 'TikTok', 'boy', 5 * addedCount, repeatCount);
             }
             // 4. FRIENDSHIP NECKLACE (10 coins) -> +50 FOOD BOY
             else if (gName.includes('friendship') || gName.includes('necklace')) {
+              upgradeLoopGiftIcon('necklace', msg);
               triggerGiftSimultaneous(senderName, senderAvatar, 'Friendship Necklace', 'boy', 50 * addedCount, repeatCount);
             }
           }
@@ -782,7 +942,7 @@
       };
     }
 
-    // ================= PRE-RENDERED APPLE SPRITE CACHE (ZERO LAG EVEN AT 300+ APPLES) =================
+    // ================= PRE-RENDERED APPLE SPRITE CACHE =================
     const appleSpriteCache = {};
     function getAppleSprite(appleColor, auraRgba) {
       if (appleSpriteCache[appleColor]) return appleSpriteCache[appleColor];
@@ -1079,163 +1239,4 @@
     function traceCleanSnakePath(ctx, pts) {
       if (pts.length === 0) return;
       ctx.beginPath();
-      ctx.moveTo(pts[0].x, pts[0].y);
-      for (let i = 1; i < pts.length; i++) {
-        ctx.lineTo(pts[i].x, pts[i].y);
-      }
-    }
-
-    function renderGame(g, alpha) {
-      if (isRoundEnding) return;
-
-      const ctx = g.ctx;
-      const now = performance.now();
-      ctx.fillStyle = '#030306';
-      ctx.fillRect(0, 0, g.canvas.width, g.canvas.height);
-
-      // Lightweight floating particles
-      ctx.fillStyle = 'rgba(255, 255, 255, 0.45)';
-      for (let i = 0; i < g.particles.length; i++) {
-        const p = g.particles[i];
-        p.x += p.vx;
-        p.y += p.vy;
-        if (p.y < -4) {
-          p.y = g.canvas.height + 4;
-          p.x = Math.random() * g.canvas.width;
-        }
-        if (p.x < 0) p.x = g.canvas.width;
-        else if (p.x > g.canvas.width) p.x = 0;
-
-        ctx.fillRect(p.x, p.y, 1.5, 1.5);
-      }
-
-      // Ultra-fast cached sprite blitting for apples (zero lag even at 300+ apples)
-      const pulse = 1 + Math.sin(now * 0.008) * 0.08;
-      const baseSize = 22 * pulse;
-      const halfSize = baseSize * 0.5;
-      const appleImg = g.appleImg;
-
-      for (let idx = 0; idx < g.foods.length; idx++) {
-        const f = g.foods[idx];
-        const cx = f.x * grid + 7.5;
-        const cy = f.y * grid + 7.5;
-        ctx.drawImage(appleImg, cx - halfSize, cy - halfSize, baseSize, baseSize);
-      }
-
-      const t = alpha;
-      const headCurr = g.snake[0];
-      const headPrev = g.prevSnake[0] || headCurr;
-      const smoothHead = {
-        x: (headPrev.x + (headCurr.x - headPrev.x) * t) * grid + 7.5,
-        y: (headPrev.y + (headCurr.y - headPrev.y) * t) * grid + 7.5
-      };
-
-      let pts = [smoothHead];
-      for (let i = 1; i < g.snake.length; i++) {
-        pts.push({
-          x: g.snake[i].x * grid + 7.5,
-          y: g.snake[i].y * grid + 7.5
-        });
-      }
-
-      if (!g.wasGrowing && g.prevSnake.length > 0) {
-        const oldTail = g.prevSnake[g.prevSnake.length - 1];
-        const currTail = g.snake[g.snake.length - 1];
-        if (oldTail && currTail && (oldTail.x !== currTail.x || oldTail.y !== currTail.y)) {
-          pts.push({
-            x: (oldTail.x + (currTail.x - oldTail.x) * t) * grid + 7.5,
-            y: (oldTail.y + (currTail.y - oldTail.y) * t) * grid + 7.5
-          });
-        }
-      }
-
-      ctx.lineCap = 'round';
-      ctx.lineJoin = 'round';
-
-      traceCleanSnakePath(ctx, pts);
-      ctx.lineWidth = grid + 2.5;
-      ctx.strokeStyle = g.auraRgba;
-      ctx.stroke();
-
-      traceCleanSnakePath(ctx, pts);
-      ctx.lineWidth = grid - 1.5;
-      ctx.strokeStyle = g.color;
-      ctx.stroke();
-
-      traceCleanSnakePath(ctx, pts);
-      ctx.lineWidth = grid - 8;
-      ctx.strokeStyle = g.coreColor;
-      ctx.stroke();
-
-      const neck = g.snake[1] || headCurr;
-      const dirX = Math.sign(headCurr.x - neck.x);
-      const dirY = Math.sign(headCurr.y - neck.y);
-
-      const tongueWave = Math.sin(now / 160);
-      if (tongueWave > 0.35) {
-        const tongueLen = 4 + (tongueWave - 0.35) * 7;
-        const tx = smoothHead.x + dirX * (grid * 0.45);
-        const ty = smoothHead.y + dirY * (grid * 0.45);
-        const tipX = tx + dirX * tongueLen;
-        const tipY = ty + dirY * tongueLen;
-
-        ctx.strokeStyle = '#ff2a55';
-        ctx.lineWidth = 1.4;
-        ctx.beginPath();
-        ctx.moveTo(tx, ty);
-        ctx.lineTo(tipX, tipY);
-        ctx.lineTo(tipX + (dirY !== 0 ? -2 : dirX * 2), tipY + (dirX !== 0 ? -2 : dirY * 2));
-        ctx.moveTo(tipX, tipY);
-        ctx.lineTo(tipX + (dirY !== 0 ? 2 : dirX * 2), tipY + (dirX !== 0 ? 2 : dirY * 2));
-        ctx.stroke();
-      }
-
-      const faceX = smoothHead.x + dirX * 1.1;
-      const faceY = smoothHead.y + dirY * 1.1 - 0.3;
-
-      const leftEyeX = faceX - 2.6;
-      const rightEyeX = faceX + 2.6;
-      const eyeY = faceY;
-
-      ctx.fillStyle = '#ffffff';
-      ctx.beginPath();
-      ctx.arc(leftEyeX, eyeY, 2.55, 0, Math.PI * 2);
-      ctx.arc(rightEyeX, eyeY, 2.55, 0, Math.PI * 2);
-      ctx.fill();
-
-      const pupOffsetX = dirX * 0.95;
-      const pupOffsetY = dirY * 0.95;
-      ctx.fillStyle = '#05050a';
-      ctx.beginPath();
-      ctx.arc(leftEyeX + pupOffsetX, eyeY + pupOffsetY, 1.25, 0, Math.PI * 2);
-      ctx.arc(rightEyeX + pupOffsetX, eyeY + pupOffsetY, 1.25, 0, Math.PI * 2);
-      ctx.fill();
-
-      ctx.fillStyle = '#ffffff';
-      ctx.beginPath();
-      ctx.arc(leftEyeX + pupOffsetX - 0.35, eyeY + pupOffsetY - 0.4, 0.45, 0, Math.PI * 2);
-      ctx.arc(rightEyeX + pupOffsetX - 0.35, eyeY + pupOffsetY - 0.4, 0.45, 0, Math.PI * 2);
-      ctx.fill();
-    }
-
-    // BALANCED SNAKE SPEED (44ms per step - slightly slower than 34ms, still snappy)
-    const stepDuration = 44;
-    let lastStepTime = performance.now();
-
-    function gameLoop(now) {
-      const elapsed = now - lastStepTime;
-      if (elapsed >= stepDuration) {
-        stepGameLogic(boyGame, 'boy');
-        stepGameLogic(girlGame, 'girl');
-        lastStepTime = now - (elapsed % stepDuration);
-      }
-      const alpha = Math.min(1, (now - lastStepTime) / stepDuration);
-      renderGame(boyGame, alpha);
-      renderGame(girlGame, alpha);
-      requestAnimationFrame(gameLoop);
-    }
-
-    requestAnimationFrame(gameLoop);
-  </script>
-</body>
-</html>
+      ctx.moveTo(
