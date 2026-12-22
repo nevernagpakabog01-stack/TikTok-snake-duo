@@ -92,12 +92,13 @@
       display: flex;
       width: max-content;
       gap: 10px;
-      animation: giftLoopScroll 14s linear infinite;
+      will-change: transform;
+      animation: giftLoopScroll 15s linear infinite;
     }
 
     @keyframes giftLoopScroll {
-      0% { transform: translateX(0); }
-      100% { transform: translateX(-50%); }
+      0% { transform: translate3d(0, 0, 0); }
+      100% { transform: translate3d(-50%, 0, 0); }
     }
 
     .loop-pill {
@@ -111,7 +112,6 @@
       font-size: 13px;
       font-weight: 900;
       white-space: nowrap;
-      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.7);
     }
 
     .loop-boy {
@@ -162,19 +162,17 @@
       display: none;
       align-items: center;
       gap: 6px;
-      max-width: 192px;
+      max-width: 194px;
       overflow: hidden;
       white-space: nowrap;
     }
 
     #boyGiftAlert {
       border: 2px solid #1e90ff;
-      box-shadow: 0 0 16px rgba(30, 144, 255, 0.65);
     }
 
     #girlGiftAlert {
       border: 2px solid #ff2a85;
-      box-shadow: 0 0 16px rgba(255, 42, 133, 0.65);
     }
 
     .alert-avatar {
@@ -210,7 +208,7 @@
 
     .alert-sender {
       font-size: 10px;
-      max-width: 125px;
+      max-width: 132px;
       overflow: hidden;
       text-overflow: ellipsis;
     }
@@ -218,35 +216,94 @@
     .alert-detail {
       font-size: 10px;
       color: #00ff88;
+      max-width: 132px;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
     .header { display: flex; width: 92%; max-width: 400px; justify-content: space-around; margin-bottom: 8px; text-align: center; }
     .boy-sub { color: #1e90ff; text-shadow: 0 0 10px #1e90ff; font-size: 13px; letter-spacing: 1px; }
-    .boy-main { color: #1e90ff; text-shadow: 0 0 24px #1e90ff; font-size: 46px; line-height: 1; margin-top: 2px; }
+    .boy-main { color: #1e90ff; text-shadow: 0 0 20px #1e90ff; font-size: 46px; line-height: 1; margin-top: 2px; }
     .girl-sub { color: #ff2a85; text-shadow: 0 0 10px #ff2a85; font-size: 13px; letter-spacing: 1px; }
-    .girl-main { color: #ff2a85; text-shadow: 0 0 24px #ff2a85; font-size: 46px; line-height: 1; margin-top: 2px; }
+    .girl-main { color: #ff2a85; text-shadow: 0 0 20px #ff2a85; font-size: 46px; line-height: 1; margin-top: 2px; }
     .q-tag { font-family: sans-serif; font-size: 10px; color: #aaa; margin-top: 2px; height: 12px; }
 
-    .arenas-wrap { position: relative; display: flex; gap: 6px; width: 92%; max-width: 400px; }
-    #boyCanvas, #girlCanvas { width: 50%; height: 48vh; background: #030306; border-radius: 10px; }
-    #boyCanvas { border: 2px solid #1e90ff; box-shadow: 0 0 22px rgba(30, 144, 255, 0.65), inset 0 0 16px rgba(30, 144, 255, 0.25); }
-    #girlCanvas { border: 2px solid #ff2a85; box-shadow: 0 0 22px rgba(255, 42, 133, 0.65), inset 0 0 16px rgba(255, 42, 133, 0.25); }
+    .arenas-wrap { position: relative; display: flex; gap: 6px; width: 92%; max-width: 400px; height: 48vh; }
+    #boyCanvas, #girlCanvas { width: 50%; height: 100%; background: #030306; border-radius: 10px; transition: opacity 0.25s ease; }
+    #boyCanvas { border: 2px solid #1e90ff; box-shadow: 0 0 18px rgba(30, 144, 255, 0.55); }
+    #girlCanvas { border: 2px solid #ff2a85; box-shadow: 0 0 18px rgba(255, 42, 133, 0.55); }
 
-    #winOverlay {
+    /* CLEAN FULL-ARENA WIN + LOADING SCREEN */
+    #winScreen {
       display: none;
       position: absolute;
-      top: 50%;
-      left: 50%;
-      transform: translate(-50%, -50%);
-      background: rgba(5, 5, 10, 0.95);
-      border: 2px solid #fff;
-      padding: 16px 26px;
-      border-radius: 12px;
+      inset: 0;
+      background: #000000;
+      z-index: 25;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 18px;
       text-align: center;
-      font-size: 22px;
-      z-index: 20;
-      box-shadow: 0 0 28px rgba(255,255,255,0.5);
-      white-space: nowrap;
+    }
+
+    .win-banner-text {
+      font-size: 44px;
+      letter-spacing: 2px;
+      line-height: 1.1;
+      text-transform: uppercase;
+      animation: winPopIn 0.35s cubic-bezier(0.2, 1.3, 0.4, 1);
+    }
+
+    .win-boy-glow {
+      color: #6bc1ff;
+      -webkit-text-stroke: 1.5px #1e90ff;
+      text-shadow: 0 0 14px #1e90ff, 0 0 32px rgba(30, 144, 255, 0.9);
+    }
+
+    .win-girl-glow {
+      color: #ff80b8;
+      -webkit-text-stroke: 1.5px #ff2a85;
+      text-shadow: 0 0 14px #ff2a85, 0 0 32px rgba(255, 42, 133, 0.9);
+    }
+
+    @keyframes winPopIn {
+      0% { transform: scale(0.7); opacity: 0; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+
+    #loadingBox {
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      width: 210px;
+    }
+
+    .loading-label {
+      font-family: 'Arial', sans-serif;
+      font-size: 12px;
+      font-weight: 900;
+      letter-spacing: 2px;
+      color: #ffffff;
+      opacity: 0.9;
+    }
+
+    .loading-bar-bg {
+      width: 100%;
+      height: 8px;
+      border-radius: 10px;
+      background: #141622;
+      border: 1px solid #2b3048;
+      overflow: hidden;
+    }
+
+    #loadingBarFill {
+      width: 0%;
+      height: 100%;
+      border-radius: 10px;
+      background: linear-gradient(90deg, #1e90ff, #00ff88, #ff2a85);
+      transition: width 1.3s linear;
     }
   </style>
 </head>
@@ -267,7 +324,7 @@
       <button class="c-btn" id="sfxBtn" onclick="toggleSfx()">🔊 SFX: BOOSTED</button>
     </div>
     <div id="status">Ilagay ang API Key at TikTok @username</div>
-    <div id="giftLog">+5 (Rose/TikTok) & +50 (Rosa/Necklace) Ready!</div>
+    <div id="giftLog">Fast Snake Speed + Win Loading Screen Ready!</div>
   </div>
 
   <div class="game-stage" id="gameStage">
@@ -277,12 +334,12 @@
         <!-- Set 1 -->
         <div class="loop-pill loop-boy"><span>🎵 TikTok</span><span class="loop-arrow">→</span><span>+5 🍎</span></div>
         <div class="loop-pill loop-girl"><span>🌹 Rose</span><span class="loop-arrow">→</span><span>+5 🍎</span></div>
-        <div class="loop-pill loop-boy"><span>📿 Necklace</span><span class="loop-arrow">→</span><span>+50 🍎</span></div>
+        <div class="loop-pill loop-boy"><span>📿 Friendship Necklace</span><span class="loop-arrow">→</span><span>+50 🍎</span></div>
         <div class="loop-pill loop-girl"><span>🌺 Rosa</span><span class="loop-arrow">→</span><span>+50 🍎</span></div>
         <!-- Set 2 (Seamless Loop Copy) -->
         <div class="loop-pill loop-boy"><span>🎵 TikTok</span><span class="loop-arrow">→</span><span>+5 🍎</span></div>
         <div class="loop-pill loop-girl"><span>🌹 Rose</span><span class="loop-arrow">→</span><span>+5 🍎</span></div>
-        <div class="loop-pill loop-boy"><span>📿 Necklace</span><span class="loop-arrow">→</span><span>+50 🍎</span></div>
+        <div class="loop-pill loop-boy"><span>📿 Friendship Necklace</span><span class="loop-arrow">→</span><span>+50 🍎</span></div>
         <div class="loop-pill loop-girl"><span>🌺 Rosa</span><span class="loop-arrow">→</span><span>+50 🍎</span></div>
       </div>
     </div>
@@ -326,20 +383,29 @@
     </div>
 
     <div class="arenas-wrap">
-      <div id="winOverlay"></div>
+      <div id="winScreen">
+        <div id="winTitle" class="win-banner-text">BOY WINS</div>
+        <div id="loadingBox">
+          <div class="loading-label">LOADING...</div>
+          <div class="loading-bar-bg">
+            <div id="loadingBarFill"></div>
+          </div>
+        </div>
+      </div>
       <canvas id="boyCanvas" width="180" height="390"></canvas>
       <canvas id="girlCanvas" width="180" height="390"></canvas>
     </div>
   </div>
 
   <script>
-    // ================= CUSTOM AUDIO FILE + BOOSTED EAT SFX =================
+    // ================= CUSTOM AUDIO FILE + ZERO-LAG BOOSTED SFX =================
     let audioCtx = null;
     let masterCompressor = null;
     let bgmEnabled = true;
     let sfxEnabled = true;
     let customBgm = null;
     let bgmChecked = false;
+    let lastEatSoundTime = 0;
 
     function initCustomBgm() {
       if (bgmChecked) return;
@@ -407,6 +473,10 @@
 
     function playEatSound(team) {
       if (!sfxEnabled) return;
+      const nowMs = performance.now();
+      if (nowMs - lastEatSoundTime < 42) return;
+      lastEatSoundTime = nowMs;
+
       unlockAudio();
       if (!audioCtx || audioCtx.state !== 'running') return;
 
@@ -483,7 +553,7 @@
       });
     }
 
-    // ================= SEPARATE BOY & GIRL GIFT NOTIFICATIONS =================
+    // ================= ZERO-LAG GIFT PROCESSOR & SPLIT ALERTS =================
     window.onload = () => {
       const savedKey = localStorage.getItem('eulerApiKey');
       const savedUser = localStorage.getItem('tiktokUser');
@@ -495,6 +565,21 @@
     const seenMsgIds = new Set();
     const comboTracker = new Map();
     const teamAlertTimers = { boy: null, girl: null };
+    const lastAlertAvatar = { boy: '', girl: '' };
+    let pendingLogText = '';
+    let queueBadgeDirty = false;
+
+    setInterval(() => {
+      if (pendingLogText) {
+        document.getElementById('giftLog').innerText = pendingLogText;
+        pendingLogText = '';
+      }
+      if (queueBadgeDirty) {
+        document.getElementById('boyQueueTag').innerText = persistentQueue.boy > 0 ? `Queue: +${persistentQueue.boy}` : '';
+        document.getElementById('girlQueueTag').innerText = persistentQueue.girl > 0 ? `Queue: +${persistentQueue.girl}` : '';
+        queueBadgeDirty = false;
+      }
+    }, 100);
 
     function extractSenderAvatar(msg) {
       const u = msg.user || msg.sender || msg.data?.user || {};
@@ -532,30 +617,36 @@
       const nameEl = document.getElementById(`${team}SenderName`);
       const detailEl = document.getElementById(`${team}GiftDetail`);
 
-      const initials = (sender || 'V').trim().slice(0, 2).toUpperCase();
-      initEl.innerText = initials;
+      if (lastAlertAvatar[team] !== avatarUrl) {
+        lastAlertAvatar[team] = avatarUrl;
+        const initials = (sender || 'V').trim().slice(0, 2).toUpperCase();
+        initEl.innerText = initials;
 
-      if (avatarUrl) {
-        initEl.style.display = 'none';
-        imgEl.style.display = 'block';
-        imgEl.referrerPolicy = 'no-referrer';
-        imgEl.onerror = () => {
+        if (avatarUrl) {
+          initEl.style.display = 'none';
+          imgEl.style.display = 'block';
+          imgEl.referrerPolicy = 'no-referrer';
+          imgEl.onerror = () => {
+            imgEl.style.display = 'none';
+            initEl.style.display = 'flex';
+          };
+          imgEl.src = avatarUrl;
+        } else {
           imgEl.style.display = 'none';
           initEl.style.display = 'flex';
-        };
-        imgEl.src = avatarUrl;
-      } else {
-        imgEl.style.display = 'none';
-        initEl.style.display = 'flex';
+        }
       }
 
       nameEl.innerText = sender;
       detailEl.innerText = `${giftName} x${displayRepeat} (+${addedFood})`;
-      alertBox.style.display = 'flex';
+      if (alertBox.style.display !== 'flex') {
+        alertBox.style.display = 'flex';
+      }
 
       if (teamAlertTimers[team]) clearTimeout(teamAlertTimers[team]);
       teamAlertTimers[team] = setTimeout(() => {
         alertBox.style.display = 'none';
+        lastAlertAvatar[team] = '';
       }, 2800);
     }
 
@@ -600,7 +691,8 @@
           const packet = JSON.parse(event.data);
           const messages = packet.messages || (Array.isArray(packet) ? packet : [packet]);
 
-          messages.forEach(item => {
+          for (let i = 0; i < messages.length; i++) {
+            const item = messages[i];
             const msg = item.data || item;
             const rawType = (item.type || item.rawType || msg.type || '').toLowerCase();
 
@@ -612,16 +704,15 @@
             const repeatEnd = Boolean(msg.repeatEnd);
             const groupId = String(msg.groupId || msg.comboId || '');
             const senderName = String(msg.user?.nickname || msg.user?.uniqueId || msg.nickname || 'Viewer');
-            const senderAvatar = extractSenderAvatar(msg);
             const senderId = String(msg.user?.userId || msg.userId || msg.user?.uniqueId || senderName);
             const msgId = String(msg.common?.msgId || msg.msgId || item.id || '');
 
             const isGift = rawType.includes('gift') || rawName !== '' || giftId > 0;
-            if (!isGift) return;
+            if (!isGift) continue;
 
             if (msgId) {
               const dedupKey = `${msgId}_${repeatCount}_${repeatEnd ? 1 : 0}`;
-              if (seenMsgIds.has(dedupKey)) return;
+              if (seenMsgIds.has(dedupKey)) continue;
               seenMsgIds.add(dedupKey);
               if (seenMsgIds.size > 1500) seenMsgIds.clear();
             }
@@ -637,7 +728,7 @@
                 comboTracker.set(comboKey, repeatCount);
               } else {
                 if (repeatEnd) comboTracker.delete(comboKey);
-                return;
+                continue;
               }
               if (repeatEnd) {
                 comboTracker.delete(comboKey);
@@ -647,27 +738,28 @@
               addedCount = repeatCount;
             }
 
-            if (addedCount <= 0) return;
+            if (addedCount <= 0) continue;
 
-            document.getElementById('giftLog').innerText = `Last: ${senderName} -> "${rawName}" (${diamonds}c) +${addedCount}`;
+            const senderAvatar = extractSenderAvatar(msg);
+            pendingLogText = `Last: ${senderName} -> "${rawName}" (${diamonds}c) +${addedCount}`;
 
             // 1. ROSA (10 coins) -> +50 FOOD GIRL
             if (gName === 'rosa' || gName.includes('rosa') || (gName === 'rose' && diamonds === 10)) {
-              triggerGiftSimultaneous(senderName, senderAvatar, rawName || 'Rosa', 'girl', 50 * addedCount, repeatCount);
+              triggerGiftSimultaneous(senderName, senderAvatar, 'Rosa', 'girl', 50 * addedCount, repeatCount);
             }
             // 2. ROSE (1 coin) -> +5 FOOD GIRL
             else if (gName === 'rose' || giftId === 5655) {
-              triggerGiftSimultaneous(senderName, senderAvatar, rawName || 'Rose', 'girl', 5 * addedCount, repeatCount);
+              triggerGiftSimultaneous(senderName, senderAvatar, 'Rose', 'girl', 5 * addedCount, repeatCount);
             }
             // 3. TIKTOK (1 coin) -> +5 FOOD BOY
             else if (gName === 'tiktok' || giftId === 5269) {
-              triggerGiftSimultaneous(senderName, senderAvatar, rawName || 'TikTok', 'boy', 5 * addedCount, repeatCount);
+              triggerGiftSimultaneous(senderName, senderAvatar, 'TikTok', 'boy', 5 * addedCount, repeatCount);
             }
             // 4. FRIENDSHIP NECKLACE (10 coins) -> +50 FOOD BOY
             else if (gName.includes('friendship') || gName.includes('necklace')) {
-              triggerGiftSimultaneous(senderName, senderAvatar, rawName || 'Necklace', 'boy', 50 * addedCount, repeatCount);
+              triggerGiftSimultaneous(senderName, senderAvatar, 'Friendship Necklace', 'boy', 50 * addedCount, repeatCount);
             }
-          });
+          }
         } catch (e) {}
       };
 
@@ -715,13 +807,12 @@
     };
 
     function updateQueueBadges() {
-      document.getElementById('boyQueueTag').innerText = persistentQueue.boy > 0 ? `Queue: +${persistentQueue.boy}` : '';
-      document.getElementById('girlQueueTag').innerText = persistentQueue.girl > 0 ? `Queue: +${persistentQueue.girl}` : '';
+      queueBadgeDirty = true;
     }
 
     function createAmbientParticles(width, height) {
       let arr = [];
-      for (let i = 0; i < 20; i++) {
+      for (let i = 0; i < 16; i++) {
         arr.push({
           x: Math.random() * width,
           y: Math.random() * height,
@@ -734,7 +825,7 @@
       return arr;
     }
 
-    function createGame(teamKey, canvasId, color, coreColor, glowColor, auraRgba, scoreId) {
+    function createGame(teamKey, canvasId, color, coreColor, auraRgba, scoreId) {
       const canvas = document.getElementById(canvasId);
       let initialSnake = [];
       for (let i = 14; i >= 1; i--) {
@@ -752,7 +843,6 @@
         score: 0,
         color: color,
         coreColor: coreColor,
-        glowColor: glowColor,
         auraRgba: auraRgba,
         scoreEl: document.getElementById(scoreId),
         ctx: canvas.getContext('2d', { alpha: false }),
@@ -760,8 +850,8 @@
       };
     }
 
-    let boyGame = createGame('boy', 'boyCanvas', '#1e90ff', '#7cc4ff', '#0077ff', 'rgba(30, 144, 255, 0.26)', 'boyScore');
-    let girlGame = createGame('girl', 'girlCanvas', '#ff2a85', '#ff85b8', '#ff0066', 'rgba(255, 42, 133, 0.26)', 'girlScore');
+    let boyGame = createGame('boy', 'boyCanvas', '#1e90ff', '#7cc4ff', 'rgba(30, 144, 255, 0.26)', 'boyScore');
+    let girlGame = createGame('girl', 'girlCanvas', '#ff2a85', '#ff85b8', 'rgba(255, 42, 133, 0.26)', 'girlScore');
 
     // NON-STOP AUTO-SPAWN EVERY 5 SECONDS
     setInterval(() => {
@@ -771,11 +861,17 @@
     }, 5000);
 
     function startNewRound() {
-      boyGame = createGame('boy', 'boyCanvas', '#1e90ff', '#7cc4ff', '#0077ff', 'rgba(30, 144, 255, 0.26)', 'boyScore');
-      girlGame = createGame('girl', 'girlCanvas', '#ff2a85', '#ff85b8', '#ff0066', 'rgba(255, 42, 133, 0.26)', 'girlScore');
+      boyGame = createGame('boy', 'boyCanvas', '#1e90ff', '#7cc4ff', 'rgba(30, 144, 255, 0.26)', 'boyScore');
+      girlGame = createGame('girl', 'girlCanvas', '#ff2a85', '#ff85b8', 'rgba(255, 42, 133, 0.26)', 'girlScore');
       boyGame.scoreEl.innerText = '0';
       girlGame.scoreEl.innerText = '0';
-      document.getElementById('winOverlay').style.display = 'none';
+
+      document.getElementById('winScreen').style.display = 'none';
+      document.getElementById('loadingBox').style.display = 'none';
+      document.getElementById('loadingBarFill').style.width = '0%';
+      document.getElementById('boyCanvas').style.opacity = '1';
+      document.getElementById('girlCanvas').style.opacity = '1';
+
       isRoundEnding = false;
 
       flushFoodQueue(boyGame);
@@ -797,21 +893,42 @@
       }
       updateQueueBadges();
 
-      const overlay = document.getElementById('winOverlay');
+      // Hide arenas and show clean full-screen BOY WINS / GIRL WINS
+      document.getElementById('boyCanvas').style.opacity = '0';
+      document.getElementById('girlCanvas').style.opacity = '0';
+
+      const winScreen = document.getElementById('winScreen');
+      const winTitle = document.getElementById('winTitle');
+      const loadingBox = document.getElementById('loadingBox');
+      const loadingFill = document.getElementById('loadingBarFill');
+
+      loadingBox.style.display = 'none';
+      loadingFill.style.width = '0%';
+
       if (winnerTeam === 'boy') {
         boyWins++;
         document.getElementById('boyWins').innerText = boyWins;
-        overlay.innerHTML = '<span style="color:#1e90ff;">BOY WINS! 🎉</span>';
-        overlay.style.borderColor = '#1e90ff';
+        winTitle.innerText = 'BOY WINS';
+        winTitle.className = 'win-banner-text win-boy-glow';
       } else {
         girlWins++;
         document.getElementById('girlWins').innerText = girlWins;
-        overlay.innerHTML = '<span style="color:#ff2a85;">GIRL WINS! 🎉</span>';
-        overlay.style.borderColor = '#ff2a85';
+        winTitle.innerText = 'GIRL WINS';
+        winTitle.className = 'win-banner-text win-girl-glow';
       }
-      overlay.style.display = 'block';
 
-      setTimeout(startNewRound, 2200);
+      winScreen.style.display = 'flex';
+
+      // Step 2: Show LOADING bar before resetting back to start
+      setTimeout(() => {
+        loadingBox.style.display = 'flex';
+        requestAnimationFrame(() => {
+          loadingFill.style.width = '100%';
+        });
+      }, 1600);
+
+      // Step 3: Reset back to start
+      setTimeout(startNewRound, 3100);
     }
 
     function queueFood(team, count) {
@@ -831,12 +948,18 @@
 
       if (slotsStillNeeded <= 0) return;
 
+      const occupied = new Uint8Array(cols * rows);
+      for (let i = 0; i < g.foods.length; i++) {
+        occupied[g.foods[i].y * cols + g.foods[i].x] = 1;
+      }
+      for (let i = 0; i < g.snake.length; i++) {
+        occupied[g.snake[i].y * cols + g.snake[i].x] = 1;
+      }
+
       let emptyTiles = [];
-      for (let x = 0; x < cols; x++) {
-        for (let y = 0; y < rows; y++) {
-          const hasFood = g.foods.some(f => f.x === x && f.y === y);
-          const hasSnake = g.snake.some(part => part.x === x && part.y === y);
-          if (!hasFood && !hasSnake) emptyTiles.push({x, y});
+      for (let idx = 0; idx < occupied.length; idx++) {
+        if (occupied[idx] === 0) {
+          emptyTiles.push({ x: idx % cols, y: (idx / cols) | 0 });
         }
       }
 
@@ -870,7 +993,14 @@
       const newHead = loopPath[g.pathIndex];
       g.snake.unshift(newHead);
 
-      let ateIndex = g.foods.findIndex(f => f.x === newHead.x && f.y === newHead.y);
+      let ateIndex = -1;
+      for (let i = 0; i < g.foods.length; i++) {
+        if (g.foods[i].x === newHead.x && g.foods[i].y === newHead.y) {
+          ateIndex = i;
+          break;
+        }
+      }
+
       if (ateIndex !== -1) {
         g.foods.splice(ateIndex, 1);
         g.score++;
@@ -937,6 +1067,8 @@
     }
 
     function renderGame(g, alpha) {
+      if (isRoundEnding) return;
+
       const ctx = g.ctx;
       const now = performance.now();
       ctx.fillStyle = '#030306';
@@ -973,7 +1105,7 @@
         drawBreathingApple(ctx, cx, cy, scale, g.color, g.auraRgba);
       }
 
-      const t = isRoundEnding ? 1 : alpha;
+      const t = alpha;
       const headCurr = g.snake[0];
       const headPrev = g.prevSnake[0] || headCurr;
       const smoothHead = {
@@ -989,7 +1121,7 @@
         });
       }
 
-      if (!g.wasGrowing && !isRoundEnding && g.prevSnake.length > 0) {
+      if (!g.wasGrowing && g.prevSnake.length > 0) {
         const oldTail = g.prevSnake[g.prevSnake.length - 1];
         const currTail = g.snake[g.snake.length - 1];
         if (oldTail && currTail && (oldTail.x !== currTail.x || oldTail.y !== currTail.y)) {
@@ -1004,13 +1136,15 @@
       ctx.lineJoin = 'round';
 
       traceCleanSnakePath(ctx, pts);
-      ctx.lineWidth = grid - 1.5;
-      ctx.strokeStyle = g.color;
-      ctx.shadowBlur = 14;
-      ctx.shadowColor = g.glowColor;
+      ctx.lineWidth = grid + 2.5;
+      ctx.strokeStyle = g.auraRgba;
       ctx.stroke();
 
-      ctx.shadowBlur = 0;
+      traceCleanSnakePath(ctx, pts);
+      ctx.lineWidth = grid - 1.5;
+      ctx.strokeStyle = g.color;
+      ctx.stroke();
+
       traceCleanSnakePath(ctx, pts);
       ctx.lineWidth = grid - 8;
       ctx.strokeStyle = g.coreColor;
@@ -1021,7 +1155,7 @@
       const dirY = Math.sign(headCurr.y - neck.y);
 
       const tongueWave = Math.sin(now / 160);
-      if (tongueWave > 0.35 && !isRoundEnding) {
+      if (tongueWave > 0.35) {
         const tongueLen = 4 + (tongueWave - 0.35) * 7;
         const tx = smoothHead.x + dirX * (grid * 0.45);
         const ty = smoothHead.y + dirY * (grid * 0.45);
@@ -1067,7 +1201,8 @@
       ctx.fill();
     }
 
-    const stepDuration = 52;
+    // FASTER SNAKE MOVEMENT (34ms per tile step)
+    const stepDuration = 34;
     let lastStepTime = performance.now();
 
     function gameLoop(now) {
