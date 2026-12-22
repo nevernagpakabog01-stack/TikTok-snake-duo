@@ -78,7 +78,7 @@
       overflow: hidden;
     }
 
-    /* CONTINUOUS LOOPING / SWIPING GIFT PILL STRIP AT THE TOP */
+    /* CONTINUOUS LOOPING SWIPE STRIP AT THE TOP */
     .gift-marquee-wrap {
       width: 96%;
       max-width: 408px;
@@ -267,7 +267,7 @@
       <button class="c-btn" id="sfxBtn" onclick="toggleSfx()">🔊 SFX: BOOSTED</button>
     </div>
     <div id="status">Ilagay ang API Key at TikTok @username</div>
-    <div id="giftLog">Looping Top Gift Strip + Split Profile Alerts Ready!</div>
+    <div id="giftLog">+5 (Rose/TikTok) & +50 (Rosa/Necklace) Ready!</div>
   </div>
 
   <div class="game-stage" id="gameStage">
@@ -275,15 +275,15 @@
     <div class="gift-marquee-wrap">
       <div class="gift-marquee-track">
         <!-- Set 1 -->
-        <div class="loop-pill loop-boy"><span>🎵 TikTok</span><span class="loop-arrow">→</span><span>+2 🍎</span></div>
-        <div class="loop-pill loop-girl"><span>🌹 Rose</span><span class="loop-arrow">→</span><span>+2 🍎</span></div>
-        <div class="loop-pill loop-boy"><span>📿 Necklace</span><span class="loop-arrow">→</span><span>+20 🍎</span></div>
-        <div class="loop-pill loop-girl"><span>🌺 Rosa</span><span class="loop-arrow">→</span><span>+20 🍎</span></div>
+        <div class="loop-pill loop-boy"><span>🎵 TikTok</span><span class="loop-arrow">→</span><span>+5 🍎</span></div>
+        <div class="loop-pill loop-girl"><span>🌹 Rose</span><span class="loop-arrow">→</span><span>+5 🍎</span></div>
+        <div class="loop-pill loop-boy"><span>📿 Necklace</span><span class="loop-arrow">→</span><span>+50 🍎</span></div>
+        <div class="loop-pill loop-girl"><span>🌺 Rosa</span><span class="loop-arrow">→</span><span>+50 🍎</span></div>
         <!-- Set 2 (Seamless Loop Copy) -->
-        <div class="loop-pill loop-boy"><span>🎵 TikTok</span><span class="loop-arrow">→</span><span>+2 🍎</span></div>
-        <div class="loop-pill loop-girl"><span>🌹 Rose</span><span class="loop-arrow">→</span><span>+2 🍎</span></div>
-        <div class="loop-pill loop-boy"><span>📿 Necklace</span><span class="loop-arrow">→</span><span>+20 🍎</span></div>
-        <div class="loop-pill loop-girl"><span>🌺 Rosa</span><span class="loop-arrow">→</span><span>+20 🍎</span></div>
+        <div class="loop-pill loop-boy"><span>🎵 TikTok</span><span class="loop-arrow">→</span><span>+5 🍎</span></div>
+        <div class="loop-pill loop-girl"><span>🌹 Rose</span><span class="loop-arrow">→</span><span>+5 🍎</span></div>
+        <div class="loop-pill loop-boy"><span>📿 Necklace</span><span class="loop-arrow">→</span><span>+50 🍎</span></div>
+        <div class="loop-pill loop-girl"><span>🌺 Rosa</span><span class="loop-arrow">→</span><span>+50 🍎</span></div>
       </div>
     </div>
 
@@ -651,21 +651,21 @@
 
             document.getElementById('giftLog').innerText = `Last: ${senderName} -> "${rawName}" (${diamonds}c) +${addedCount}`;
 
-            // 1. ROSA (10 coins) -> 20 FOOD GIRL
+            // 1. ROSA (10 coins) -> +50 FOOD GIRL
             if (gName === 'rosa' || gName.includes('rosa') || (gName === 'rose' && diamonds === 10)) {
-              triggerGiftSimultaneous(senderName, senderAvatar, rawName || 'Rosa', 'girl', 20 * addedCount, repeatCount);
+              triggerGiftSimultaneous(senderName, senderAvatar, rawName || 'Rosa', 'girl', 50 * addedCount, repeatCount);
             }
-            // 2. ROSE (1 coin) -> 2 FOOD GIRL
+            // 2. ROSE (1 coin) -> +5 FOOD GIRL
             else if (gName === 'rose' || giftId === 5655) {
-              triggerGiftSimultaneous(senderName, senderAvatar, rawName || 'Rose', 'girl', 2 * addedCount, repeatCount);
+              triggerGiftSimultaneous(senderName, senderAvatar, rawName || 'Rose', 'girl', 5 * addedCount, repeatCount);
             }
-            // 3. TIKTOK (1 coin) -> 2 FOOD BOY
+            // 3. TIKTOK (1 coin) -> +5 FOOD BOY
             else if (gName === 'tiktok' || giftId === 5269) {
-              triggerGiftSimultaneous(senderName, senderAvatar, rawName || 'TikTok', 'boy', 2 * addedCount, repeatCount);
+              triggerGiftSimultaneous(senderName, senderAvatar, rawName || 'TikTok', 'boy', 5 * addedCount, repeatCount);
             }
-            // 4. FRIENDSHIP NECKLACE (10 coins) -> 20 FOOD BOY
+            // 4. FRIENDSHIP NECKLACE (10 coins) -> +50 FOOD BOY
             else if (gName.includes('friendship') || gName.includes('necklace')) {
-              triggerGiftSimultaneous(senderName, senderAvatar, rawName || 'Necklace', 'boy', 20 * addedCount, repeatCount);
+              triggerGiftSimultaneous(senderName, senderAvatar, rawName || 'Necklace', 'boy', 50 * addedCount, repeatCount);
             }
           });
         } catch (e) {}
