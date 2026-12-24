@@ -17,15 +17,20 @@
     #status, #giftLog { font-size: 11px; color: #aaa; font-family: sans-serif; text-align: center; word-break: break-word; }
     #connToast { display: none; position: fixed; top: 18px; left: 50%; transform: translateX(-50%); background: #00ff88; color: #000; padding: 8px 18px; border-radius: 20px; font-family: 'Arial', sans-serif; font-weight: 900; font-size: 13px; z-index: 50; box-shadow: 0 0 20px rgba(0,255,136,0.7); white-space: nowrap; }
     .game-stage { position: relative; min-height: 100vh; width: 100%; max-width: 420px; margin: 0 auto; display: flex; flex-direction: column; align-items: center; justify-content: center; padding-top: 56px; padding-bottom: 45px; background: #000; overflow: hidden; }
-    .gift-marquee-wrap { width: 96%; max-width: 408px; overflow: hidden; margin-bottom: 10px; mask-image: linear-gradient(to right, transparent, black 8%, black 92%, transparent); -webkit-mask-image: linear-gradient(to right, transparent, black 8%, black 92%, transparent); }
-    .gift-marquee-track { display: flex; width: max-content; gap: 10px; will-change: transform; animation: giftLoopScroll 16s linear infinite; }
-    @keyframes giftLoopScroll { 0% { transform: translate3d(0,0,0); } 100% { transform: translate3d(-50%,0,0); } }
-    .loop-pill { display: flex; align-items: center; gap: 7px; padding: 5px 12px 5px 8px; border-radius: 14px; background: rgba(14,18,30,0.94); font-family: 'Arial', sans-serif; font-size: 13px; font-weight: 900; white-space: nowrap; }
-    .loop-boy { border: 1.5px solid rgba(30,144,255,0.7); color: #7cc4ff; }
-    .loop-girl { border: 1.5px solid rgba(255,42,133,0.7); color: #ff85b8; }
+
+    /* SINGLE ALTERNATING GIFT POP-UP AT THE TOP */
+    .gift-popup-stage { width: 94%; max-width: 404px; height: 42px; margin-bottom: 10px; display: flex; align-items: center; justify-content: center; }
+    .single-gift-popup { display: inline-flex; align-items: center; gap: 8px; padding: 6px 14px 6px 9px; border-radius: 16px; background: rgba(14,18,30,0.96); font-family: 'Arial', sans-serif; font-size: 13px; font-weight: 900; white-space: nowrap; animation: giftPopCycle 0.35s cubic-bezier(0.2, 1.35, 0.4, 1); }
+    @keyframes giftPopCycle { 0% { transform: scale(0.72) translateY(-6px); opacity: 0; } 100% { transform: scale(1) translateY(0); opacity: 1; } }
+    .popup-boy { border: 1.5px solid #1e90ff; color: #7cc4ff; box-shadow: 0 0 14px rgba(30,144,255,0.45); }
+    .popup-girl { border: 1.5px solid #ff2a85; color: #ff85b8; box-shadow: 0 0 14px rgba(255,42,133,0.45); }
     .gift-art-box { width: 26px; height: 26px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
     .gift-art-box svg, .gift-art-box img { width: 26px; height: 26px; object-fit: contain; display: block; }
+    .popup-team-tag { font-size: 10px; padding: 2px 6px; border-radius: 8px; font-weight: 900; letter-spacing: 0.5px; }
+    .tag-boy { background: rgba(30,144,255,0.22); color: #6bc1ff; }
+    .tag-girl { background: rgba(255,42,133,0.22); color: #ff80b8; }
     .loop-arrow { color: #fff; opacity: 0.85; font-size: 12px; }
+
     .split-alerts-row { position: relative; width: 94%; max-width: 404px; min-height: 40px; margin-bottom: 6px; display: flex; justify-content: space-between; align-items: center; gap: 6px; z-index: 30; pointer-events: none; }
     .team-alert-slot { width: 50%; display: flex; justify-content: center; }
     .team-gift-pill { background: rgba(10,12,20,0.96); color: #fff; padding: 4px 10px 4px 4px; border-radius: 24px; font-family: 'Arial', sans-serif; font-size: 11px; font-weight: bold; display: none; align-items: center; gap: 6px; max-width: 194px; overflow: hidden; white-space: nowrap; }
@@ -71,22 +76,12 @@
       <button class="c-btn" id="sfxBtn" onclick="toggleSfx()">🔊 SFX: BOOSTED</button>
     </div>
     <div id="status">Ilagay ang API Key at TikTok @username</div>
-    <div id="giftLog">3D Snakes + Gift Strip Ready!</div>
+    <div id="giftLog">3D Snakes + Alternating Top Gift Pop-up Ready!</div>
   </div>
 
   <div class="game-stage" id="gameStage">
-    <div class="gift-marquee-wrap">
-      <div class="gift-marquee-track" id="giftMarqueeTrack">
-        <div class="loop-pill loop-boy"><div class="gift-art-box" data-gift-art="tiktok"></div><span>TikTok</span><span class="loop-arrow">→</span><span>+5 🍎</span></div>
-        <div class="loop-pill loop-girl"><div class="gift-art-box" data-gift-art="rose"></div><span>Rose</span><span class="loop-arrow">→</span><span>+5 🍎</span></div>
-        <div class="loop-pill loop-boy"><div class="gift-art-box" data-gift-art="necklace"></div><span>Friendship Necklace</span><span class="loop-arrow">→</span><span>+50 🍎</span></div>
-        <div class="loop-pill loop-girl"><div class="gift-art-box" data-gift-art="rosa"></div><span>Rosa</span><span class="loop-arrow">→</span><span>+50 🍎</span></div>
-        <div class="loop-pill loop-boy"><div class="gift-art-box" data-gift-art="tiktok"></div><span>TikTok</span><span class="loop-arrow">→</span><span>+5 🍎</span></div>
-        <div class="loop-pill loop-girl"><div class="gift-art-box" data-gift-art="rose"></div><span>Rose</span><span class="loop-arrow">→</span><span>+5 🍎</span></div>
-        <div class="loop-pill loop-boy"><div class="gift-art-box" data-gift-art="necklace"></div><span>Friendship Necklace</span><span class="loop-arrow">→</span><span>+50 🍎</span></div>
-        <div class="loop-pill loop-girl"><div class="gift-art-box" data-gift-art="rosa"></div><span>Rosa</span><span class="loop-arrow">→</span><span>+50 🍎</span></div>
-      </div>
-    </div>
+    <!-- SINGLE ALTERNATING GIFT POP-UP AT THE TOP -->
+    <div class="gift-popup-stage" id="giftPopupStage"></div>
 
     <div class="split-alerts-row">
       <div class="team-alert-slot">
@@ -124,10 +119,51 @@
       necklace: '<svg viewBox="0 0 36 36"><path d="M8 7c2 8 6 12 10 12s8-4 10-12" fill="none" stroke="#d8e2ec" stroke-width="2" stroke-linecap="round" stroke-dasharray="2 1.5"/><path d="M15.5 19.5c-1.8-2-4.8-1.5-5.5 1-.7 2.4 1.6 4.8 5.5 7.5 3.9-2.7 6.2-5.1 5.5-7.5-.7-2.5-3.7-3-5.5-1z" fill="#38b6ff"/><path d="M21 21c-1.6-1.8-4.3-1.3-4.9.9-.6 2.1 1.4 4.3 4.9 6.7 3.5-2.4 5.5-4.6 4.9-6.7-.6-2.2-3.3-2.7-4.9-.9z" fill="#ff5ca8" opacity="0.92"/><circle cx="13" cy="20" r="1" fill="#fff"/></svg>',
       rosa: '<svg viewBox="0 0 36 36"><circle cx="18" cy="18" r="13" fill="#ff1e7a" opacity="0.28"/><path d="M9 18c0-5 4-9 9-9s9 4 9 9-4 9-9 9-9-4-9-9z" fill="#ff2a85"/><path d="M11.5 17.5c0-4 3-7 6.5-7s6.5 3 6.5 7-3 7-6.5 7-6.5-3-6.5-7z" fill="#ff5ca8"/><path d="M14 17c0-2.5 2-4.5 4-4.5s4 2 4 4.5-2 4.5-4 4.5-4-2-4-4.5z" fill="#ff99c8"/><path d="M16 16.5c1-1.5 3-1.5 4 0-1 1.5-3 1.5-4 0z" fill="#fff0f6"/><path d="M10 25l3-3M26 25l-3-3" stroke="#2ecc71" stroke-width="2.2" stroke-linecap="round"/></svg>'
     };
-    document.querySelectorAll('[data-gift-art]').forEach(el => {
-      const k = el.getAttribute('data-gift-art');
-      if (GIFT_SVGS[k]) el.innerHTML = GIFT_SVGS[k];
-    });
+
+    const POPUP_GIFTS = [
+      { key: 'tiktok', name: 'TikTok', team: 'boy', teamLabel: 'BOY', reward: '+5 🍎' },
+      { key: 'rose', name: 'Rose', team: 'girl', teamLabel: 'GIRL', reward: '+5 🍎' },
+      { key: 'necklace', name: 'Friendship Necklace', team: 'boy', teamLabel: 'BOY', reward: '+50 🍎' },
+      { key: 'rosa', name: 'Rosa', team: 'girl', teamLabel: 'GIRL', reward: '+50 🍎' }
+    ];
+    const upgradedGiftIcons = {};
+    let popupIndex = 0;
+
+    function renderSingleGiftPopup() {
+      const stage = document.getElementById('giftPopupStage');
+      if (!stage) return;
+      const g = POPUP_GIFTS[popupIndex];
+      popupIndex = (popupIndex + 1) % POPUP_GIFTS.length;
+
+      const artHtml = upgradedGiftIcons[g.key]
+        ? `<img referrerpolicy="no-referrer" src="${upgradedGiftIcons[g.key]}" alt="">`
+        : GIFT_SVGS[g.key];
+
+      stage.innerHTML = `
+        <div class="single-gift-popup popup-${g.team}">
+          <div class="gift-art-box">${artHtml}</div>
+          <span>${g.name}</span>
+          <span class="popup-team-tag tag-${g.team}">${g.teamLabel}</span>
+          <span class="loop-arrow">→</span>
+          <span>${g.reward}</span>
+        </div>
+      `;
+    }
+
+    renderSingleGiftPopup();
+    setInterval(renderSingleGiftPopup, 2200);
+
+    function upgradeLoopGiftIcon(key, msg) {
+      if (upgradedGiftIcons[key]) return;
+      const d = msg.giftDetails || msg.extendedGiftInfo || {};
+      const url = d.icon?.urlList?.[0] || d.icon?.urls?.[0] || d.giftImage?.urlList?.[0] || msg.giftPictureUrl || '';
+      if (url && typeof url === 'string' && url.startsWith('http')) {
+        const probe = new Image();
+        probe.referrerPolicy = 'no-referrer';
+        probe.onload = () => { upgradedGiftIcons[key] = url; };
+        probe.src = url;
+      }
+    }
 
     let audioCtx = null, masterCompressor = null, bgmEnabled = true, sfxEnabled = true, customBgm = null, bgmChecked = false, lastEatSoundTime = 0;
     function initCustomBgm() {
@@ -216,22 +252,6 @@
         gain.gain.setValueAtTime(0.65, start); gain.gain.exponentialRampToValueAtTime(0.001, start + dur);
         osc.connect(gain); gain.connect(dest); osc.start(start); osc.stop(start + dur + 0.02);
       });
-    }
-
-    const upgradedGiftIcons = {};
-    function upgradeLoopGiftIcon(key, msg) {
-      if (upgradedGiftIcons[key]) return;
-      const d = msg.giftDetails || msg.extendedGiftInfo || {};
-      const url = d.icon?.urlList?.[0] || d.icon?.urls?.[0] || d.giftImage?.urlList?.[0] || msg.giftPictureUrl || '';
-      if (url && typeof url === 'string' && url.startsWith('http')) {
-        upgradedGiftIcons[key] = url;
-        document.querySelectorAll(`[data-gift-art="${key}"]`).forEach(box => {
-          const img = document.createElement('img');
-          img.referrerPolicy = 'no-referrer';
-          img.src = url;
-          img.onload = () => { box.innerHTML = ''; box.appendChild(img); };
-        });
-      }
     }
 
     window.onload = () => {
@@ -500,7 +520,6 @@
       const ctx = g.ctx, now = performance.now();
       ctx.fillStyle = '#05060c'; ctx.fillRect(0, 0, g.canvas.width, g.canvas.height);
 
-      // Subtle 3D floor grid for depth perception
       ctx.strokeStyle = 'rgba(255,255,255,0.03)';
       ctx.lineWidth = 1;
       ctx.beginPath();
@@ -520,7 +539,6 @@
       for (let idx = 0; idx < g.foods.length; idx++) {
         const f = g.foods[idx];
         const fx = f.x * grid + 7.5, fy = f.y * grid + 7.5;
-        // 3D ground shadow under each apple
         ctx.fillStyle = 'rgba(0,0,0,0.65)';
         ctx.beginPath(); ctx.ellipse(fx + 1.5, fy + 5.5, 5.5, 2.6, 0, 0, Math.PI * 2); ctx.fill();
         ctx.drawImage(appleImg, fx - halfSize, fy - halfSize, baseSize, baseSize);
@@ -539,37 +557,31 @@
 
       ctx.lineCap = 'round'; ctx.lineJoin = 'round';
 
-      // LAYER 1: 3D Floor Drop Shadow (elevates snake above the board)
       traceSnakePath(ctx, pts, 2.6, 4.2);
       ctx.lineWidth = grid - 1;
       ctx.strokeStyle = 'rgba(0, 0, 0, 0.78)';
       ctx.stroke();
 
-      // LAYER 2: 3D Deep Shaded Underside Cylinder
       traceSnakePath(ctx, pts, 0.8, 1.5);
       ctx.lineWidth = grid - 0.8;
       ctx.strokeStyle = g.deepColor;
       ctx.stroke();
 
-      // LAYER 3: 3D Mid-Tone Cylindrical Body
       traceSnakePath(ctx, pts, 0, 0);
       ctx.lineWidth = grid - 2.2;
       ctx.strokeStyle = g.midColor;
       ctx.stroke();
 
-      // LAYER 4: Bright 3D Lit Upper Curve
       traceSnakePath(ctx, pts, -0.7, -1.1);
       ctx.lineWidth = grid - 5.2;
       ctx.strokeStyle = g.color;
       ctx.stroke();
 
-      // LAYER 5: 3D Glossy Specular Tube Highlight
       traceSnakePath(ctx, pts, -1.3, -2.0);
       ctx.lineWidth = 3.2;
       ctx.strokeStyle = g.specColor;
       ctx.stroke();
 
-      // 3D SCULPTED HEAD
       const neck = g.snake[1] || headCurr, dirX = Math.sign(headCurr.x - neck.x), dirY = Math.sign(headCurr.y - neck.y);
       const tongueWave = Math.sin(now / 160);
       if (tongueWave > 0.35) {
@@ -579,7 +591,6 @@
         ctx.moveTo(tipX, tipY); ctx.lineTo(tipX + (dirY !== 0 ? 2 : dirX * 2), tipY + (dirX !== 0 ? 2 : dirY * 2)); ctx.stroke();
       }
 
-      // 3D Head Dome Volume
       const hx = smoothHead.x + dirX * 1.2, hy = smoothHead.y + dirY * 1.2;
       ctx.fillStyle = 'rgba(0,0,0,0.65)';
       ctx.beginPath(); ctx.arc(hx + 2.4, hy + 3.8, 7.6, 0, Math.PI * 2); ctx.fill();
@@ -590,11 +601,9 @@
       ctx.fillStyle = g.color;
       ctx.beginPath(); ctx.arc(hx - 0.4, hy - 0.6, 7.1, 0, Math.PI * 2); ctx.fill();
 
-      // Glossy 3D Forehead Shine
       ctx.fillStyle = g.specColor;
       ctx.beginPath(); ctx.ellipse(hx - 1.6, hy - 2.8, 3.0, 1.5, -0.35, 0, Math.PI * 2); ctx.fill();
 
-      // 3D Eyes with Rim & Gloss
       const faceX = hx + dirX * 0.8, faceY = hy + dirY * 0.8 - 0.5;
       const leftEyeX = faceX - 2.9, rightEyeX = faceX + 2.9;
       ctx.fillStyle = g.deepColor;
