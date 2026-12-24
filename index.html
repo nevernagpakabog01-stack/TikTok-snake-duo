@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="referrer" content="no-referrer">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>Neon Snake Duo</title>
+  <title>Neon Snake Duo 3D</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Arial Black', Impact, sans-serif; }
     html, body { background: #000; color: #fff; width: 100%; overflow-x: hidden; overflow-y: auto; scroll-behavior: smooth; }
@@ -43,7 +43,7 @@
     .girl-main { color: #ff2a85; text-shadow: 0 0 20px #ff2a85; font-size: 46px; line-height: 1; margin-top: 2px; }
     .q-tag { font-family: sans-serif; font-size: 10px; color: #aaa; margin-top: 2px; height: 12px; }
     .arenas-wrap { position: relative; display: flex; gap: 6px; width: 92%; max-width: 400px; height: 48vh; }
-    #boyCanvas, #girlCanvas { width: 50%; height: 100%; background: #030306; border-radius: 10px; transition: opacity 0.25s ease; }
+    #boyCanvas, #girlCanvas { width: 50%; height: 100%; background: #05060c; border-radius: 10px; transition: opacity 0.25s ease; }
     #boyCanvas { border: 2px solid #1e90ff; box-shadow: 0 0 18px rgba(30,144,255,0.55); }
     #girlCanvas { border: 2px solid #ff2a85; box-shadow: 0 0 18px rgba(255,42,133,0.55); }
     #winScreen { display: none; position: absolute; inset: 0; background: #000; z-index: 25; flex-direction: column; align-items: center; justify-content: center; gap: 20px; text-align: center; }
@@ -71,7 +71,7 @@
       <button class="c-btn" id="sfxBtn" onclick="toggleSfx()">🔊 SFX: BOOSTED</button>
     </div>
     <div id="status">Ilagay ang API Key at TikTok @username</div>
-    <div id="giftLog">Ready!</div>
+    <div id="giftLog">3D Snakes + Gift Strip Ready!</div>
   </div>
 
   <div class="game-stage" id="gameStage">
@@ -364,7 +364,7 @@
       ctx.beginPath(); ctx.moveTo(cx - 4.7 * scale, cy + 1.3 * scale); ctx.quadraticCurveTo(cx, cy + 5.3 * scale, cx + 4.7 * scale, cy + 1.3 * scale); ctx.fill();
       ctx.strokeStyle = '#a86432'; ctx.lineWidth = 1.3 * scale; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(cx, cy - 2.1 * scale); ctx.quadraticCurveTo(cx + 0.4 * scale, cy - 4.4 * scale, cx + 1.4 * scale, cy - 5.0 * scale); ctx.stroke();
       ctx.fillStyle = '#00ff88'; ctx.beginPath(); ctx.ellipse(cx + 2.2 * scale, cy - 3.4 * scale, 2.2 * scale, 1.1 * scale, -0.45, 0, Math.PI * 2); ctx.fill();
-      ctx.fillStyle = 'rgba(255,255,255,0.8)'; ctx.beginPath(); ctx.ellipse(cx - 2.6 * scale, cy - 0.3 * scale, 0.8 * scale, 1.4 * scale, -0.35, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = 'rgba(255,255,255,0.85)'; ctx.beginPath(); ctx.ellipse(cx - 2.6 * scale, cy - 0.3 * scale, 0.8 * scale, 1.4 * scale, -0.35, 0, Math.PI * 2); ctx.fill();
       appleSpriteCache[appleColor] = off;
       return off;
     }
@@ -392,26 +392,26 @@
       return arr;
     }
 
-    function createGame(teamKey, canvasId, color, coreColor, auraRgba, scoreId) {
+    function createGame(teamKey, canvasId, color, deepColor, midColor, specColor, auraRgba, scoreId) {
       const canvas = document.getElementById(canvasId);
       let initialSnake = [];
       for (let i = 14; i >= 1; i--) initialSnake.push(loopPath[i]);
       return {
         teamKey, pathIndex: 14, snake: initialSnake, prevSnake: initialSnake.map(p => ({...p})),
         wasGrowing: false, foods: [], particles: createAmbientParticles(canvas.width, canvas.height),
-        score: 0, color, coreColor, auraRgba, appleImg: getAppleSprite(color, auraRgba),
+        score: 0, color, deepColor, midColor, specColor, auraRgba, appleImg: getAppleSprite(color, auraRgba),
         scoreEl: document.getElementById(scoreId), ctx: canvas.getContext('2d', { alpha: false }), canvas
       };
     }
 
-    let boyGame = createGame('boy', 'boyCanvas', '#1e90ff', '#7cc4ff', 'rgba(30,144,255,0.26)', 'boyScore');
-    let girlGame = createGame('girl', 'girlCanvas', '#ff2a85', '#ff85b8', 'rgba(255,42,133,0.26)', 'girlScore');
+    let boyGame = createGame('boy', 'boyCanvas', '#1e90ff', '#07244d', '#1464c8', '#bfe3ff', 'rgba(30,144,255,0.24)', 'boyScore');
+    let girlGame = createGame('girl', 'girlCanvas', '#ff2a85', '#4d0626', '#cc1664', '#ffc7e0', 'rgba(255,42,133,0.24)', 'girlScore');
 
     setInterval(() => { if (!isRoundEnding) { queueFood('boy', 1); queueFood('girl', 1); } }, 5000);
 
     function startNewRound() {
-      boyGame = createGame('boy', 'boyCanvas', '#1e90ff', '#7cc4ff', 'rgba(30,144,255,0.26)', 'boyScore');
-      girlGame = createGame('girl', 'girlCanvas', '#ff2a85', '#ff85b8', 'rgba(255,42,133,0.26)', 'girlScore');
+      boyGame = createGame('boy', 'boyCanvas', '#1e90ff', '#07244d', '#1464c8', '#bfe3ff', 'rgba(30,144,255,0.24)', 'boyScore');
+      girlGame = createGame('girl', 'girlCanvas', '#ff2a85', '#4d0626', '#cc1664', '#ffc7e0', 'rgba(255,42,133,0.24)', 'girlScore');
       boyGame.scoreEl.innerText = '0'; girlGame.scoreEl.innerText = '0';
       document.getElementById('winScreen').style.display = 'none';
       document.getElementById('loadingBox').style.display = 'none';
@@ -488,16 +488,26 @@
       if (g.snake.length >= targetWinLength) triggerAutoWin(teamName);
     }
 
-    function traceCleanSnakePath(ctx, pts) {
+    function traceSnakePath(ctx, pts, ox, oy) {
       if (pts.length === 0) return;
-      ctx.beginPath(); ctx.moveTo(pts[0].x, pts[0].y);
-      for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i].x, pts[i].y);
+      ctx.beginPath();
+      ctx.moveTo(pts[0].x + ox, pts[0].y + oy);
+      for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i].x + ox, pts[i].y + oy);
     }
 
     function renderGame(g, alpha) {
       if (isRoundEnding) return;
       const ctx = g.ctx, now = performance.now();
-      ctx.fillStyle = '#030306'; ctx.fillRect(0, 0, g.canvas.width, g.canvas.height);
+      ctx.fillStyle = '#05060c'; ctx.fillRect(0, 0, g.canvas.width, g.canvas.height);
+
+      // Subtle 3D floor grid for depth perception
+      ctx.strokeStyle = 'rgba(255,255,255,0.03)';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      for (let x = grid; x < g.canvas.width; x += grid) { ctx.moveTo(x, 0); ctx.lineTo(x, g.canvas.height); }
+      for (let y = grid; y < g.canvas.height; y += grid) { ctx.moveTo(0, y); ctx.lineTo(g.canvas.width, y); }
+      ctx.stroke();
+
       ctx.fillStyle = 'rgba(255,255,255,0.45)';
       for (let i = 0; i < g.particles.length; i++) {
         const p = g.particles[i]; p.x += p.vx; p.y += p.vy;
@@ -505,11 +515,17 @@
         if (p.x < 0) p.x = g.canvas.width; else if (p.x > g.canvas.width) p.x = 0;
         ctx.fillRect(p.x, p.y, 1.5, 1.5);
       }
+
       const pulse = 1 + Math.sin(now * 0.008) * 0.08, baseSize = 22 * pulse, halfSize = baseSize * 0.5, appleImg = g.appleImg;
       for (let idx = 0; idx < g.foods.length; idx++) {
         const f = g.foods[idx];
-        ctx.drawImage(appleImg, f.x * grid + 7.5 - halfSize, f.y * grid + 7.5 - halfSize, baseSize, baseSize);
+        const fx = f.x * grid + 7.5, fy = f.y * grid + 7.5;
+        // 3D ground shadow under each apple
+        ctx.fillStyle = 'rgba(0,0,0,0.65)';
+        ctx.beginPath(); ctx.ellipse(fx + 1.5, fy + 5.5, 5.5, 2.6, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.drawImage(appleImg, fx - halfSize, fy - halfSize, baseSize, baseSize);
       }
+
       const headCurr = g.snake[0], headPrev = g.prevSnake[0] || headCurr;
       const smoothHead = { x: (headPrev.x + (headCurr.x - headPrev.x) * alpha) * grid + 7.5, y: (headPrev.y + (headCurr.y - headPrev.y) * alpha) * grid + 7.5 };
       let pts = [smoothHead];
@@ -520,24 +536,79 @@
           pts.push({ x: (oldTail.x + (currTail.x - oldTail.x) * alpha) * grid + 7.5, y: (oldTail.y + (currTail.y - oldTail.y) * alpha) * grid + 7.5 });
         }
       }
-      ctx.lineCap = 'round'; ctx.lineJoin = 'round';
-      traceCleanSnakePath(ctx, pts); ctx.lineWidth = grid + 2.5; ctx.strokeStyle = g.auraRgba; ctx.stroke();
-      traceCleanSnakePath(ctx, pts); ctx.lineWidth = grid - 1.5; ctx.strokeStyle = g.color; ctx.stroke();
-      traceCleanSnakePath(ctx, pts); ctx.lineWidth = grid - 8; ctx.strokeStyle = g.coreColor; ctx.stroke();
 
+      ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+
+      // LAYER 1: 3D Floor Drop Shadow (elevates snake above the board)
+      traceSnakePath(ctx, pts, 2.6, 4.2);
+      ctx.lineWidth = grid - 1;
+      ctx.strokeStyle = 'rgba(0, 0, 0, 0.78)';
+      ctx.stroke();
+
+      // LAYER 2: 3D Deep Shaded Underside Cylinder
+      traceSnakePath(ctx, pts, 0.8, 1.5);
+      ctx.lineWidth = grid - 0.8;
+      ctx.strokeStyle = g.deepColor;
+      ctx.stroke();
+
+      // LAYER 3: 3D Mid-Tone Cylindrical Body
+      traceSnakePath(ctx, pts, 0, 0);
+      ctx.lineWidth = grid - 2.2;
+      ctx.strokeStyle = g.midColor;
+      ctx.stroke();
+
+      // LAYER 4: Bright 3D Lit Upper Curve
+      traceSnakePath(ctx, pts, -0.7, -1.1);
+      ctx.lineWidth = grid - 5.2;
+      ctx.strokeStyle = g.color;
+      ctx.stroke();
+
+      // LAYER 5: 3D Glossy Specular Tube Highlight
+      traceSnakePath(ctx, pts, -1.3, -2.0);
+      ctx.lineWidth = 3.2;
+      ctx.strokeStyle = g.specColor;
+      ctx.stroke();
+
+      // 3D SCULPTED HEAD
       const neck = g.snake[1] || headCurr, dirX = Math.sign(headCurr.x - neck.x), dirY = Math.sign(headCurr.y - neck.y);
       const tongueWave = Math.sin(now / 160);
       if (tongueWave > 0.35) {
-        const tongueLen = 4 + (tongueWave - 0.35) * 7, tx = smoothHead.x + dirX * 6.75, ty = smoothHead.y + dirY * 6.75, tipX = tx + dirX * tongueLen, tipY = ty + dirY * tongueLen;
-        ctx.strokeStyle = '#ff2a55'; ctx.lineWidth = 1.4; ctx.beginPath(); ctx.moveTo(tx, ty); ctx.lineTo(tipX, tipY);
+        const tongueLen = 4.5 + (tongueWave - 0.35) * 7, tx = smoothHead.x + dirX * 7.2, ty = smoothHead.y + dirY * 7.2, tipX = tx + dirX * tongueLen, tipY = ty + dirY * tongueLen;
+        ctx.strokeStyle = '#ff2a55'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(tx, ty); ctx.lineTo(tipX, tipY);
         ctx.lineTo(tipX + (dirY !== 0 ? -2 : dirX * 2), tipY + (dirX !== 0 ? -2 : dirY * 2));
         ctx.moveTo(tipX, tipY); ctx.lineTo(tipX + (dirY !== 0 ? 2 : dirX * 2), tipY + (dirX !== 0 ? 2 : dirY * 2)); ctx.stroke();
       }
-      const faceX = smoothHead.x + dirX * 1.1, faceY = smoothHead.y + dirY * 1.1 - 0.3, leftEyeX = faceX - 2.6, rightEyeX = faceX + 2.6;
-      ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(leftEyeX, faceY, 2.55, 0, Math.PI * 2); ctx.arc(rightEyeX, faceY, 2.55, 0, Math.PI * 2); ctx.fill();
-      const pupX = dirX * 0.95, pupY = dirY * 0.95;
-      ctx.fillStyle = '#05050a'; ctx.beginPath(); ctx.arc(leftEyeX + pupX, faceY + pupY, 1.25, 0, Math.PI * 2); ctx.arc(rightEyeX + pupX, faceY + pupY, 1.25, 0, Math.PI * 2); ctx.fill();
-      ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(leftEyeX + pupX - 0.35, faceY + pupY - 0.4, 0.45, 0, Math.PI * 2); ctx.arc(rightEyeX + pupX - 0.35, faceY + pupY - 0.4, 0.45, 0, Math.PI * 2); ctx.fill();
+
+      // 3D Head Dome Volume
+      const hx = smoothHead.x + dirX * 1.2, hy = smoothHead.y + dirY * 1.2;
+      ctx.fillStyle = 'rgba(0,0,0,0.65)';
+      ctx.beginPath(); ctx.arc(hx + 2.4, hy + 3.8, 7.6, 0, Math.PI * 2); ctx.fill();
+
+      ctx.fillStyle = g.deepColor;
+      ctx.beginPath(); ctx.arc(hx + 0.6, hy + 1.2, 7.6, 0, Math.PI * 2); ctx.fill();
+
+      ctx.fillStyle = g.color;
+      ctx.beginPath(); ctx.arc(hx - 0.4, hy - 0.6, 7.1, 0, Math.PI * 2); ctx.fill();
+
+      // Glossy 3D Forehead Shine
+      ctx.fillStyle = g.specColor;
+      ctx.beginPath(); ctx.ellipse(hx - 1.6, hy - 2.8, 3.0, 1.5, -0.35, 0, Math.PI * 2); ctx.fill();
+
+      // 3D Eyes with Rim & Gloss
+      const faceX = hx + dirX * 0.8, faceY = hy + dirY * 0.8 - 0.5;
+      const leftEyeX = faceX - 2.9, rightEyeX = faceX + 2.9;
+      ctx.fillStyle = g.deepColor;
+      ctx.beginPath(); ctx.arc(leftEyeX, faceY + 0.6, 2.9, 0, Math.PI * 2); ctx.arc(rightEyeX, faceY + 0.6, 2.9, 0, Math.PI * 2); ctx.fill();
+
+      ctx.fillStyle = '#fff';
+      ctx.beginPath(); ctx.arc(leftEyeX, faceY, 2.6, 0, Math.PI * 2); ctx.arc(rightEyeX, faceY, 2.6, 0, Math.PI * 2); ctx.fill();
+
+      const pupX = dirX * 1.0, pupY = dirY * 1.0;
+      ctx.fillStyle = '#05050a';
+      ctx.beginPath(); ctx.arc(leftEyeX + pupX, faceY + pupY, 1.3, 0, Math.PI * 2); ctx.arc(rightEyeX + pupX, faceY + pupY, 1.3, 0, Math.PI * 2); ctx.fill();
+
+      ctx.fillStyle = '#fff';
+      ctx.beginPath(); ctx.arc(leftEyeX + pupX - 0.4, faceY + pupY - 0.45, 0.5, 0, Math.PI * 2); ctx.arc(rightEyeX + pupX - 0.4, faceY + pupY - 0.45, 0.5, 0, Math.PI * 2); ctx.fill();
     }
 
     const stepDuration = 44;
